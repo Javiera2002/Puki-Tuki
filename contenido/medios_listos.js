@@ -59,6 +59,8 @@ export const IMAGENES_LISTAS = {
   "C3-07": "media/imagenes_escenas/C3-07.webp",
   "C3-09": "media/imagenes_escenas/C3-09.webp",
   "C3-10": "media/imagenes_escenas/C3-10.webp",
+  "R06-P": "media/imagenes_escenas/R06-P.webp",
+  "R06-T": "media/imagenes_escenas/R06-T.webp",
   "C4-01": "media/imagenes_escenas/C4-01.webp",
   "C4-02": "media/imagenes_escenas/C4-02.webp",
   "C4-04": "media/imagenes_escenas/C4-04.webp",
