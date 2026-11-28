@@ -5,7 +5,7 @@ import { el, esperar, aviso } from "./ui.js";
 import { crearEspera } from "../motor/temporizador.js";
 import { reproducirVoces, cortarVoz, cargarVideo } from "../motor/medios.js";
 import { tarjetaProvisional } from "./escena.js?v=14";
-import { VIDEOS_LISTOS, IMAGENES_LISTAS } from "../../contenido/medios_listos.js?v=24";
+import { VIDEOS_LISTOS, IMAGENES_LISTAS } from "../../contenido/medios_listos.js?v=25";
 import * as P from "../datos/partida.js";
 
 function idDeClip(ruta) {

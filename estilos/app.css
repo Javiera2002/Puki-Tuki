@@ -707,3 +707,5 @@ body.en-pregunta .zona-pregunta { display: flex; }
 .prof-fila { display: flex; gap: 2cqi; align-items: center; }
 .prof-fila select { flex: 1; font: inherit; font-size: 3cqi; padding: 6px 10px; border-radius: 12px; border: 2px solid #e4cfee; background: #fff; color: #5a3d73; }
 .prof-ver { font: inherit; font-weight: 800; font-size: 3.2cqi; padding: 1.2cqi 3cqi; border-radius: 999px; border: 3px solid #b98fcc; background: #fff; color: #5a3d73; }
+.prof-boton.vista { background: #dff2e4; border-color: #6fb184; color: #2f6b4c; }
+.prof-borrar { align-self: flex-end; font: inherit; font-size: 2.6cqi; background: none; border: 0; color: #8a6fa3; text-decoration: underline; padding: 0; }

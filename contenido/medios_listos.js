@@ -1,8 +1,22 @@
 // Medios reales ya disponibles en media/escenas/, media/clips/ y media/imagenes_escenas/.
 // Cuando un ID está en VIDEOS_LISTOS, se reproduce el .mp4 en vez de la tarjeta provisional.
 export const VIDEOS_LISTOS = new Set([
-  // Los videos con Puki verde se sacaron (Puki ahora es lila), también el de «buenos días»; se muestra su imagen.
+  // Los videos de Flow con Puki verde se sacaron (Puki ahora es lila); R00-T solo tiene a Tuki.
   "R00-T",
+  // Tomas con movimiento de cámara (acercamiento / alejamiento lento) generadas desde las imágenes oficiales con Puki lila:
+  "C1-01",
+  "C1-09",
+  "C1-13",
+  "C2-06",
+  "C2-15",
+  "C2-16",
+  "C2-19",
+  "C2-21",
+  "C3-09",
+  "C3-11",
+  "C4-18",
+  "C4-25",
+  "C5-03",
 ]);
 
 // Solo los videos listados aquí mantienen su propio audio; los demás van en silencio (solo suena la voz en off).

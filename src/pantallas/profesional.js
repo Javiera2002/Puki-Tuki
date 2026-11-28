@@ -3,6 +3,14 @@
 // las respuestas van en el Forms. Se apaga con config.modoProfesional = false.
 import { el, mostrar, limpiar } from "./ui.js";
 
+// Preguntas ya vistas hasta el final: se marcan solo en este dispositivo (no se envía nada).
+const CLAVE_VISTAS = "puki-tuki-revision-vistas";
+const leerVistas = () => { try { return new Set(JSON.parse(localStorage.getItem(CLAVE_VISTAS) || "[]")); } catch (e) { return new Set(); } };
+export function marcarVista(n) {
+  const v = leerVistas(); v.add(String(n));
+  try { localStorage.setItem(CLAVE_VISTAS, JSON.stringify([...v])); } catch (e) {}
+}
+
 // Pasos que se muestran para la pregunta n: desde después de la pregunta anterior
 // (sin pasar a otro capítulo) hasta la pregunta incluida.
 export function tramoDePregunta(pasos, n) {
@@ -31,14 +39,19 @@ export function mostrarMenuProfesional(app) {
   idiomaSel.addEventListener("change", () => { app.idiomaRevision = idiomaSel.value || null; });
   const capitulos = app.historia.capitulos.filter((x) => x.id !== "intro");
   const capSel = el("select", { "aria-label": "Capítulo" }, ...capitulos.map((x) => el("option", { value: x.id }, app.textosEs[x.titulo])));
+  const vistas = leerVistas();
   const botones = ["intro", ...numeros].map((n) => el("button", {
-    class: "prof-boton",
+    class: "prof-boton" + (vistas.has(String(n)) ? " vista" : ""),
+    title: vistas.has(String(n)) ? "Ya la vio" : "",
     onclick: () => {
       // un audio vacío dentro del toque desbloquea el sonido en Safari
       try { new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=").play().catch(() => {}); } catch (e) {}
       app.verPregunta(n, Number(velSel.value));
     },
-  }, n === "intro" ? "Introducción" : `Pregunta ${n}`));
+  }, vistas.has(String(n)) ? "✓ " : "", n === "intro" ? "Introducción" : `Pregunta ${n}`));
+  const borrar = vistas.size
+    ? el("button", { class: "prof-borrar", onclick: () => { try { localStorage.removeItem(CLAVE_VISTAS); } catch (e) {} mostrarMenuProfesional(app); } }, "Quitar marcas")
+    : null;
 
   c.append(
     el("div", { class: "bv-izquierda" },
@@ -50,8 +63,8 @@ export function mostrarMenuProfesional(app) {
         el("h3", {}, "Ver una pregunta"),
         el("p", { class: "prof-ayuda" },
           "Para responder el formulario: muestra las escenas que llevan a la pregunta y la pregunta. ",
-          "Puede verla las veces que quiera. No se guarda nada."),
-        el("div", { class: "prof-grilla" }, ...botones)),
+          "Puede verla las veces que quiera. Las que ya vio quedan marcadas con ✓, solo en este dispositivo; no se envía nada."),
+        el("div", { class: "prof-grilla" }, ...botones), borrar),
       el("section", { class: "prof-bloque" },
         el("h3", {}, "Ver un capítulo completo"),
         el("div", { class: "prof-fila" }, capSel,

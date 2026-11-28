@@ -12,7 +12,7 @@ import { mostrarInicio } from "./pantallas/inicio.js?v=14";
 import { abrirPausa, cerrarPausa } from "./pantallas/pausa.js?v=17";
 import { mostrarDespedida } from "./pantallas/despedida.js?v=20";
 import { aviso, mostrar } from "./pantallas/ui.js?v=14";
-import { mostrarMenuProfesional, tramoDePregunta } from "./pantallas/profesional.js?v=25";
+import { mostrarMenuProfesional, tramoDePregunta, marcarVista } from "./pantallas/profesional.js?v=28";
 
 const app = {
   historia,
@@ -164,7 +164,10 @@ const app = {
     const r = await correr(this, desde, hasta);
     if (r !== "terminada") return;
     this.enCuento = false;
-    if (this.profesional) return this.irBienvenida();
+    if (this.profesional) {
+      if (this.preguntaRevision != null) marcarVista(this.preguntaRevision);   // la vio hasta el final
+      return this.irBienvenida();
+    }
     P.terminar(this.partida);
     this.guardar();
     mostrarDespedida(this);
@@ -174,6 +177,7 @@ const app = {
   verPregunta(n, velocidad = 1) {   // n: número de pregunta o "intro"
     const tramo = tramoDePregunta(this.pasos, n);
     if (!tramo) return;
+    this.preguntaRevision = n;
     this.partida = P.crearPartida({
       preguntas: preguntasDe(historia),
       revision: { profesional: true, pregunta: n, velocidad },

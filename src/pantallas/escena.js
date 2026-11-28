@@ -2,7 +2,7 @@
 import { el, aviso } from "./ui.js";
 import { crearEspera } from "../motor/temporizador.js";
 import { reproducirVoces, cargarVideo, cortarVoz } from "../motor/medios.js";
-import { VIDEOS_LISTOS, VIDEOS_CON_SONIDO, VIDEOS_CONTINUOS, IMAGENES_LISTAS } from "../../contenido/medios_listos.js?v=24";
+import { VIDEOS_LISTOS, VIDEOS_CON_SONIDO, VIDEOS_CONTINUOS, IMAGENES_LISTAS } from "../../contenido/medios_listos.js?v=25";
 import * as P from "../datos/partida.js";
 import { config } from "../../config.js";
 
