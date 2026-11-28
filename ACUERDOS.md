@@ -169,3 +169,13 @@ sección «Recursos visuales de decisión y pausa». No se cambia el guion ni el
 - Con subtítulos, la franja de arriba siempre ocupa su lugar y la escena se achica para no quedar tapada.
 - Cada subtítulo va del color de quien habla (pedido de Javiera): Puki lila, Tuki naranjo, profesora
   verde, compañeros azul, narradora gris oscuro.
+
+## Revisión: preguntas vistas (28-11-2026)
+
+- **Propuesta** (idea de Javiera, a partir de lo que pidió el profe): al terminar cada pregunta en
+  «Ver y evaluar una pregunta» aparece una ficha con las 4 frases de la sección 5 del cuestionario
+  (de 1 a 5) y un comentario. Las respondidas quedan en verde con ✓. «Mis respuestas» las muestra
+  todas en el orden del formulario, para pasarlas al Forms. Se guardan en el navegador (localStorage).
+  «Borrar mis respuestas» las borra.
+- 13 tomas con acercamiento o alejamiento lento (`media/escenas/`), hechas por Antigravity con FFmpeg
+  desde las imágenes con Puki lila. Los videos originales de Flow siguen en `../tomas/videos/`.

@@ -284,9 +284,11 @@ texto traducido (portugués o inglés). El audio queda en español.
 - **FR-015**: Revisión (profesionales) (propuesta): el botón de la bienvenida, o el enlace con
   `?modo=profesional`, abre una pantalla con dos partes y la velocidad (normal o ×1,5; cambia videos y voces,
   las esperas siguen en 40 s):
-  - «Ver una pregunta»: la Introducción y las 13 preguntas. Cada pregunta muestra las escenas desde la
-    pregunta anterior del mismo capítulo y la pregunta, y vuelve al menú. No guarda partidas; las respuestas
-    de los profesionales van en Microsoft Forms.
+  - «Ver y evaluar una pregunta»: la Introducción y las 13 preguntas. Cada pregunta muestra las escenas desde la
+    pregunta anterior del mismo capítulo y la pregunta, y después una ficha con las 4 frases de la sección 5
+    del cuestionario (de 1 a 5) y un comentario. «Mis respuestas» las muestra juntas para pasarlas a
+    Microsoft Forms, donde quedan registradas. Las fichas se guardan en el navegador (localStorage); no se
+    guardan partidas.
   - «Ver un capítulo completo»: la partida queda marcada como revisión y termina en la pantalla de cierre.
   Se apaga con `modoProfesional: false` en `config.js`.
 - **FR-016**: Colores suaves, fondos despejados, controles grandes e ilustrados. Se usa con la

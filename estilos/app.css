@@ -709,3 +709,21 @@ body.en-pregunta .zona-pregunta { display: flex; }
 .prof-ver { font: inherit; font-weight: 800; font-size: 3.2cqi; padding: 1.2cqi 3cqi; border-radius: 999px; border: 3px solid #b98fcc; background: #fff; color: #5a3d73; }
 .prof-boton.vista { background: #dff2e4; border-color: #6fb184; color: #2f6b4c; }
 .prof-borrar { align-self: flex-end; font: inherit; font-size: 2.6cqi; background: none; border: 0; color: #8a6fa3; text-decoration: underline; padding: 0; }
+/* Ficha de evaluación y resumen del modo profesional */
+.ficha, .resumen { max-width: 980px; }
+.ficha-pregunta { margin: 4px 0 0; color: #5a3d73; font-size: .98rem; }
+.ficha-escala { margin: 4px 0 10px; font-size: .85rem; color: #7a6490; }
+.ficha-fila { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid #f0e2ea; }
+.ficha-frase { flex: 1; color: #3d2a52; font-size: 1rem; }
+.ficha-opciones { display: flex; gap: 6px; flex-shrink: 0; }
+.ficha-opcion { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #c9a6d6; background: #fff; color: #5a3d73; font: inherit; font-weight: 800; font-size: 1.05rem; }
+.ficha-opcion.elegida { background: #8b5fb0; border-color: #8b5fb0; color: #fff; }
+.ficha-comentario { width: 100%; margin-top: 12px; font: inherit; font-size: .98rem; padding: 10px 12px; border-radius: 14px; border: 2px solid #e4cfee; box-sizing: border-box; resize: vertical; }
+.ficha-aviso { min-height: 1.2em; margin: 6px 0 0; color: #b0413e; font-weight: 700; }
+.resumen-lista { max-height: 60vh; overflow: auto; padding-right: 6px; }
+.resumen-bloque { padding: 10px 0; border-bottom: 1px solid #f0e2ea; }
+.resumen-bloque h3 { margin: 0 0 4px; display: flex; align-items: center; gap: 12px; color: #532b7a; font-size: 1.05rem; }
+.resumen-bloque.pendiente h3 { color: #a08bb3; }
+.resumen-bloque ol { margin: 4px 0; padding-left: 22px; font-size: .95rem; color: #3d2a52; }
+.resumen-comentario { margin: 4px 0 0; font-size: .95rem; color: #3d2a52; }
+.prof-resumen { align-self: center; margin-top: 4px; }
