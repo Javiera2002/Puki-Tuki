@@ -1,18 +1,18 @@
 // Arranque y navegación entre pantallas.
-import { historia } from "../contenido/historia.js";
-import es from "../contenido/subtitulos/es.js";
+import { historia } from "../contenido/historia.js?v=21";
+import es from "../contenido/subtitulos/es.js?v=21";
 import { config } from "../config.js";
 import * as M from "./motor/medios.js";
 import * as A from "./datos/almacen.js";
 import * as P from "./datos/partida.js";
 import { descargar } from "./datos/exportar.js";
-import { aplanar, preguntasDe, correr, indiceContinuar, indiceCapitulo } from "./motor/recorrido.js?v=14";
-import { mostrarBienvenida } from "./pantallas/bienvenida.js?v=14";
+import { aplanar, preguntasDe, correr, indiceContinuar, indiceCapitulo } from "./motor/recorrido.js?v=24";
+import { mostrarBienvenida } from "./pantallas/bienvenida.js?v=20";
 import { mostrarInicio } from "./pantallas/inicio.js?v=14";
-import { abrirPausa, cerrarPausa } from "./pantallas/pausa.js?v=14";
-import { mostrarDespedida } from "./pantallas/despedida.js?v=14";
-import { mostrarInforme } from "./pantallas/informe.js?v=14";
+import { abrirPausa, cerrarPausa } from "./pantallas/pausa.js?v=17";
+import { mostrarDespedida } from "./pantallas/despedida.js?v=20";
 import { aviso, mostrar } from "./pantallas/ui.js?v=14";
+import { mostrarMenuProfesional, tramoDePregunta } from "./pantallas/profesional.js?v=25";
 
 const app = {
   historia,
@@ -28,9 +28,11 @@ const app = {
   relojes: new Set(),
   voz: null,
   avisoGuardado: false,
+  // modo profesional: solo con ?modo=profesional y si está encendido en config.js
+  profesional: !!config.modoProfesional && new URLSearchParams(location.search).get("modo") === "profesional",
 
   guardar() {
-    if (!this.partida) return;
+    if (!this.partida || this.profesional) return;   // el modo profesional no guarda nada
     if (A.guardar(this.partida)) return;
     if (this.avisoGuardado) return;
     this.avisoGuardado = true;
@@ -93,19 +95,23 @@ const app = {
     this.enPausa = false;
     this.enCuento = false;
     cerrarPausa();
+    if (this.profesional) return this.irBienvenida();
     P.terminarAntes(this.partida);
     this.guardar();
-    mostrarInforme(this, this.partida, () => this.irBienvenida());
+    mostrarDespedida(this);
   },
 
   async cargarIdioma(idioma) {
     this.textosIdioma = null;
-    if (!idioma) return;
-    try {
-      this.textosIdioma = (await import(`../contenido/subtitulos/${idioma}.js`)).default;
-    } catch (e) {
-      this.textosIdioma = null;
+    if (idioma) {
+      try {
+        this.textosIdioma = (await import(`../contenido/subtitulos/${idioma}.js?v=24`)).default;
+      } catch (e) {
+        this.textosIdioma = null;
+      }
     }
+    // con subtítulos se reserva su franja arriba, para que no tapen la escena
+    document.body.classList.toggle("con-subtitulos", !!this.textosIdioma);
   },
 
   async empezarNueva({ quienPrueba, edad, idiomaSubtitulos, revision }) {
@@ -158,20 +164,51 @@ const app = {
     const r = await correr(this, desde, hasta);
     if (r !== "terminada") return;
     this.enCuento = false;
+    if (this.profesional) return this.irBienvenida();
     P.terminar(this.partida);
     this.guardar();
-    mostrarInforme(this, this.partida, () => this.irBienvenida());
+    mostrarDespedida(this);
   },
 
+  // Modo profesional: muestra las escenas que llevan a la pregunta n y la pregunta; al terminar vuelve al menú.
+  verPregunta(n, velocidad = 1) {   // n: número de pregunta o "intro"
+    const tramo = tramoDePregunta(this.pasos, n);
+    if (!tramo) return;
+    this.partida = P.crearPartida({
+      preguntas: preguntasDe(historia),
+      revision: { profesional: true, pregunta: n, velocidad },
+      versiones: { app: config.versionApp, guion: historia.version },
+      medios: "provisional",
+      dispositivo: { ancho: innerWidth, alto: innerHeight, orientacion: innerWidth >= innerHeight ? "horizontal" : "vertical", navegador: navigator.userAgent },
+    });
+    this.velocidad = velocidad;
+    M.fijarVelocidad(velocidad);
+    this.cargarIdioma(this.idiomaRevision).then(() => this.iniciarCuento(tramo.desde, tramo.hasta));
+  },
+
+  // Desde la bienvenida: abre y cierra el menú del modo profesional.
+  entrarProfesional() { if (config.modoProfesional) { this.profesional = true; this.irBienvenida(); } },
+  verCapitulo(capitulo, velocidad = 1) {
+    this.profesional = false;
+    this.empezarNueva({ quienPrueba: "", edad: null, idiomaSubtitulos: this.idiomaRevision || null, revision: { capitulo, velocidad } });
+  },
+  salirProfesional() { this.profesional = false; this.irBienvenida(); },
+
   irBienvenida() {
+    if (this.profesional) return mostrarMenuProfesional(this);
     mostrarBienvenida(this);
   },
 };
+
+// Quién dice cada frase, para pintar el subtítulo con el color del personaje.
+const quienDice = {};
+for (const p of app.pasos) for (const v of [...(p.voces || []), ...(p.pregunta || [])]) quienDice[v.clave] = v.quien;
 
 // Subtítulo traducido arriba de la escena (solo portugués o inglés) y texto de la voz provisional.
 M.alSubtitulo((clave) => {
   app.voz?.(clave);
   const franja = document.getElementById("subtitulo");
+  franja.dataset.quien = (clave && quienDice[clave]) || "narradora";
   const t = clave && app.textosIdioma ? app.textosIdioma[clave] : null;
   franja.textContent = t || "";
   franja.classList.toggle("visible", !!t);

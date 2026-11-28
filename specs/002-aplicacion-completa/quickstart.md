@@ -37,7 +37,7 @@ Deben pasar todas: puntaje, temporizador, estados de la partida, exportación y 
 | 12 | Terminar partida a mitad | Queda «terminada antes»; las que faltan, «no presentada» | US4 |
 | 13 | Quitar un archivo de clip y llegar a esa pregunta | Aviso al adulto y «falla técnica» | Edge cases |
 | 14 | Terminar el cuento | Despedida en la sala y la voz pide pasar la tablet | US5 |
-| 15 | En la pantalla final, mantener presionado 3 s el botón «⋯» de la esquina | Se abre el informe de esta partida | US5 |
+| 15 | En la pantalla de cierre tocar «Ver resultados», escribir un resultado equivocado y después el correcto | Con el error aparece otra operación y no se abre nada; con el correcto se abre el informe de esta partida | US5 |
 | 16 | Comparar informe y JSON con lo respondido | Coinciden todos los estados y posiciones | US6, SC-003 |
 | 17 | Dejar una partida en pausa → bienvenida → mantener presionado 3 s «Partidas guardadas» → «Ver informe» → «Descargar JSON» | Se descarga el `.json` con su estado | SC-006 |
 | 17b | Cerrar el navegador a mitad de una escena, sin pausar, y volver a abrir | La partida aparece en pausa y se puede continuar | Edge cases |

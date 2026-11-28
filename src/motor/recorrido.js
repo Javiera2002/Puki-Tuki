@@ -1,7 +1,8 @@
 // Recorre los pasos de historia.js con un solo funcionamiento para todos los capítulos.
-import { reproducirEscena } from "../pantallas/escena.js?v=14";
-import { presentarPregunta } from "../pantallas/pregunta.js?v=14";
+import { reproducirEscena } from "../pantallas/escena.js?v=24";
+import { presentarPregunta } from "../pantallas/pregunta.js?v=24";
 import * as P from "../datos/partida.js";
+import { config } from "../../config.js";
 
 export function aplanar(historia) {
   const pasos = [];
@@ -33,6 +34,7 @@ export async function correr(app, desde, hasta = Infinity) {
     const paso = pasos[i];
     app.mostrarTituloCapitulo(paso.capitulo);
     if (paso.tipo === "escena") {
+      if (config.escenasOmitidas?.includes(paso.id)) continue;
       P.escena(app.partida, paso.id);
       app.guardar();
       if ((await reproducirEscena(app, paso)) === "abortada") return "abortada";

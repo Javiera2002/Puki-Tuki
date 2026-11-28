@@ -143,7 +143,7 @@ export const historia = {
      "video": "media/escenas/C1-01.mp4",
      "sonidoVideo": true,
      "provisional": true,
-     "descripcion": "Plano abierto de la sala, vista SALA-A, con la puerta a la vista. Es el **mismo encuadre** que C5-01, para usar un solo fondo en la llegada y la salida (las familias dejan y van a buscar a los niños a la sala, de pre-kínder a 2.º básico). Acercamiento lento. Algunos niños ya están jugando: la Compañera 2 y el Compañero 5 construyen con bloques en la mesa verde; otros niños están en la alfombra. La profesora está cerca de la puerta.",
+     "descripcion": "Plano abierto de la sala, vista SALA-A, con la puerta a la vista. Es el **mismo encuadre** que C5-01, para usar un solo fondo en la llegada y la salida (las familias dejan y van a buscar a los niños a la sala, de pre-kínder a 2.º básico). Acercamiento lento. Algunos niños ya están jugando: la Compañera 2 y el Compañero 5 construyen con bloques en la mesa verde; los compañeros 1, 3 y 6 dibujan en la mesa amarilla. La alfombra está libre (ahí jugará Tuki). La profesora está cerca de la puerta.",
      "voces": [
       {
        "clave": "C1-01_1",
@@ -196,13 +196,13 @@ export const historia = {
        "clave": "C1-04_1",
        "quien": "puki",
        "nombre": "Puki",
-       "provisional": true
+       "audio": "media/audio/voces/C1-04_1.mp3"
       },
       {
        "clave": "C1-04_2",
        "quien": "companeros",
        "nombre": "Compañera 2",
-       "provisional": true
+       "audio": "media/audio/voces/C1-04_2.mp3"
       }
      ]
     },
@@ -220,7 +220,7 @@ export const historia = {
        "clave": "C1-05_1",
        "quien": "puki",
        "nombre": "Puki",
-       "provisional": true
+       "audio": "media/audio/voces/C1-05_1.mp3"
       }
      ]
     },
@@ -270,12 +270,12 @@ export const historia = {
       {
        "clave": "C1-04_1",
        "quien": "puki",
-       "provisional": true
+       "audio": "media/audio/voces/C1-04_1.mp3"
       },
       {
        "clave": "C1-05_1",
        "quien": "puki",
-       "provisional": true
+       "audio": "media/audio/voces/C1-05_1.mp3"
       }
      ],
      "dialogoTuki": [],
@@ -321,7 +321,7 @@ export const historia = {
        "clave": "C1-09_1",
        "quien": "puki",
        "nombre": "Puki",
-       "provisional": true
+       "audio": "media/audio/voces/C1-09_1.mp3"
       }
      ]
     },
@@ -389,7 +389,7 @@ export const historia = {
       {
        "clave": "C1-09_1",
        "quien": "puki",
-       "provisional": true
+       "audio": "media/audio/voces/C1-09_1.mp3"
       }
      ],
      "dialogoTuki": [],
@@ -495,7 +495,7 @@ export const historia = {
        "clave": "C2-04_1",
        "quien": "profesora",
        "nombre": "Profesora",
-       "provisional": true
+       "audio": "media/audio/voces/C2-04_1.mp3"
       }
      ]
     },
@@ -525,7 +525,7 @@ export const historia = {
        "quien": "puki",
        "nombre": "Puki",
        "pensamiento": true,
-       "provisional": true
+       "audio": "media/audio/voces/C2-06_1.mp3"
       }
      ]
     },
@@ -564,7 +564,7 @@ export const historia = {
       {
        "clave": "C2-06_1",
        "quien": "puki",
-       "provisional": true
+       "audio": "media/audio/voces/C2-06_1.mp3"
       }
      ],
      "dialogoTuki": [],
@@ -599,7 +599,7 @@ export const historia = {
        "clave": "C2-08_1",
        "quien": "companeros",
        "nombre": "Compañeros",
-       "provisional": true
+       "audio": "media/audio/voces/C2-08_1.mp3"
       }
      ]
     },
@@ -629,7 +629,7 @@ export const historia = {
        "quien": "puki",
        "nombre": "Puki",
        "pensamiento": true,
-       "provisional": true
+       "audio": "media/audio/voces/C2-10_1.mp3"
       }
      ]
     },
@@ -647,7 +647,7 @@ export const historia = {
        "clave": "C2-11_1",
        "quien": "companeros",
        "nombre": "Compañeros",
-       "provisional": true
+       "audio": "media/audio/voces/C2-11_1.mp3"
       }
      ]
     },
@@ -677,7 +677,7 @@ export const historia = {
        "quien": "tuki",
        "nombre": "Tuki",
        "pensamiento": true,
-       "provisional": true
+       "audio": "media/audio/voces/C2-13_1.mp3"
       }
      ]
     },
@@ -716,14 +716,14 @@ export const historia = {
       {
        "clave": "C2-10_1",
        "quien": "puki",
-       "provisional": true
+       "audio": "media/audio/voces/C2-10_1.mp3"
       }
      ],
      "dialogoTuki": [
       {
        "clave": "C2-13_1",
        "quien": "tuki",
-       "provisional": true
+       "audio": "media/audio/voces/C2-13_1.mp3"
       }
      ],
      "pregunta": [
@@ -758,7 +758,7 @@ export const historia = {
        "quien": "tuki",
        "nombre": "Tuki",
        "pensamiento": true,
-       "provisional": true
+       "audio": "media/audio/voces/C2-15_1.mp3"
       }
      ]
     },
@@ -777,7 +777,7 @@ export const historia = {
        "quien": "puki",
        "nombre": "Puki",
        "pensamiento": true,
-       "provisional": true
+       "audio": "media/audio/voces/C2-16_1.mp3"
       }
      ]
     },
@@ -816,14 +816,14 @@ export const historia = {
       {
        "clave": "C2-16_1",
        "quien": "puki",
-       "provisional": true
+       "audio": "media/audio/voces/C2-16_1.mp3"
       }
      ],
      "dialogoTuki": [
       {
        "clave": "C2-15_1",
        "quien": "tuki",
-       "provisional": true
+       "audio": "media/audio/voces/C2-15_1.mp3"
       }
      ],
      "pregunta": [
@@ -857,7 +857,7 @@ export const historia = {
        "clave": "C2-18_1",
        "quien": "puki",
        "nombre": "Puki",
-       "provisional": true
+       "audio": "media/audio/voces/C2-18_1.mp3"
       }
      ]
     },
@@ -869,13 +869,13 @@ export const historia = {
      "video": "media/escenas/C2-19.mp4",
      "sonidoVideo": true,
      "provisional": true,
-     "descripcion": "Inclinación de la cámara hacia abajo, hasta las patas de Puki (no usa zapatos), y vuelta arriba. Tuki mira los pies de Puki y lo dice sorprendido.",
+     "descripcion": "Tuki baja la mirada al final de C2-18. Cortamos a las patitas descalzas de Puki en el patio. Tuki lo dice sorprendido fuera de cuadro. Sostener el detalle un instante tras la frase.",
      "voces": [
       {
        "clave": "C2-19_1",
        "quien": "tuki",
        "nombre": "Tuki",
-       "provisional": true
+       "audio": "media/audio/voces/C2-19_1.mp3"
       }
      ]
     },
@@ -893,7 +893,7 @@ export const historia = {
        "clave": "C2-20_1",
        "quien": "puki",
        "nombre": "Puki",
-       "provisional": true
+       "audio": "media/audio/voces/C2-20_1.mp3"
       }
      ]
     },
@@ -946,7 +946,7 @@ export const historia = {
        "clave": "C3-02_1",
        "quien": "tuki",
        "nombre": "Tuki",
-       "provisional": true
+       "audio": "media/audio/voces/C3-02_1.mp3"
       }
      ]
     },
@@ -964,13 +964,13 @@ export const historia = {
        "clave": "C3-03_1",
        "quien": "profesora",
        "nombre": "Profesora",
-       "provisional": true
+       "audio": "media/audio/voces/C3-03_1.mp3"
       },
       {
        "clave": "C3-03_2",
        "quien": "tuki",
        "nombre": "Tuki",
-       "provisional": true
+       "audio": "media/audio/voces/C3-03_2.mp3"
       }
      ]
     },
@@ -988,13 +988,13 @@ export const historia = {
        "clave": "C3-04_1",
        "quien": "profesora",
        "nombre": "Profesora",
-       "provisional": true
+       "audio": "media/audio/voces/C3-04_1.mp3"
       },
       {
        "clave": "C3-04_2",
        "quien": "tuki",
        "nombre": "Tuki",
-       "provisional": true
+       "audio": "media/audio/voces/C3-04_2.mp3"
       }
      ]
     },
@@ -1051,38 +1051,22 @@ export const historia = {
       "provisional": true,
       "descripcion": "Tuki con el plátano en la oreja como teléfono, la profesora le sigue el juego y los dos sonríen."
      },
-     "dialogoPuki": [
-      {
-       "clave": "C2-18_1",
-       "quien": "puki",
-       "provisional": true
-      },
-      {
-       "clave": "C2-20_1",
-       "quien": "puki",
-       "provisional": true
-      }
-     ],
+     "dialogoPuki": [],
      "dialogoTuki": [
-      {
-       "clave": "C2-19_1",
-       "quien": "tuki",
-       "provisional": true
-      },
       {
        "clave": "C3-02_1",
        "quien": "tuki",
-       "provisional": true
+       "audio": "media/audio/voces/C3-02_1.mp3"
       },
       {
        "clave": "C3-03_2",
        "quien": "tuki",
-       "provisional": true
+       "audio": "media/audio/voces/C3-03_2.mp3"
       },
       {
        "clave": "C3-04_2",
        "quien": "tuki",
-       "provisional": true
+       "audio": "media/audio/voces/C3-04_2.mp3"
       }
      ],
      "pregunta": [
@@ -1227,7 +1211,7 @@ export const historia = {
        "clave": "C4-02_1",
        "quien": "companeros",
        "nombre": "Compañera 2",
-       "provisional": true
+       "audio": "media/audio/voces/C4-02_1.mp3"
       }
      ]
     },
@@ -1245,7 +1229,7 @@ export const historia = {
        "clave": "C4-03_1",
        "quien": "companeros",
        "nombre": "Compañera 2",
-       "provisional": true
+       "audio": "media/audio/voces/C4-03_1.mp3"
       }
      ]
     },
@@ -1324,7 +1308,7 @@ export const historia = {
        "clave": "C4-06_1",
        "quien": "companeros",
        "nombre": "Compañero 1",
-       "provisional": true
+       "audio": "media/audio/voces/C4-06_1.mp3"
       }
      ]
     },
@@ -1403,7 +1387,7 @@ export const historia = {
        "clave": "C4-09_1",
        "quien": "companeros",
        "nombre": "Compañera 2",
-       "provisional": true
+       "audio": "media/audio/voces/C4-09_1.mp3"
       }
      ]
     },
@@ -1487,7 +1471,7 @@ export const historia = {
      "video": "media/escenas/C4-13.mp4",
      "sonidoVideo": true,
      "provisional": true,
-     "descripcion": "Plano abierto. Cámara fija. La Compañera 2 termina de contar, se da vuelta y empieza a buscar. Encuentra a dos niños, que salen riendo.",
+     "descripcion": "Plano abierto. Cámara fija. La Compañera 2 termina de contar, se da vuelta y camina por la cancha mirando hacia el árbol de adelante a la derecha. Puki sigue junto al árbol del corredor. El tronco derecho cubre a Tuki y a su amigo desde donde busca la niña.",
      "voces": []
     },
     {
@@ -1504,7 +1488,7 @@ export const historia = {
        "clave": "C4-14_1",
        "quien": "companeros",
        "nombre": "Compañera 2",
-       "provisional": true
+       "audio": "media/audio/voces/C4-14_1.mp3"
       }
      ]
     },
@@ -1522,7 +1506,7 @@ export const historia = {
        "clave": "C4-15_1",
        "quien": "companeros",
        "nombre": "Compañera 2",
-       "provisional": true
+       "audio": "media/audio/voces/C4-15_1.mp3"
       }
      ]
     },
@@ -1562,7 +1546,7 @@ export const historia = {
        "clave": "C4-18_1",
        "quien": "puki",
        "nombre": "Puki",
-       "provisional": true
+       "audio": "media/audio/voces/C4-18_1.mp3"
       }
      ]
     },
@@ -1580,7 +1564,7 @@ export const historia = {
        "clave": "C4-19_1",
        "quien": "companeros",
        "nombre": "Compañera 2",
-       "provisional": true
+       "audio": "media/audio/voces/C4-19_1.mp3"
       }
      ]
     },
@@ -1621,7 +1605,7 @@ export const historia = {
      "video": "media/escenas/C4-22.mp4",
      "sonidoVideo": true,
      "provisional": true,
-     "descripcion": "Plano medio de Tuki. Cámara fija. Pasa un ratoncito tierno por el piso. Tuki da un pasito atrás, lo mira y sigue tranquilo (Javiera, 09-11: el ratón va solo en esta toma; el clip de respuesta de Tuki usa las hojas).",
+     "descripcion": "Plano medio de Tuki. Cámara fija. Las hojas junto al escondite se mueven. Tuki las mira un momento y se queda tranquilo.",
      "voces": [
       {
        "clave": "C4-22_1",
@@ -1648,7 +1632,7 @@ export const historia = {
       {
        "clave": "C4-18_1",
        "quien": "puki",
-       "provisional": true
+       "audio": "media/audio/voces/C4-18_1.mp3"
       }
      ],
      "dialogoTuki": [],
@@ -1766,7 +1750,7 @@ export const historia = {
        "clave": "C4-27_1",
        "quien": "companeros",
        "nombre": "Compañero 1",
-       "provisional": true
+       "audio": "media/audio/voces/C4-27_1.mp3"
       }
      ]
     },
@@ -1824,7 +1808,7 @@ export const historia = {
      "video": "media/escenas/C5-02.mp4",
      "sonidoVideo": true,
      "provisional": true,
-     "descripcion": "Plano medio de los dos. Cámara fija. Puki (izquierda) espera tranquilo. Tuki (derecha) mira hacia la puerta y sujeta las tiras de su mochila.",
+     "descripcion": "Plano medio de los dos. Cámara fija. Los dos esperan sentados en la mesa azul con la mochila puesta, como suelen esperar los niños. Puki (izquierda) espera tranquilo, jugando con la tira de su mochila. Tuki (derecha) mira hacia la puerta y sujeta las tiras de su mochila.",
      "voces": []
     },
     {
@@ -1842,7 +1826,7 @@ export const historia = {
        "quien": "tuki",
        "nombre": "Tuki",
        "pensamiento": true,
-       "provisional": true
+       "audio": "media/audio/voces/C5-03_1.mp3"
       }
      ]
     },
@@ -1893,7 +1877,7 @@ export const historia = {
       {
        "clave": "C5-03_1",
        "quien": "tuki",
-       "provisional": true
+       "audio": "media/audio/voces/C5-03_1.mp3"
       }
      ],
      "pregunta": [
@@ -1940,15 +1924,21 @@ export const historia = {
      "voces": [
       {
        "clave": "C5-07_1",
-       "quien": "puki_y_tuki",
-       "nombre": "Puki y Tuki",
-       "provisional": true
+       "quien": "puki",
+       "nombre": "Puki",
+       "audio": "media/audio/voces/C5-07_1.mp3"
       },
       {
        "clave": "C5-07_2",
+       "quien": "tuki",
+       "nombre": "Tuki",
+       "audio": "media/audio/voces/C5-07_2.mp3"
+      },
+      {
+       "clave": "C5-07_3",
        "quien": "profesora",
        "nombre": "Profesora",
-       "provisional": true
+       "audio": "media/audio/voces/C5-07_3.mp3"
       }
      ]
     },

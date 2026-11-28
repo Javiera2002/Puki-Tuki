@@ -65,11 +65,15 @@ export function abrirPausa(app) {
     }),
     el("img", { class: "pausa-personaje tuki", src: "media/pausa/tuki.png", alt: "" }));
 
+  if (app.profesional) {   // en el modo profesional no hay partida que dejar en pausa ni terminar
+    volverInicio.setAttribute("aria-label", "Volver al menú de preguntas");
+    volverInicio.querySelector(".pausa-btn-texto").textContent = "Volver al menú de preguntas";
+  }
   const cuerpo = el("div", { class: "pausa-cuerpo" },
     continuar,
     sonido,
     volverInicio,
-    terminar);
+    app.profesional ? null : terminar);
 
   capa.replaceChildren(
     el("section", { class: "panel-pausa", role: "dialog", "aria-modal": "true", "aria-label": "Pausa" },

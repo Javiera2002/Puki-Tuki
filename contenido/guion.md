@@ -132,7 +132,7 @@ Pensamiento de Tuki, con frustración y desánimo: No pude hacerlo. Soy malo par
 
 *(Después de responder, Puki se acerca a Tuki.)*
 
-**Puki:** A mí también se me enredó. Hasta los cordones se me enredan.
+**Puki:** Tranquilo, Tuki, a mí también se me enredó. Hasta los cordones se me enredan.
 
 *(Tuki mira sus zapatos.)*
 
@@ -286,7 +286,9 @@ Pensamiento de Tuki, con frustración y desánimo: No pude hacerlo. Soy malo par
 
 *(Después de responder, llegan sus familias. Puki y Tuki toman sus mochilas y se despiden.)*
 
-**Puki y Tuki:** ¡Chao, profesora!
+**Puki:** ¡Chao, profesora!
+
+**Tuki:** ¡Nos vemos mañana!
 
 **Profesora:** ¡Chao!
 

@@ -3,6 +3,7 @@ import { el, mostrar, limpiar, pulsacionLarga } from "./ui.js";
 import { reproducirVoz } from "../motor/medios.js";
 import * as A from "../datos/almacen.js";
 import { mostrarInforme } from "./informe.js";
+import { config } from "../../config.js";
 
 const ESTADOS = {
   en_curso: "en curso", en_pausa: "en pausa", terminada: "terminada",
@@ -22,14 +23,6 @@ export function mostrarBienvenida(app) {
     el("option", { value: "pt" }, "Portugués"), el("option", { value: "en" }, "Inglés"));
   const datos = () => ({ quienPrueba: quien.value.trim(), edad: edad.value ? Number(edad.value) : null, idiomaSubtitulos: idioma.value || null });
 
-  const capitulos = app.historia.capitulos.filter((x) => x.id !== "intro");
-  const capSel = el("select", {}, ...capitulos.map((x) => el("option", { value: x.id }, app.textosEs[x.titulo])));
-  const velSel = el("select", {}, el("option", { value: "1" }, "×1"), el("option", { value: "1.5" }, "×1.5"));
-  const revision = el("details", { class: "revision" },
-    el("summary", {}, "Modo revisión (profesionales)"),
-    el("p", {}, "Ver un capítulo suelto. La partida queda marcada como revisión y no se mezcla con las demás."),
-    el("div", { class: "fila" }, capSel, velSel,
-      el("button", { class: "btn", onclick: () => app.empezarNueva({ ...datos(), revision: { capitulo: capSel.value, velocidad: Number(velSel.value) } }) }, "Ver capítulo")));
 
   const guardadas = el("button", { class: "btn-oculto", title: "Mantener presionado 3 segundos" }, "Partidas guardadas");
   pulsacionLarga(guardadas, () => mostrarGuardadas(app));
@@ -51,7 +44,9 @@ export function mostrarBienvenida(app) {
         el("button", { class: "bv-sonido",
           onclick: () => reproducirVoz({ clave: "I-01_1", audio: "media/audio/vo_I-01.mp3" }) },
           el("img", { src: "media/bienvenida/icono-sonido.png", alt: "" }), el("span", {}, "Probar sonido"))),
-      revision,
+      config.modoProfesional
+        ? el("button", { class: "bv-profesional", onclick: () => app.entrarProfesional() }, "Revisión (profesionales)")
+        : null,
       el("div", { class: "bv-pie" },
         el("span"),
         guardadas)));

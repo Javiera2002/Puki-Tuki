@@ -157,18 +157,26 @@ recorridos 8 a 12 y 17b).
 ### User Story 5 - Despedirse y entregar la tablet (Priority: P1)
 
 El capítulo 5 ocurre en la sala, porque de pre-kínder a segundo básico las familias suelen
-ir a buscar a los niños a la sala. Puki y Tuki se despiden mirando a la pantalla y la voz
-pide pasar la tablet al adulto. Después queda una pantalla quieta con un acceso discreto al
-informe.
+ir a buscar a los niños a la sala. Puki y Tuki se despiden de la profesora y mirando a la pantalla. Después queda la pantalla de cierre para el niño: una imagen
+de Puki y Tuki despidiéndose a pantalla completa, sin texto, y la voz en off «Ahora pásale la tablet al adulto que
+está contigo. ¡Hasta la próxima!». El niño no puede ver los resultados: el botón «Ver resultados» pide resolver una operación
+(candado para adultos).
 
-**Independent Test**: terminar el cuento y abrir el informe (quickstart, recorridos 14 y 15).
+**Independent Test**: terminar el cuento, fallar y acertar el candado y abrir el informe
+(quickstart, recorridos 14 y 15).
 
 **Acceptance Scenarios**:
 
 1. **Given** las últimas escenas del capítulo 5, **When** Puki y Tuki se despiden, **Then**
    se escucha «Ahora pásale la tablet al adulto que está contigo» y la partida queda terminada.
-2. **Given** la pantalla final, **When** el adulto mantiene presionado el acceso al informe,
-   **Then** ve la partida recién jugada, no una anterior.
+2. **Given** la pantalla de cierre, **When** el adulto toca «Ver resultados», **Then** aparece
+   una multiplicación o división con un campo para escribir el resultado.
+3. **Given** el candado abierto, **When** la respuesta es incorrecta, **Then** no se abre nada y
+   aparece otra operación.
+4. **Given** el candado abierto, **When** la respuesta es correcta, **Then** se abre el informe
+   de la partida recién jugada, no de una anterior.
+5. **Given** la pausa, **When** se confirma «Terminar partida», **Then** se muestra la misma
+   pantalla de cierre con su candado, no el informe.
 
 ### User Story 6 - Consultar el informe y descargar el JSON (Priority: P1)
 
@@ -198,7 +206,7 @@ texto traducido (portugués o inglés). El audio queda en español.
 
 1. **Given** el modo revisión, **When** se elige un capítulo, **Then** se reproduce desde su
    inicio, sin introducción ni práctica, y la partida queda marcada como revisión. Al terminar
-   el capítulo se vuelve a la bienvenida, sin despedida. Las preguntas de los otros capítulos
+   el capítulo aparece la pantalla de cierre con su candado. Las preguntas de los otros capítulos
    quedan como no presentadas.
 2. **Given** un idioma de subtítulo elegido, **When** suena una voz, **Then** su traducción
    aparece arriba, sin tapar la escena ni los clips.
@@ -228,7 +236,7 @@ texto traducido (portugués o inglés). El audio queda en español.
 - **FR-002**: La bienvenida se ve como un juego infantil colorido, con Puki y Tuki a un lado
   (diseño de Javiera). Tiene dos botones, «Nueva partida» y «Continuar partida» (activo solo
   si la última partida está en pausa); un botón para probar el sonido; el idioma de los subtítulos (ninguno,
-  portugués o inglés); el acceso al modo revisión; «Partidas guardadas» (se abre manteniendo
+  portugués o inglés); el botón «Revisión (profesionales)» (FR-015); «Partidas guardadas» (se abre manteniendo
   presionado), para ver el informe y descargar el JSON de cualquier partida, también
   incompleta; y dos campos opcionales: quién prueba y edad del niño. No se pide el nombre del niño.
 - **FR-003**: El inicio infantil muestra a Puki y Tuki y un play grande, sin texto.
@@ -250,10 +258,22 @@ texto traducido (portugués o inglés). El audio queda en español.
   las partidas se guardan, también las incompletas y las terminadas antes de tiempo.
 - **FR-010**: Durante el cuento hay un botón de pausa en una esquina. El menú de pausa tiene
   continuar, sonido, dejar en pausa y volver al inicio, y terminar la partida (pide tocar dos
-  veces para confirmar). Pausa automática al bloquear la tablet o salir de la aplicación.
+  veces para confirmar) y después muestra la pantalla de cierre (FR-011). Pausa automática al
+  bloquear la tablet o salir de la aplicación.
 - **FR-011**: Despedida en la sala con la indicación por voz de pasar la tablet al adulto.
-  El acceso al informe es discreto: se mantiene presionado 3 s (parámetro ajustable), para
-  que el niño no lo abra por accidente. «Partidas guardadas» se abre igual.
+  Al terminar el cuento, al terminar la partida desde la pausa o al terminar un capítulo en revisión, se muestra la pantalla de
+  cierre para el niño: la imagen de despedida de Puki y Tuki, nítida a pantalla completa, sin texto, y la voz en off de
+  C5-09 («Ahora pásale la tablet al adulto que está contigo. ¡Hasta la próxima!»). La imagen y
+  la voz se fijan en `config.js` (`imagenCierre`, `vozCierre`); mientras la imagen nueva no
+  esté en `media/cierre/`, se usa la provisional. No tiene botones para el niño. En una
+  esquina está el botón del adulto «Ver resultados», protegido por un candado
+  (**propuesta**) con el mismo fondo difuminado, panel y botones de la pausa: aparece una
+  multiplicación o división elegida al azar de una
+  lista corta (`operacionesCandado` en `config.js`), difícil para un niño de 7 años y fácil
+  de calcular de cabeza para un adulto. Respuesta correcta: se abre el informe. Respuesta
+  incorrecta: aparece otra operación y no se abre nada. «Cancelar» cierra el candado.
+  «Partidas guardadas», en la bienvenida, se abre manteniendo presionado 3 s (parámetro
+  ajustable).
 - **FR-012**: Informe con puntaje por grupo (Decisión A), tabla por pregunta (contenido,
   personaje al que se pareció y posición) y aparte las preguntas sin respuesta, no
   presentadas o con falla técnica. Sin frases redactadas ni IA.
@@ -261,9 +281,14 @@ texto traducido (portugués o inglés). El audio queda en español.
 - **FR-014**: Textos en diccionario por idioma. Español con audio; portugués e inglés como
   subtítulo en una franja blanca con letra negra, arriba de la escena. La franja usa el espacio
   que sobra porque el video no llena la pantalla de la tablet; no tapa la imagen ni la barra.
-- **FR-015**: Modo revisión: elegir un capítulo y la velocidad (×2 o normal). La velocidad
-  cambia videos y voces; las esperas siguen en 40 s. Esas partidas quedan marcadas como
-  revisión.
+- **FR-015**: Revisión (profesionales) (propuesta): el botón de la bienvenida, o el enlace con
+  `?modo=profesional`, abre una pantalla con dos partes y la velocidad (normal o ×1,5; cambia videos y voces,
+  las esperas siguen en 40 s):
+  - «Ver una pregunta»: la Introducción y las 13 preguntas. Cada pregunta muestra las escenas desde la
+    pregunta anterior del mismo capítulo y la pregunta, y vuelve al menú. No guarda partidas; las respuestas
+    de los profesionales van en Microsoft Forms.
+  - «Ver un capítulo completo»: la partida queda marcada como revisión y termina en la pantalla de cierre.
+  Se apaga con `modoProfesional: false` en `config.js`.
 - **FR-016**: Colores suaves, fondos despejados, controles grandes e ilustrados. Se usa con la
   tablet en horizontal. Escenarios: sala y patio con cancha sencilla y un sector pequeño de
   piso de colores.
@@ -273,10 +298,15 @@ texto traducido (portugués o inglés). El audio queda en español.
   voces de los personajes; (2) voz en off como audio aparte; (3) subtítulo arriba; (4)
   controles. Cada escena es una toma corta con sus voces. La voz en off es una voz de IA
   (Fola, de Google AI Studio), en archivos de audio aparte, y se puede reemplazar sin rehacer
-  los videos. Las voces de los personajes vienen dentro de los videos; mientras un video no
-  exista, su escena es provisional y esas voces las lee la voz del navegador. Nunca suenan
+  los videos. Las voces de los personajes (provisionales, de Google AI Studio) están en
+  `media/audio/voces/<clave>.mp3`; si falta un archivo, esa voz la lee la voz del navegador. Si un video
+  trae su propio diálogo (C1-02), se usa el sonido del video. Las escenas de `escenasOmitidas` en
+  `config.js` no se muestran (C5-09, que repetía la voz de la pantalla de cierre). Nunca suenan
   dos voces a la vez: una voz nueva corta la anterior. Si una voz dura más que el video de su
-  escena, el video se queda quieto en su última imagen hasta que la voz termina.
+  escena, el video se queda quieto en su última imagen hasta que la voz termina. Un video
+  pasa a la escena siguiente cuando termina. Una escena con imagen pasa 1 s después de que
+  termina su voz (`msTrasVoz`) y, si no tiene voz, después de 3 s (`msEscenaSinVoz`); ambos
+  tiempos son **propuesta** y se ajustan en `config.js`.
 
 ### Key Entities
 
@@ -378,8 +408,8 @@ sonido, y en las preguntas 1, 2, 3, 11 y 13 solo uno. No se agrega la voz en off
 No están aprobadas ni programadas. Las decide Javiera.
 
 - **Propuesta B — Clips por pregunta**: ver arriba.
-- **Propuesta G — Aviso para el adulto** (11-11): el acceso al informe y «Partidas guardadas»
-  se abren manteniendo presionado, y ninguna pantalla lo explica. Se propone una línea de
+- **Propuesta G — Aviso para el adulto** (11-11): «Partidas guardadas» se abre manteniendo
+  presionado, y ninguna pantalla lo explica. Se propone una línea de
   texto en la bienvenida que lo diga.
 - **Propuesta H — Generador del contenido** (11-11): `contenido/historia.js` y
   `contenido/subtitulos/es.js` se generan con una herramienta y un guion de tomas que están

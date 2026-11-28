@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paleta accesible: opciones (propuesta)</title>
+<style>
+:root { font-family: "Nunito", "Segoe UI", system-ui, sans-serif; color: #4a3b32; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f3ece4; }
+.barra-sup { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 2px solid #d9c9b8; padding: 8px 14px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: .95rem; }
+.grupo-sel { display: flex; gap: 6px; align-items: center; }
+.grupo-sel b { margin-right: 4px; }
+.grupo-sel button { border: 2px solid #8a56bc; background: #fff; color: #4a2a6a; border-radius: 999px; padding: 5px 12px; font: inherit; font-weight: 700; cursor: pointer; }
+.grupo-sel button[aria-pressed="true"] { background: #5b2e86; color: #fff; }
+.aviso { font-size: .85rem; color: #6e5f56; }
+main { max-width: 1100px; margin: 0 auto; padding: 14px; }
+h2 { margin: 22px 0 6px; font-size: 1.15rem; color: #5b2e86; }
+.nota { font-size: .88rem; color: #6e5f56; margin: 0 0 8px; }
+#escenario { transition: filter .2s; }
+
+/* ====== PALETAS (variables) ====== */
+.o-actual {
+  --texto: #4a3b32; --suave: #8a7a70; --fondo: #fff8ef;
+  --b-verde-1: #9ed321; --b-verde-2: #80b617; --b-verde-txt: #fff; --b-verde-borde: #598310;
+  --b-nar-1: #f89838; --b-nar-2: #f89838; --b-nar-txt: #fff;
+  --b-mor-1: #a678d6; --b-mor-2: #8350b8; --b-mor-txt: #fff;
+  --png-filtro: none; --png-txt: #fff;
+  --placeholder: #a88fba; --int-on: #87bc22; --int-borde: #5d8714;
+}
+.o-a {
+  --texto: #4a3b32; --suave: #6e5f56; --fondo: #fff8ef;
+  --b-verde-1: #9ed321; --b-verde-2: #80b617; --b-verde-txt: #2c1d12; --b-verde-borde: #4a7a0e;
+  --b-nar-1: #f89838; --b-nar-2: #f89838; --b-nar-txt: #3a2418;
+  --b-mor-1: #8f5cc4; --b-mor-2: #7a47b0; --b-mor-txt: #fff;
+  --png-filtro: none; --png-txt: #3a2418;
+  --placeholder: #6f5a85; --int-on: #87bc22; --int-borde: #3f6b0c;
+}
+.o-b {
+  --texto: #3b2d25; --suave: #6a5b52; --fondo: #fff8ef;
+  --b-verde-1: #3f7a1a; --b-verde-2: #2f6b1f; --b-verde-txt: #fff; --b-verde-borde: #1f4a12;
+  --b-nar-1: #a04a00; --b-nar-2: #a04a00; --b-nar-txt: #fff;
+  --b-mor-1: #6a3fa0; --b-mor-2: #5b2e86; --b-mor-txt: #fff;
+  --png-filtro: brightness(.62) saturate(1.15); --png-txt: #fff;
+  --placeholder: #6f5a85; --int-on: #3f7a1a; --int-borde: #1f4a12;
+}
+
+/* ====== PREGUNTA ====== */
+.panel { background: #fff5e9; border-radius: 22px; padding: 18px; }
+.clips { display: flex; gap: 22px; justify-content: center; }
+.clip { position: relative; flex: 1 1 0; max-width: 440px; border-radius: 22px; }
+.clip video { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; border-radius: 22px; background: #333; }
+.clip.puki { --c: #8fbf6a; --c-txt: #3a2418; } .clip.tuki { --c: #f0b46e; --c-txt: #3a2418; }
+.o-actual .clip video { border: 5px solid #fff8ef; box-shadow: 0 0 0 0 transparent; }
+.etq { display: none; }
+/* A: chapita arriba a la izquierda + marco del color de la etiqueta */
+.o-a .clip.puki { --e-bg: #2f6b1f; --e-fg: #fff; } .o-a .clip.tuki { --e-bg: #ffd9a0; --e-fg: #4a2a00; }
+.o-a .clip video { border: 6px solid var(--e-bg); }
+.o-a .clip.tuki video { border-color: #a04a00; }
+.o-a .etq { display: flex; position: absolute; top: -4px; left: 14px; transform: translateY(-50%); align-items: center; gap: 8px; background: var(--e-bg); color: var(--e-fg); font-weight: 800; font-size: 1.35rem; padding: 4px 16px 4px 12px; border-radius: 999px; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.o-a .clip.tuki .etq { border-color: #a04a00; box-shadow: none; }
+/* B: franja inferior azul/ámbar, texto grande + símbolo, marco del mismo color */
+.o-b .clip.puki { --e-bg: #1f5f9b; --e-fg: #fff; } .o-b .clip.tuki { --e-bg: #ffd27a; --e-fg: #3a2a00; }
+.o-b .clip video { border-radius: 22px 22px 0 0; border: 6px solid var(--e-bg); border-bottom: 0; }
+.o-b .clip.tuki video { border-color: #7a5200; }
+.o-b .etq { display: flex; justify-content: center; align-items: center; gap: 10px; background: var(--e-bg); color: var(--e-fg); font-weight: 800; font-size: 1.5rem; padding: 6px; border-radius: 0 0 22px 22px; }
+.o-b .clip.tuki .etq { outline: 6px solid #7a5200; outline-offset: -6px; }
+.sim { display: inline-block; width: 1.05em; height: 1.05em; }
+.fila-barra { display: flex; align-items: center; gap: 18px; justify-content: center; margin-top: 16px; }
+.barra-caja { position: relative; flex: 0 1 640px; }
+.barra-caja img.barra { width: 100%; display: block; }
+.etq-extremo { display: none; position: absolute; top: -26px; font-weight: 800; font-size: 1rem; padding: 1px 12px; border-radius: 999px; align-items: center; gap: 6px; }
+.etq-extremo.izq { left: 4%; } .etq-extremo.der { right: 4%; }
+.o-a .etq-extremo, .o-b .etq-extremo { display: flex; }
+.o-a .etq-extremo.izq { background: #2f6b1f; color: #fff; } .o-a .etq-extremo.der { background: #ffd9a0; color: #4a2a00; border: 2px solid #a04a00; }
+.o-b .etq-extremo.izq { background: #1f5f9b; color: #fff; } .o-b .etq-extremo.der { background: #ffd27a; color: #3a2a00; border: 2px solid #7a5200; }
+.fila-barra img.flecha { width: 120px; }
+.pieza { position: absolute; top: 57%; left: 50%; width: 11%; transform: translate(-50%, -50%); }
+.btn-pausa { width: 54px; height: 54px; border-radius: 16px; border: 3px solid #fff; background: linear-gradient(#9b6bcc, #7c49b0); box-shadow: 0 4px 0 #5b3187; display: flex; gap: 8px; align-items: center; justify-content: center; }
+.btn-pausa i { width: 8px; height: 24px; background: #fff; border-radius: 3px; }
+.o-a .btn-pausa, .o-b .btn-pausa { background: linear-gradient(#7a4aa8, #5b2e86); }
+
+/* ====== BOTONES ====== */
+.rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.caja { background: #fff8ef; border-radius: 22px; padding: 14px; border: 3px dashed #c9a6d6; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.bv-boton { position: relative; width: 88%; aspect-ratio: 670/171; border: 0; background: none; font: inherit; font-weight: 800; font-size: 1.5rem; color: var(--png-txt); text-shadow: none; display: flex; align-items: center; justify-content: center; padding: 0 6% 0 15%; isolation: isolate; }
+.bv-boton::before { content: ""; position: absolute; inset: 0; background: center/100% 100% no-repeat; filter: var(--png-filtro); z-index: -1; }
+.bv-boton.verde::before { background-image: url("../../../media/bienvenida/boton-verde.png"); }
+.bv-boton.naranjo::before { background-image: url("../../../media/bienvenida/boton-naranjo.png"); }
+.bv-boton.naranjo { width: 64%; font-size: 1.2rem; }
+.o-actual .bv-boton { text-shadow: 0 2px 0 rgba(0,0,0,.18); }
+.pb, .bi { width: 100%; border-radius: 999px; padding: 10px 20px; font: inherit; font-weight: 800; font-size: 1.1rem; display: flex; justify-content: center; align-items: center; gap: 10px; }
+.pb.verde { background: linear-gradient(var(--b-verde-1), var(--b-verde-2)); border: 3.5px solid var(--b-verde-borde); color: var(--b-verde-txt); min-height: 58px; font-size: 1.4rem; }
+.o-actual .pb.verde { text-shadow: 0 2px 0 rgba(60,95,10,.45); }
+.pb.crema { background: linear-gradient(#fffdf9, #f7ecdd); border: 3px solid #e2d1bd; color: #4f2b1d; justify-content: space-between; }
+.o-a .pb.crema, .o-b .pb.crema { border-color: #8b7794; }
+.pb.amarillo { background: linear-gradient(#ffe799, #ffd263); border: 3px solid #e2a93b; color: #4f2b1d; }
+.o-a .pb.amarillo, .o-b .pb.amarillo { border-color: #a9741a; }
+.pb.rosa { background: linear-gradient(#ffc4d4, #f9a3bc); border: 3px solid #df7a99; color: #4f2b1d; }
+.o-a .pb.rosa, .o-b .pb.rosa { border-color: #a8466a; }
+.int { width: 62px; height: 32px; border-radius: 999px; background: var(--int-on); border: 3px solid var(--int-borde); position: relative; }
+.int::after { content: ""; position: absolute; top: 2px; right: 2px; bottom: 2px; aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.bi.morado { background: linear-gradient(var(--b-mor-1), var(--b-mor-2)); border: 3px solid #633594; color: var(--b-mor-txt); }
+.bi.verde { background: linear-gradient(var(--b-verde-1), var(--b-verde-2)); border: 3px solid var(--b-verde-borde); color: var(--b-verde-txt); }
+.bi.naranjo { background: var(--b-nar-1); border: 3px solid #a04a00; color: var(--b-nar-txt); }
+.txt-suave { color: var(--suave); font-size: .95rem; }
+.ph { color: var(--placeholder); font-style: italic; }
+.pills { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.pill { padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: .9rem; }
+.pill.puki { background: #e8f5dd; color: #3e6b20; } .pill.tuki { background: #fdebd4; color: #9c530e; }
+.o-a .pill.puki, .o-b .pill.puki { background: #e8f5dd; color: #2f5a14; border: 2px solid #2f6b1f; }
+.o-a .pill.tuki { background: #ffeed6; color: #7a3a00; border: 2px dashed #a04a00; }
+.o-b .pill.tuki { background: #ffeed6; color: #6a3a00; border: 2px dashed #7a5200; }
+.o-b .pill.puki { background: #e4f0fb; color: #174a7c; border-color: #1f5f9b; }
+.o-actual .pill { border: 2px solid transparent; }
+.mini { font-size: .8rem; color: #6e5f56; }
+
+/* ====== A ajustada (propuesta) ====== */
+.o-a { --texto:#4f2b1d; --suave:#4f2b1d; --placeholder:#7a5546;
+  --b-verde-txt:#4f2b1d; --b-nar-txt:#4f2b1d; --png-txt:#4f2b1d;
+  --b-mor-1:#d9bdf3; --b-mor-2:#c9a6e8; --b-mor-txt:#4f2b1d; color:#4f2b1d; }
+.o-a .clip video { border: 6px solid #fff; border-radius: 22px; }
+.o-a .clip.tuki video { border-color: #fff; }
+.o-a .pill { background:#fff; color:#4f2b1d; }
+.o-a .pill.puki { background:#e3f1d6; border:2px solid #4a7a0e; color:#4f2b1d; }
+.o-a .pill.tuki { background:#fbe7cf; border:2px solid #a04a00; color:#4f2b1d; }
+.clip { --brillo:0; transition: transform .15s, box-shadow .15s; }
+.o-actual .clip { transform: scale(calc(1 + var(--brillo)*.03)); }
+.o-actual .clip.puki { box-shadow: 0 0 0 calc(var(--brillo)*10px) rgba(143,191,106,.55), 0 0 calc(var(--brillo)*40px) rgba(143,191,106,.6); }
+.o-actual .clip.tuki { box-shadow: 0 0 0 calc(var(--brillo)*10px) rgba(240,180,110,.55), 0 0 calc(var(--brillo)*40px) rgba(240,180,110,.6); }
+.o-a .clip { transform: scale(calc(1 + var(--brillo)*.09)); z-index:1;
+  box-shadow: 0 0 0 calc(var(--brillo)*7px) #7c49b0, 0 0 0 calc(var(--brillo)*13px) #ffd84d, 0 0 calc(var(--brillo)*55px) calc(var(--brillo)*20px) rgba(255,200,40,.85); }
+.o-a button { transition: transform .12s, box-shadow .12s, filter .12s; cursor:pointer; }
+.o-a button:hover, .o-a button:active { transform: scale(1.07); filter: brightness(1.07) drop-shadow(0 0 4px #7c49b0) drop-shadow(0 0 12px #ffd84d); }
+#mover { width:min(640px,90%); display:block; margin:14px auto 0; accent-color:#7c49b0; }
+
+/* ====== ajuste 2: pasteles y brillo del color de cada personaje (propuesta) ====== */
+.o-a { --b-verde-1:#cdeaae; --b-verde-2:#b5dc8e; --b-verde-borde:#6a9440; --int-on:#a9d57e; --int-borde:#5d8714;
+  --b-nar-1:#ffe799; --b-nar-2:#ffd263; --b-mor-1:#e8d6f8; --b-mor-2:#d9bdf3; --png-filtro:saturate(.7) brightness(1.14); }
+.o-a .bi.naranjo { background:linear-gradient(#ffe799,#ffd263); border-color:#b07f1f; }
+.o-a .bi.morado { border-color:#8a56bc; }
+.o-a .clip.puki { --halo:#86bd5c; } .o-a .clip.tuki { --halo:#f2a656; }
+.o-a .clip { box-shadow: 0 0 0 calc(var(--brillo)*11px) var(--halo), 0 0 calc(var(--brillo)*50px) calc(var(--brillo)*22px) var(--halo); }
+.o-a button:hover, .o-a button:active { filter: brightness(1.04) drop-shadow(0 0 9px rgba(185,143,204,.9)); }
+.o-a .bv-boton.verde:hover { filter: drop-shadow(0 0 10px #86bd5c); } .o-a .bv-boton.naranjo:hover { filter: drop-shadow(0 0 10px #f2a656); }
+.o-a .pb.verde:hover, .o-a .bi.verde:hover { filter: drop-shadow(0 0 10px #86bd5c); }
+.o-a .pb.amarillo:hover, .o-a .bi.naranjo:hover { filter: drop-shadow(0 0 10px #ffd263); }
+.o-a .pb.rosa:hover { filter: drop-shadow(0 0 10px #f9a3bc); }
+
+/* ajuste 3: bienvenida como estaba (letras blancas, PNG sin filtro) */
+.o-a { --png-txt:#fff; --png-filtro:none; }
+.o-a .bv-boton { text-shadow: 0 2px 0 rgba(0,0,0,.18); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="deuteranopia" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.011820 0.042940 0.968881 0 0  0 0 0 1 0"/></filter>
+  <filter id="protanopia" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0  0.114503 0.786281 0.099216 0 0  -0.003882 -0.048116 1.051998 0 0  0 0 0 1 0"/></filter>
+  <filter id="grises"><feColorMatrix type="saturate" values="0"/></filter>
+  <symbol id="s-circ" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="currentColor"/></symbol>
+  <symbol id="s-tri" viewBox="0 0 20 20"><path d="M10 2 L19 18 H1 Z" fill="currentColor"/></symbol>
+</svg>
+
+<div class="barra-sup">
+  <div class="grupo-sel" id="g-op"><b>Paleta:</b>
+    <button data-op="o-actual" aria-pressed="true">Actual</button>
+    <button data-op="o-a" aria-pressed="false">Opción A ajustada</button></div>
+  <div class="grupo-sel" id="g-sim"><b>Cómo se ve:</b>
+    <button data-sim="none" aria-pressed="true">Normal</button>
+    <button data-sim="deuteranopia" aria-pressed="false">Deuteranopia</button>
+    <button data-sim="protanopia" aria-pressed="false">Protanopia</button>
+    <button data-sim="grises" aria-pressed="false">Grises</button>
+    <button data-sim="borroso" aria-pressed="false">Borroso</button></div>
+  <span class="aviso">Propuesta, no aprobada. Los videos y PNG son los de siempre.</span>
+</div>
+
+<main>
+<div id="escenario" class="o-actual">
+
+<h2>1. Pantalla de pregunta</h2>
+<p class="nota">Videos de prueba reales (R00). Sin texto. El video queda igual; cambia el crecimiento y el brillo.</p>
+<div class="panel">
+  <div class="clips">
+    <div class="clip puki"><video src="../../../media/clips/R00-P.mp4" autoplay muted loop playsinline></video></div>
+    <div class="clip tuki"><video src="../../../media/clips/R00-T.mp4" autoplay muted loop playsinline></video></div>
+  </div>
+  <div class="fila-barra">
+    <div class="btn-pausa"><i></i><i></i></div>
+    <div class="barra-caja">
+      <img class="barra" src="../../../media/decision/barra-recortada.png" alt="">
+      <img class="pieza" src="../../../media/decision/pieza-circulo.png" alt="">
+    </div>
+    <img class="flecha" src="../../../media/decision/flecha-morada.png" alt="">
+  </div>
+</div>
+
+<input id="mover" type="range" min="-100" max="100" value="0" aria-label="mover la barra">
+<p class="nota" style="text-align:center">Mueve este control para ver cómo crece y brilla cada lado.</p>
+
+<h2>2. Botones y textos</h2>
+<p class="nota">Izquierda: bienvenida (PNG tuyos). Centro: pausa. Derecha: informe y textos.</p>
+<div class="rejilla">
+  <div class="caja">
+    <button class="bv-boton verde"><span>Empezar</span></button>
+    <button class="bv-boton naranjo"><span>Continuar</span></button>
+    <div class="txt-suave">Texto suave: «Partidas guardadas»</div>
+    <div class="ph">Placeholder: «Nombre»</div>
+  </div>
+  <div class="caja">
+    <button class="pb verde">▶ Continuar</button>
+    <button class="pb crema"><span>Sonido: activado</span><span class="int"></span></button>
+    <button class="pb amarillo">Dejar en pausa y volver al inicio</button>
+    <button class="pb rosa">Terminar partida</button>
+  </div>
+  <div class="caja">
+    <button class="bi morado">⬇ Descargar JSON</button>
+    <button class="bi verde">Compartir archivo</button>
+    <button class="bi naranjo">Ver reporte / resultados</button>
+    <div class="pills"><span class="pill puki">Puki: 4</span><span class="pill tuki">Tuki: 2</span></div>
+    <div class="mini">Los dos recuadros del informe son lisos.</div>
+  </div>
+</div>
+</div>
+</main>
+
+<script>
+const esc = document.getElementById('escenario');
+function aplicar() {
+  const op = document.querySelector('#g-op [aria-pressed=true]').dataset.op;
+  const sim = document.querySelector('#g-sim [aria-pressed=true]').dataset.sim;
+  esc.className = op;
+  esc.style.filter = sim === 'none' ? 'none' : sim === 'borroso' ? 'blur(3px)' : `url(#${sim})`;
+}
+for (const g of ['g-op', 'g-sim']) document.getElementById(g).addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#' + g + ' button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  aplicar();
+});
+const mover=document.getElementById('mover');
+mover.addEventListener('input',()=>{const v=+mover.value;
+document.querySelector('.clip.puki').style.setProperty('--brillo',Math.max(0,-v)/100);
+document.querySelector('.clip.tuki').style.setProperty('--brillo',Math.max(0,v)/100);
+document.querySelector('.pieza').style.left=(50+v*0.2)+'%';});
+document.querySelector('[data-op=o-a]').click();
+</script>
+</body>
+</html>

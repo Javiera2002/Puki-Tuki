@@ -6,7 +6,20 @@ export const config = {
   margenCentro: 5,           // zona del centro: de -5 a +5
   limitePuntaje1: 50,        // posición orientada > 5 y <= 50 vale 1; > 50 vale 2
   velocidadRevision: 2,      // modo revisión: velocidad de videos y voces (las esperas no cambian)
-  msParaAbrirOculto: 3000,   // mantener presionado para abrir informe o partidas guardadas
+  // Modo profesional (propuesta, opción 3): menú de las 13 preguntas con ?modo=profesional. false lo apaga.
+  modoProfesional: true,
+  msParaAbrirOculto: 3000,   // mantener presionado para abrir «Partidas guardadas» en la bienvenida
+  // Candado para ver resultados al final (propuesta): una operación al azar de esta lista.
+  // Difícil para un niño de 7 años y fácil de calcular de cabeza para un adulto. Usar × o ÷ con resultado entero.
+  operacionesCandado: ["12 × 10", "120 ÷ 10", "25 × 4", "15 × 6", "11 × 11", "90 ÷ 3", "14 × 5", "200 ÷ 4"],
+  msTrasVoz: 1000,          // una imagen de escena pasa a la siguiente este tiempo después de que termina su voz (propuesta)
+  msEscenaSinVoz: 3000,     // una imagen de escena sin voz se muestra este tiempo (propuesta)
+  // Pantalla final: imagen de despedida. Si el archivo no existe, se usa la provisional.
+  imagenCierre: "media/cierre/puki-y-tuki-se-despiden.png",
+  imagenCierreProvisional: "media/provisional/INICIO-1_inicio-infantil.webp",
+  vozCierre: { clave: "C5-09_1", audio: "media/audio/vo_C5-09.mp3" },  // voz en off de la pantalla final
+  // Escenas del guion que la app no muestra. C5-09 repetía la voz de la pantalla final (pedido de Javiera, 28-11).
+  escenasOmitidas: ["C5-09"],
   transicionMs: 500,         // fundido entre la escena y los clips
   caracteresPorSegundo: 13,  // para estimar la duración de una voz provisional
 };

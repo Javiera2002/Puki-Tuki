@@ -1,36 +1,34 @@
 // Medios reales ya disponibles en media/escenas/, media/clips/ y media/imagenes_escenas/.
 // Cuando un ID está en VIDEOS_LISTOS, se reproduce el .mp4 en vez de la tarjeta provisional.
 export const VIDEOS_LISTOS = new Set([
-  "I-01",
-  "I-02",
-  "I-05",
-  "R00-P",
+  // Los videos con Puki verde se sacaron (Puki ahora es lila), también el de «buenos días»; se muestra su imagen.
   "R00-T",
-  "C1-01",
-  "C1-02",
 ]);
 
 // Solo los videos listados aquí mantienen su propio audio; los demás van en silencio (solo suena la voz en off).
-export const VIDEOS_CON_SONIDO = new Set([
-  "C1-02",
-]);
+export const VIDEOS_CON_SONIDO = new Set([]);
 
 // Escenas cuyo video continúa en la escena siguiente sin cortarse (ej. I-02 sigue en I-03).
-export const VIDEOS_CONTINUOS = {
-  "I-02": "I-03",
-};
+export const VIDEOS_CONTINUOS = {};
 
 export const IMAGENES_LISTAS = {
+  "C1-02": "media/imagenes_escenas/C1-02.webp",
+  "C1-01": "media/imagenes_escenas/C1-01.webp",
+  "R00-P": "media/imagenes_escenas/R00-P.webp",
+  "I-05": "media/imagenes_escenas/I-04.png",
+  "I-03": "media/imagenes_escenas/I-03.png",
+  "I-02": "media/imagenes_escenas/I-01.webp",
+  "I-01": "media/imagenes_escenas/I-01.webp",
   "I-04": "media/imagenes_escenas/I-04.png",
   "C1-03": "media/imagenes_escenas/C1-03.png",
   "C1-04": "media/imagenes_escenas/C1-04.png",
-  "C1-05": "media/imagenes_escenas/C1-05.png",
+  "C1-05": "media/imagenes_escenas/R01-P.png",
   "C1-06": "media/imagenes_escenas/C1-06.png",
   "C1-07": "media/imagenes_escenas/C1-07.png",
   "C1-10": "media/imagenes_escenas/C1-10.png",
   "C1-11": "media/imagenes_escenas/C1-10.png",
   "C1-12": "media/imagenes_escenas/C1-12.png",
-  "R01-P": "media/imagenes_escenas/R01-P.png",
+  "R01-P": "media/imagenes_escenas/R01-P-zoom.webp",
   "R01-T": "media/imagenes_escenas/R01-T.png",
   "R02-P": "media/imagenes_escenas/C1-10.png",
   "R02-T": "media/imagenes_escenas/C1-12.png",
@@ -54,7 +52,7 @@ export const IMAGENES_LISTAS = {
   "C2-20": "media/imagenes_escenas/C2-20.webp",
   "C2-21": "media/imagenes_escenas/C2-21.webp",
   "C3-01": "media/imagenes_escenas/C3-01.webp",
-  "C3-02": "media/imagenes_escenas/C3-02.webp",
+  "C3-02": "media/imagenes_escenas/R06-T.webp",
   "C3-06": "media/imagenes_escenas/C3-06.webp",
   "C3-07": "media/imagenes_escenas/C3-07.webp",
   "C3-09": "media/imagenes_escenas/C3-09.webp",
@@ -80,4 +78,58 @@ export const IMAGENES_LISTAS = {
   "C4-19": "media/imagenes_escenas/C4-19.webp",
   "C4-22": "media/imagenes_escenas/C4-22.webp",
   "C4-23": "media/imagenes_escenas/C4-23.webp",
+  "C4-24": "media/imagenes_escenas/C4-24.webp",
+  "C4-25": "media/imagenes_escenas/C4-25.webp",
+  "C4-26": "media/imagenes_escenas/C4-26.webp",
+  "C5-01": "media/imagenes_escenas/C5-01.webp",
+  "C5-02": "media/imagenes_escenas/C5-02.webp",
+
+  // Provisorias: tomas que se animan en Flow o cuya imagen falta. Muestran la imagen de la que
+  // salen hasta que esté su video o su imagen propia.
+  "C1-08": "media/imagenes_escenas/C1-05.png",
+  "C1-09": "media/imagenes_escenas/C1-09.webp",
+  "C1-13": "media/imagenes_escenas/C1-13.webp",
+  "C2-07": "media/imagenes_escenas/C2-05.webp",
+  "C2-14": "media/imagenes_escenas/C2-17.webp",
+  "C3-03": "media/imagenes_escenas/R06-T.webp",
+  "C3-04": "media/imagenes_escenas/R06-T.webp",
+  "C3-05": "media/imagenes_escenas/C3-02.webp",
+  "C3-08": "media/imagenes_escenas/C3-02.webp",
+  "C3-11": "media/imagenes_escenas/C3-10.webp",
+  "C4-03": "media/imagenes_escenas/C4-02.webp",
+  "C4-15": "media/imagenes_escenas/C4-04.webp",
+  "C4-20": "media/imagenes_escenas/C4-20.webp",
+  "C4-21": "media/imagenes_escenas/C4-18.webp",
+  "C4-27": "media/imagenes_escenas/C4-27.webp",
+  "C4-28": "media/imagenes_escenas/C4-28.webp",
+  "C4-29": "media/imagenes_escenas/C4-29.webp",
+  "C5-03": "media/imagenes_escenas/C5-03.webp",
+  "C5-04": "media/imagenes_escenas/C5-04.webp",
+  "C5-05": "media/imagenes_escenas/C5-02.webp",
+  "C5-06": "media/imagenes_escenas/C5-06.webp",
+  "C5-07": "media/imagenes_escenas/C5-07.webp",
+  "C5-08": "media/imagenes_escenas/C5-08.webp",
+  "C5-09": "media/imagenes_escenas/C5-01.webp",
+
+  // Provisorias de las respuestas: la escena de la que sale cada clip (o su mitad).
+  "R03-P": "media/imagenes_escenas/R03-P.webp",
+  "R03-T": "media/imagenes_escenas/R03-T.webp",
+  "R04-P": "media/imagenes_escenas/C2-10.webp",
+  "R04-T": "media/imagenes_escenas/C2-13.webp",
+  "R05-P": "media/imagenes_escenas/R05-P.webp",
+  "R05-T": "media/imagenes_escenas/R05-T.webp",
+  "R07-P": "media/imagenes_escenas/C3-09.webp",
+  "R07-T": "media/imagenes_escenas/C3-02.webp",
+  "R08-P": "media/imagenes_escenas/C4-04.webp",
+  "R08-T": "media/imagenes_escenas/P08-T.webp",
+  "R09-P": "media/imagenes_escenas/C4-07.webp",
+  "R09-T": "media/imagenes_escenas/C4-06.webp",
+  "R10-P": "media/imagenes_escenas/C4-10.webp",
+  "R10-T": "media/imagenes_escenas/C4-11.webp",
+  "R11-P": "media/imagenes_escenas/C4-18.webp",
+  "R11-T": "media/imagenes_escenas/P11-T.webp",
+  "R12-P": "media/imagenes_escenas/R12-P.webp",
+  "R12-T": "media/imagenes_escenas/R12-T.webp",
+  "R13-P": "media/imagenes_escenas/R13-P.webp",
+  "R13-T": "media/imagenes_escenas/R13-T.webp",
 };

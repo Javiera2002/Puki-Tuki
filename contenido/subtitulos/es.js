@@ -39,7 +39,7 @@ export default {
  "C2-16_1": "Todavía no me sale. Puedo aprender.",
  "C2-17_1": "Cuando algo le sale mal, Tuki cree que va a seguir mal y que no va a mejorar. Puki cree que las cosas pueden mejorar, aunque ahora le cuesten.",
  "R05_pregunta": "Cuando algo te cuesta, ¿piensas que nunca te va a salir como Tuki, o que puedes aprender como Puki?",
- "C2-18_1": "A mí también se me enredó. Hasta los cordones se me enredan.",
+ "C2-18_1": "Tranquilo, Tuki, a mí también se me enredó. Hasta los cordones se me enredan.",
  "C2-19_1": "¡Pero no tienes cordones!",
  "C2-20_1": "Por eso.",
  "c3_titulo": "Capítulo 3. La colación (sala)",
@@ -81,7 +81,8 @@ export default {
  "C5-05_1": "Muchas veces, Tuki está preocupado pensando en cosas que podrían pasar. Puki casi siempre está tranquilo.",
  "R13_pregunta": "¿Te preocupas mucho como Tuki, o casi no te preocupas como Puki?",
  "C5-07_1": "¡Chao, profesora!",
- "C5-07_2": "¡Chao!",
+ "C5-07_2": "¡Nos vemos mañana!",
+ "C5-07_3": "¡Chao!",
  "C5-08_1": "¡Gracias por acompañar a Puki y Tuki!",
  "C5-09_1": "Ahora pásale la tablet al adulto que está contigo. ¡Hasta la próxima!"
 };

@@ -108,7 +108,11 @@ modo revisión (fase 10) y el cierre (fase 11).
 **Goal**: cierre en la sala y acceso discreto al informe.
 **Independent Test**: quickstart, recorridos 14 y 15.
 
-- [x] T036 [US5] Implementar `src/pantallas/despedida.js`: escena final, estado `terminada` y acceso al informe en una esquina que se abre manteniendo presionado 3 s
+- [x] T036 [US5] Implementar `src/pantallas/despedida.js`: pantalla de cierre para el niño (Tuki se despide, «Pásale la tablet a un adulto», «Quédate aquí hasta que llegue») y estado `terminada`
+- [x] T060 [US5] Implementar el candado de «Ver resultados» en `src/motor/candado.js` y `src/pantallas/despedida.js` con `operacionesCandado` de `config.js`; usar la pantalla de cierre también al terminar el cuento en modo revisión y al terminar la partida desde la pausa
+- [x] T062 [US5] Pantalla de cierre sin texto: imagen `imagenCierre` y voz `vozCierre` de `config.js`; candado con el panel y los botones de la pausa
+- [x] T063 Ritmo de escenas en `src/pantallas/escena.js`: una imagen pasa `msTrasVoz` después de su voz, o `msEscenaSinVoz` si no tiene voz
+- [x] T061 [P] [US5] Escribir `tests/candado.test.js`: leer las operaciones de `config.js`, elegir sin repetir la anterior y validar la respuesta
 
 ---
 

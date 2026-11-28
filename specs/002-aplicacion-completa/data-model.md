@@ -135,7 +135,12 @@ falta alguna, la suma se muestra como incompleta.
 | `margenCentro` | 5 |
 | `limitePuntaje1` | 50 |
 | `velocidadRevision` | 2 (solo videos y audios; las esperas siguen en 40 s) |
-| `msParaAbrirOculto` | 3000 (mantener presionado para abrir el informe o «Partidas guardadas») |
+| `msParaAbrirOculto` | 3000 (mantener presionado para abrir «Partidas guardadas») |
+| `operacionesCandado` | «12 × 10», «120 ÷ 10», «25 × 4», «15 × 6», «11 × 11», «90 ÷ 3», «14 × 5», «200 ÷ 4» (candado de «Ver resultados»; **propuesta**) |
+| `msTrasVoz` | 1000 (una imagen de escena pasa a la siguiente este tiempo después de su voz; **propuesta**) |
+| `msEscenaSinVoz` | 3000 (tiempo de una imagen de escena sin voz; **propuesta**) |
+| `imagenCierre` | `media/cierre/puki-y-tuki-se-despiden.png` (si no existe, `imagenCierreProvisional`) |
+| `vozCierre` | voz en off C5-09 de la pantalla final |
 | `transicionMs` | 500 (fundido entre la escena y los clips) |
 | `caracteresPorSegundo` | 13 (para estimar cuánto dura una voz provisional) |
 | `versionApp` | 0.1.0 |

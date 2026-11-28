@@ -103,3 +103,69 @@ Javiera pidió integrar los recursos de «11_ Pantalla desicion» y tomar su ima
 como referencia del panel de pausa. Eligió el fondo crema con formas de colores.
 La implementación y la propuesta pendiente para la mano están descritas en la spec,
 sección «Recursos visuales de decisión y pausa». No se cambia el guion ni el puntaje.
+
+## Pantalla de cierre y candado (25-11-2026)
+
+- Al terminar el cuento el niño ve una pantalla de cierre, no el informe. Javiera pidió (26-11)
+  que no tenga texto: imagen de Puki y Tuki despidiéndose y la voz en off de C5-09. La imagen
+  definitiva la genera Codex; se copia a `media/cierre/puki-y-tuki-se-despiden.png`.
+- El candado usa el fondo, el panel y los botones de la pausa (pedido de Javiera, 26-11). El niño no debe
+  poder ver los resultados, y los niños no usan los botones de adulto.
+- Por ahora no se usan dos dispositivos (uno para el niño y otro para el adulto): todo
+  ocurre en la misma tablet.
+- **Propuesta**: candado con una multiplicación o división (por ejemplo 12 × 10 o 120 ÷ 10),
+  elegida al azar de una lista corta en `config.js`. Es difícil para un niño de 4 a 7 años y
+  fácil de calcular de cabeza para un adulto. Javiera decide si se mantiene y qué
+  operaciones usa.
+- **Propuesta**: «Terminar partida» en la pausa y el final de un capítulo en modo revisión
+  llevan a la misma pantalla de cierre, para que ningún camino abra el informe sin candado.
+- «Partidas guardadas» en la bienvenida sigue protegida solo por mantener presionado 3 s.
+- Limitación para la discusión de la tesis: un niño muy avanzado podría resolver la
+  operación. No es el público objetivo y no se busca resolverlo.
+
+## Ritmo de las escenas (26-11-2026)
+
+- Javiera notó que las escenas se quedaban quietas mucho rato después de la voz y aburría.
+- **Propuesta**: una escena con imagen pasa 1 s después de que termina su voz, y 3 s si no
+  tiene voz. Los videos siguen hasta su final. Los tiempos están en `config.js`.
+
+## Modo profesional (28-11-2026)
+
+- Javiera eligió que los profesionales respondan en Microsoft Forms (lo aprobado por el comité)
+  y usen la app solo para mirar (opción 3 de `../propuesta_modo_revision_profesionales.md`).
+  Falta confirmarlo con el profe.
+- **Propuesta**: con `?modo=profesional` la app abre un menú con la Introducción y las 13 preguntas. Cada botón
+  muestra las escenas desde la pregunta anterior del mismo capítulo y la pregunta, y vuelve al
+  menú. No guarda partidas. La pausa ofrece volver al menú, sin «Terminar partida».
+- La bienvenida tiene un solo botón, «Revisión (profesionales)», que abre una pantalla con dos partes
+  (pedido de Javiera, 28-11): «Ver una pregunta» (el menú de arriba) y «Ver un capítulo completo»
+  (queda guardado como partida de revisión y termina en la pantalla final). Abajo, la velocidad y
+  «Volver a la bienvenida».
+- Se apaga con `modoProfesional: false` en `config.js` (desaparecen el botón y la pantalla).
+
+## Pantalla final (28-11-2026)
+
+- La imagen de despedida va nítida a pantalla completa en todos los finales (historia completa,
+  «Terminar partida» y fin de un capítulo en revisión), con la voz de C5-09.
+- La escena C5-09 no se muestra en la historia (`escenasOmitidas` en `config.js`), porque repetía la
+  misma voz justo antes de la pantalla final.
+
+## Voces de los personajes (28-11-2026)
+
+- Provisionales, generadas con Google AI Studio (Gemini TTS) mientras no haya otras (pedido de Javiera:
+  «me gusta por mientras»). Voz infantil que no se note si es niño o niña.
+  Puki: Leda. Tuki: Zephyr. Profesora: Veda. Compañeros: Laomedeia (una sola voz para todos).
+- Archivos en `media/audio/voces/<clave>.mp3`; los WAV originales en `../voces/personajes_wav/`.
+  El generador los usa si existen; si falta uno, se lee con la voz del navegador.
+- C1-02 («¡Buenos días!») sigue con el sonido de su video. C4-27 («Vamos, Tuki.») usa por ahora el
+  audio de C2-11 («¡Vamos, Tuki!») porque se acabó la cuota diaria de AI Studio.
+- Pueden reemplazarse por voces grabadas por niños: basta poner el MP3 con el mismo nombre y
+  volver a correr el generador.
+
+## Subtítulos (28-11-2026)
+
+- Borradores en portugués de Brasil e inglés (`contenido/subtitulos/pt.js` y `en.js`), por revisar por
+  hablantes. La pantalla de revisión tiene su propio selector de subtítulos.
+- Con subtítulos, la franja de arriba siempre ocupa su lugar y la escena se achica para no quedar tapada.
+- Cada subtítulo va del color de quien habla (pedido de Javiera): Puki lila, Tuki naranjo, profesora
+  verde, compañeros azul, narradora gris oscuro.

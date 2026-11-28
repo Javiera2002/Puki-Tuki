@@ -2,8 +2,9 @@
 import { el, aviso } from "./ui.js";
 import { crearEspera } from "../motor/temporizador.js";
 import { reproducirVoces, cargarVideo, cortarVoz } from "../motor/medios.js";
-import { VIDEOS_LISTOS, VIDEOS_CON_SONIDO, VIDEOS_CONTINUOS, IMAGENES_LISTAS } from "../../contenido/medios_listos.js?v=14";
+import { VIDEOS_LISTOS, VIDEOS_CON_SONIDO, VIDEOS_CONTINUOS, IMAGENES_LISTAS } from "../../contenido/medios_listos.js?v=24";
 import * as P from "../datos/partida.js";
+import { config } from "../../config.js";
 
 export function tarjetaProvisional(titulo, descripcion, clase = "") {
   return el("div", { class: "tarjeta-provisional " + clase },
@@ -53,17 +54,13 @@ export async function reproducirEscena(app, paso) {
   }
   if (app.sesion.abortada) return "abortada";
 
-  // Si el video continúa en la escena siguiente (ej. I-02 -> I-03), pasamos apenas termine la voz de I-02.
-  const minimo = new Promise((res) => {
-    if (video && sigueEn) { res(); return; }
-    if (video) {
-      if (video.ended) { res(); return; }
-      video.onended = res;
-      return;
-    }
-    const e = crearEspera(paso.duracionMs / app.velocidad, res);
-    app.registrarEspera(e);
-  });
+  // Un video espera a terminar, salvo que continúe en la escena siguiente (ej. I-02 -> I-03):
+  // entonces se pasa apenas termina la voz. Una imagen o tarjeta pasa poco después de su voz
+  // (config.msTrasVoz) o, si no tiene voz, después de config.msEscenaSinVoz.
+  const finVideo = video && !sigueEn
+    ? new Promise((res) => { if (video.ended) res(); else video.onended = res; })
+    : null;
+  const pausaFija = (ms) => new Promise((res) => app.registrarEspera(crearEspera(ms / app.velocidad, res)));
   const muestraVoz = (clave) => { if (tarjeta) tarjeta.querySelector(".tarjeta-voz").textContent = clave ? `«${app.textosEs[clave] ?? ""}»` : ""; };
   app.voz = muestraVoz;
   // Si el video trae su propio diálogo hablado (ej. C1-02), omitir las voces provisionales del navegador.
@@ -76,6 +73,7 @@ export async function reproducirEscena(app, paso) {
     aviso(`No cargó el audio ${voces.falla}. Se anotó como falla técnica y el cuento sigue.`);
   }
   if (app.sesion.abortada) { cortarVoz(); return "abortada"; }
-  await Promise.race([minimo, app.sesion.promesaAborto]);
+  const resto = finVideo || (video ? null : pausaFija(vocesAReproducir.length ? config.msTrasVoz : config.msEscenaSinVoz));
+  if (resto) await Promise.race([resto, app.sesion.promesaAborto]);
   return app.sesion.abortada ? "abortada" : "ok";
 }
