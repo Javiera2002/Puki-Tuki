@@ -1,13 +1,16 @@
 // Pantalla de cierre: imagen de despedida, sin texto, y la voz en off que pide pasar la tablet al adulto.
-// «Ver resultados» abre el informe solo si el adulto resuelve la operación del candado.
+// "Ver resultados" abre el informe solo si el adulto resuelve la operación del candado.
 import { el, mostrar, limpiar } from "./ui.js";
-import { mostrarInforme } from "./informe.js";
+import { mostrarInforme } from "./informe.js?v=41";
 import { elegirOperacion, esCorrecta } from "../motor/candado.js";
 import { reproducirVoz, cortarVoz } from "../motor/medios.js";
-import { config } from "../../config.js";
+import { config } from "../../config.js?v=37";
+import { textosRevision } from "../../contenido/textos_revision.js?v=41";
 
 export function mostrarDespedida(app) {
   const c = limpiar("despedida");
+  const idiomaId = app.idiomaActual ? app.idiomaActual() : (app.idioma || "es");
+  const t = textosRevision(idiomaId).despedida;
   const partida = app.partida;
   const candado = el("div", { class: "capa-pausa capa-candado" });
   const imagen = (clase) => {
@@ -19,18 +22,18 @@ export function mostrarDespedida(app) {
     class: "btn cierre-adulto",
     onclick: () => {
       cortarVoz();
-      abrirCandado(candado, () => mostrarInforme(app, partida, () => app.irBienvenida()));
+      abrirCandado(candado, t, () => mostrarInforme(app, partida, () => app.irBienvenida(), { idioma: idiomaId }));
     },
-  }, "Ver resultados");
+  }, t.verResultados);
   c.append(imagen("fondo-inicio-full"), verResultados, candado);
   mostrar("despedida");
   reproducirVoz(config.vozCierre, app.textosEs[config.vozCierre.clave]);
 }
 
-function abrirCandado(capa, alAcertar) {
+function abrirCandado(capa, t, alAcertar) {
   let op = elegirOperacion();
   const pregunta = el("p", { class: "candado-operacion" });
-  const campo = el("input", { type: "text", inputmode: "numeric", autocomplete: "off", "aria-label": "Resultado" });
+  const campo = el("input", { type: "text", inputmode: "numeric", autocomplete: "off", "aria-label": t.resultadoAria });
   const mensaje = el("p", { class: "candado-mensaje", "aria-live": "polite" });
   const pintar = () => { pregunta.textContent = `${op.texto} =`; campo.value = ""; campo.focus(); };
   const cerrar = () => { capa.classList.remove("visible"); capa.replaceChildren(); };
@@ -38,22 +41,22 @@ function abrirCandado(capa, alAcertar) {
     el("img", { class: "pausa-icono", src: `media/pausa/${icono}`, alt: "" }),
     el("span", { class: "pausa-btn-texto" }, texto));
 
-  const formulario = el("form", { class: "panel-pausa", role: "dialog", "aria-modal": "true", "aria-label": "Solo para adultos" },
+  const formulario = el("form", { class: "panel-pausa", role: "dialog", "aria-modal": "true", "aria-label": t.soloAdultos },
     el("div", { class: "pausa-cabecera", "aria-hidden": "true" },
       el("img", { class: "pausa-personaje puki", src: "media/pausa/puki.png", alt: "" }),
       el("img", { class: "pausa-personaje tuki", src: "media/pausa/tuki.png", alt: "" })),
     el("div", { class: "pausa-cuerpo" },
-      el("h2", { class: "candado-titulo" }, "Solo para adultos"),
-      el("p", { class: "pausa-nota" }, "Resuelve la operación para ver los resultados."),
+      el("h2", { class: "candado-titulo" }, t.soloAdultos),
+      el("p", { class: "pausa-nota" }, t.instruccionCandado),
       el("div", { class: "candado-fila" }, pregunta, campo),
       mensaje,
-      boton("pausa-btn-verde", "icono-flecha.png", "Ver resultados", { type: "submit" }),
-      boton("pausa-btn-amarillo", "icono-cerrar.png", "Cancelar", { type: "button", onclick: cerrar })));
+      boton("pausa-btn-verde", "icono-flecha.png", t.verResultados, { type: "submit" }),
+      boton("pausa-btn-amarillo", "icono-cerrar.png", t.cancelar, { type: "button", onclick: cerrar })));
   formulario.addEventListener("submit", (e) => {
     e.preventDefault();
     if (esCorrecta(op, campo.value)) { cerrar(); alAcertar(); return; }
     op = elegirOperacion(undefined, op);
-    mensaje.textContent = "No es correcto. Prueba con esta otra.";
+    mensaje.textContent = t.incorrecto;
     pintar();
   });
   capa.replaceChildren(formulario);

@@ -39,11 +39,11 @@ export function pulsacionLarga(elem, fn, ms = config.msParaAbrirOculto) {
 }
 
 // Aviso para el adulto, arriba de la pantalla.
-export function aviso(texto, { boton, alTocar, ms = 7000 } = {}) {
+export function aviso(texto, { boton, alTocar, ms = 7000, cerrarLabel = "Cerrar" } = {}) {
   const zona = document.getElementById("avisos");
   const caja = el("div", { class: "aviso" }, el("span", {}, texto));
   if (boton) caja.append(el("button", { class: "btn-chico", onclick: () => { caja.remove(); alTocar?.(); } }, boton));
-  caja.append(el("button", { class: "cerrar", "aria-label": "Cerrar", onclick: () => caja.remove() }, "×"));
+  caja.append(el("button", { class: "cerrar", "aria-label": cerrarLabel, onclick: () => caja.remove() }, "×"));
   zona.append(caja);
   if (ms) setTimeout(() => caja.remove(), ms);
   return caja;

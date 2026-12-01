@@ -2,40 +2,55 @@
 import { el, mostrar, limpiar, pulsacionLarga } from "./ui.js";
 import { reproducirVoz } from "../motor/medios.js";
 import * as A from "../datos/almacen.js";
-import { mostrarInforme } from "./informe.js";
-import { config } from "../../config.js";
+import { mostrarInforme } from "./informe.js?v=41";
+import { config } from "../../config.js?v=37";
+import { textosRevision } from "../../contenido/textos_revision.js?v=41";
 
-const ESTADOS = {
-  en_curso: "en curso", en_pausa: "en pausa", terminada: "terminada",
-  terminada_antes: "terminada antes", revision: "revisión",
+export const estadoTexto = (p, idioma = "es") => {
+  const est = textosRevision(idioma).bienvenida.estados;
+  const base = est[p.estado] || p.estado;
+  return p.revision ? `${est.revision} · ${base}` : base;
 };
-export const estadoTexto = (p) => (p.revision ? `revisión · ${ESTADOS[p.estado] || p.estado}` : ESTADOS[p.estado] || p.estado);
 
 export function mostrarBienvenida(app) {
   const c = limpiar("bienvenida");
+  const idiomaId = app.idiomaActual ? app.idiomaActual() : (app.idioma || app.idiomaRevision || "es");
+  const textos = textosRevision(idiomaId);
+  const t = textos.bienvenida;
   const ultima = A.ultima();
   const puedeContinuar = ultima && ultima.estado === "en_pausa";
+  const borrador = app.borradorBienvenida || {};
 
-  const quien = el("input", { type: "text", id: "quien", placeholder: "Quién prueba (opcional)", autocomplete: "off", "aria-label": "Quién prueba" });
-  const edad = el("select", { id: "edad", "aria-label": "Edad del niño" }, el("option", { value: "" }, "Edad del niño (opcional)"),
-    ...[4, 5, 6, 7].map((e) => el("option", { value: String(e) }, `${e} años`)));
-  const idioma = el("select", { id: "idioma", "aria-label": "Subtítulos" }, el("option", { value: "" }, "Sin subtítulos"),
-    el("option", { value: "pt" }, "Portugués"), el("option", { value: "en" }, "Inglés"));
+  const quien = el("input", { type: "text", id: "quien", placeholder: t.quienPlaceholder, autocomplete: "off", "aria-label": t.quienAria });
+  quien.value = borrador.quien || "";
+  const edad = el("select", { id: "edad", "aria-label": t.edadAria },
+    el("option", { value: "" }, t.edadPlaceholder),
+    ...[4, 5, 6, 7].map((e) => el("option", { value: String(e) }, `${e} ${t.anios}`)));
+  edad.value = borrador.edad || "";
+  const idioma = el("select", { id: "idioma", "aria-label": textos.ariaIdioma },
+    el("option", { value: "" }, textos.idiomaEs),
+    el("option", { value: "pt" }, textos.idiomaPt),
+    el("option", { value: "en" }, textos.idiomaEn));
+  idioma.value = idiomaId === "es" ? "" : idiomaId;
+  idioma.addEventListener("change", async () => {
+    app.borradorBienvenida = { quien: quien.value, edad: edad.value };
+    await app.cambiarIdioma(idioma.value || null);
+    mostrarBienvenida(app);
+  });
   const datos = () => ({ quienPrueba: quien.value.trim(), edad: edad.value ? Number(edad.value) : null, idiomaSubtitulos: idioma.value || null });
 
-
-  const guardadas = el("button", { class: "btn-oculto", title: "Mantener presionado 3 segundos" }, "Partidas guardadas");
+  const guardadas = el("button", { class: "btn-oculto", title: t.mantener3s }, t.partidasGuardadas);
   pulsacionLarga(guardadas, () => mostrarGuardadas(app));
 
   c.append(
     el("div", { class: "bv-izquierda" },
-      el("img", { class: "bv-titulo", src: "media/bienvenida/titulo.png", alt: "Puki y Tuki: un día en el colegio" }),
+      el("img", { class: "bv-titulo", src: app.logoTitulo(), alt: textos.app.logoAlt }),
       el("img", { class: "bv-personajes", src: "media/bienvenida/puki-tuki.png", alt: "" })),
     el("div", { class: "bv-panel" },
-      el("p", { class: "bv-descripcion" }, "Prototipo de autorreporte para niños de 4 a 7 años.", el("br"), "Propuesta para revisión de profesionales."),
-      el("button", { class: "bv-boton verde", onclick: () => app.empezarNueva(datos()) }, el("span", {}, "Nueva partida")),
+      el("p", { class: "bv-descripcion" }, t.descLinea1, el("br"), t.descLinea2),
+      el("button", { class: "bv-boton verde", onclick: () => app.empezarNueva(datos()) }, el("span", {}, t.nuevaPartida)),
       el("button", { class: "bv-boton naranjo", disabled: !puedeContinuar, onclick: () => app.continuarUltima() },
-        el("span", {}, "Continuar partida")),
+        el("span", {}, t.continuarPartida)),
       el("hr"),
       el("div", { class: "bv-campo persona" }, quien),
       el("div", { class: "bv-campo calendario" }, edad),
@@ -43,9 +58,9 @@ export function mostrarBienvenida(app) {
         el("div", { class: "bv-campo idioma" }, idioma),
         el("button", { class: "bv-sonido",
           onclick: () => reproducirVoz({ clave: "I-01_1", audio: "media/audio/vo_I-01.mp3" }) },
-          el("img", { src: "media/bienvenida/icono-sonido.png", alt: "" }), el("span", {}, "Probar sonido"))),
+          el("img", { src: "media/bienvenida/icono-sonido.png", alt: "" }), el("span", {}, t.probarSonido))),
       config.modoProfesional
-        ? el("button", { class: "bv-profesional", onclick: () => app.entrarProfesional() }, "Revisión (profesionales)")
+        ? el("button", { class: "bv-profesional", onclick: () => app.entrarProfesional() }, t.revisionProfesionales)
         : null,
       el("div", { class: "bv-pie" },
         el("span"),
@@ -55,25 +70,28 @@ export function mostrarBienvenida(app) {
 
 export function mostrarGuardadas(app) {
   const c = limpiar("guardadas");
+  const idiomaId = app.idiomaActual ? app.idiomaActual() : (app.idioma || app.idiomaRevision || "es");
+  const textos = textosRevision(idiomaId);
+  const t = textos.bienvenida;
   const lista = A.listar();
   const tarjeta = el("section", { class: "informe-caja" },
     el("div", { class: "informe-cabecera" },
-      el("img", { class: "informe-logo", src: "media/bienvenida/titulo.png", alt: "Puki y Tuki" }),
+      el("img", { class: "informe-logo", src: app.logoTitulo(), alt: textos.app.tituloPagina }),
       el("div", { class: "informe-titulo-wrap" },
-        el("h2", { class: "informe-titulo" }, "Partidas guardadas en esta tablet"))),
+        el("h2", { class: "informe-titulo" }, t.guardadasTitulo))),
     lista.length
       ? el("div", { class: "tabla-marco" },
           el("table", { class: "tabla" },
-            el("tr", {}, el("th", {}, "Código"), el("th", {}, "Inicio"), el("th", {}, "Quién prueba"), el("th", {}, "Estado"), el("th", {}, "")),
+            el("tr", {}, el("th", {}, t.colCodigo), el("th", {}, t.colInicio), el("th", {}, t.colQuien), el("th", {}, t.colEstado), el("th", {}, "")),
             ...lista.map((p) => el("tr", {},
               el("td", {}, p.codigo), el("td", {}, p.inicio.slice(0, 16).replace("T", " ")), el("td", {}, p.quienPrueba || "—"),
-              el("td", {}, estadoTexto(p)),
-              el("td", {}, el("button", { class: "btn-informe morado chico", onclick: () => mostrarInforme(app, p, () => mostrarGuardadas(app)) }, "Ver informe"))))))
-      : el("p", { class: "informe-vacio" }, "Todavía no hay partidas."),
+              el("td", {}, estadoTexto(p, idiomaId)),
+              el("td", {}, el("button", { class: "btn-informe morado chico", onclick: () => mostrarInforme(app, p, () => mostrarGuardadas(app), { idioma: idiomaId }) }, t.verInforme))))))
+      : el("p", { class: "informe-vacio" }, t.sinPartidas),
     el("div", { class: "fila informe-acciones" },
       el("button", { class: "btn-informe crema", onclick: () => app.irBienvenida() },
         el("img", { class: "btn-informe-icono", src: "media/pausa/icono-casa.png", alt: "" }),
-        "Volver")));
+        t.volver)));
   c.append(tarjeta);
   mostrar("guardadas");
 }

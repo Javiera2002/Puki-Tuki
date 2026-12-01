@@ -179,3 +179,33 @@ sección «Recursos visuales de decisión y pausa». No se cambia el guion ni el
   «Borrar mis respuestas» las borra.
 - 13 tomas con acercamiento o alejamiento lento (`media/escenas/`), hechas por Antigravity con FFmpeg
   desde las imágenes con Puki lila. Los videos originales de Flow siguen en `../tomas/videos/`.
+
+## Evaluación de especialistas e idioma completo de la app (01-12-2026)
+
+- **Propuesta**: la pantalla de revisión se titula "Evaluación de especialistas" (en inglés "Specialist
+  review" y en portugués "Avaliação de especialistas"). En la ficha de evaluación de cada pregunta,
+  debajo del título va un bloque desplegable "Transcripción" con todo el texto en orden de esa parte
+  (narradora, personajes con su nombre y la pregunta final), tomado de `contenido/historia.js` y
+  `contenido/subtitulos/` según el idioma elegido, visible mientras se responde. La escala muestra sus
+  extremos (1 y 5) arriba de las opciones numeradas.
+- **Propuesta**: en el menú de evaluación, el botón "Resultados" va en la grilla al lado de "Pregunta 13"
+  y muestra el informe de `src/pantallas/informe.js` con datos de ejemplo (por ahora; pendiente definir
+  si mostrará respuestas de prueba) y, al final, una ficha corta con 2 frases de 1 a 5 (comprensibilidad
+  clínica y utilidad para el tamizaje) y comentario opcional. Se guarda en `localStorage` junto con las
+  otras fichas y aparece en "Mis respuestas" como "Resultados".
+- **Propuesta**: en `src/pantallas/informe.js`, las tablas "Sin respuesta y fallas técnicas" y "Preguntas
+  no presentadas" incluyen la columna "Ítem" (`N.º | Contenido | Ítem | Estado`), igual que la tabla de
+  respuestas. La explicación del puntaje exploratorio (hipótesis de diseño basada en la escala 0-1-2 del
+  SDQ y PSC-17) se muestra en tres tarjetas (0, 1 y 2) dentro de la ficha "Evaluación de resultados"
+  al pie del informe de ejemplo.
+- **Propuesta**: al final de "Mis respuestas", el botón "Enviar mis respuestas" abre el correo del
+  profesional (`mailto:`) con asunto "Revisión Puki y Tuki" y todas las respuestas ordenadas en el
+  cuerpo, sin servidor. La dirección de destino se configura en `correoRevision` en `config.js`; si
+  está vacía, el botón no se muestra.
+- **Propuesta**: el selector de idioma (`Español`, `Português`, `English`, tanto en la bienvenida como
+  en "Evaluación de especialistas") cambia el idioma de toda la aplicación (bienvenida, pausa, despedida
+  y candado, partidas guardadas, avisos, evaluación de especialistas, fichas, transcripción, "Mis
+  respuestas" y "Resultados") usando `contenido/textos_revision.js` (`es`, `en`, `pt`), y activa los
+  subtítulos del cuento en inglés o portugués. Las voces siguen en español. El logo del título se
+  configura por idioma en `logoTituloPorIdioma` en `config.js` (actualmente `media/bienvenida/titulo.png`).
+  Los selectores de la pantalla de evaluación muestran una flecha visible en `#5a3d73`.

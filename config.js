@@ -8,6 +8,14 @@ export const config = {
   velocidadRevision: 2,      // modo revisión: velocidad de videos y voces (las esperas no cambian)
   // Modo profesional (propuesta, opción 3): menú de las 13 preguntas con ?modo=profesional. false lo apaga.
   modoProfesional: true,
+  // Correo de destino para "Enviar mis respuestas" en la pantalla de revisión (propuesta). Si está vacío, el botón no aparece.
+  correoRevision: "",
+  // Logo del título por idioma (propuesta). Cuando exista una versión traducida (ej. media/bienvenida/titulo-en.png), cambiar la ruta aquí.
+  logoTituloPorIdioma: {
+    es: "media/bienvenida/titulo.png",
+    en: "media/bienvenida/titulo.png",
+    pt: "media/bienvenida/titulo.png",
+  },
   msParaAbrirOculto: 3000,   // mantener presionado para abrir «Partidas guardadas» en la bienvenida
   // Candado para ver resultados al final (propuesta): una operación al azar de esta lista.
   // Difícil para un niño de 7 años y fácil de calcular de cabeza para un adulto. Usar × o ÷ con resultado entero.

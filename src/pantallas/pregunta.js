@@ -1,20 +1,21 @@
 // Pregunta: dos clips en bucle (Puki izquierda, Tuki derecha), barra libre y flecha.
-// Espera de 40 s después de cada presentación; una repetición; luego «sin respuesta».
-import { config } from "../../config.js";
+// Espera de 40 s después de cada presentación; una repetición; luego "sin respuesta".
+import { config } from "../../config.js?v=37";
 import { el, esperar, aviso } from "./ui.js";
 import { crearEspera } from "../motor/temporizador.js";
 import { reproducirVoces, cortarVoz, cargarVideo } from "../motor/medios.js";
-import { tarjetaProvisional } from "./escena.js?v=14";
-import { VIDEOS_LISTOS, IMAGENES_LISTAS } from "../../contenido/medios_listos.js?v=25";
+import { tarjetaProvisional } from "./escena.js?v=41";
+import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS, TIMING_PREGUNTAS } from "../../contenido/medios_listos.js?v=33";
+import { textosRevision } from "../../contenido/textos_revision.js?v=41";
 import * as P from "../datos/partida.js";
 
 function idDeClip(ruta) {
   return ruta.split("/").pop().replace(/\.mp4$/i, "");
 }
 
-async function armarClip(app, clip, quien) {
+async function armarClip(app, clip, quien, tApp) {
   const nombre = quien === "puki" ? "Puki" : "Tuki";
-  const caja = el("button", { class: `clip clip-${quien}`, "aria-label": `Clip de ${nombre}` });
+  const caja = el("button", { class: `clip clip-${quien}`, "aria-label": `${tApp.clipDe} ${nombre}` });
   const id = idDeClip(clip.video);
   const tieneVideo = !clip.provisional || VIDEOS_LISTOS.has(id);
   const imgSrc = IMAGENES_LISTAS[id];
@@ -27,9 +28,27 @@ async function armarClip(app, clip, quien) {
   } else if (imgSrc) {
     caja.append(el("img", { class: "video-clip", src: imgSrc, alt: nombre }));
   } else {
-    caja.append(tarjetaProvisional(nombre, clip.descripcion, quien));
+    caja.append(tarjetaProvisional(nombre, clip.descripcion, quien, tApp.provisional));
   }
-  return { caja, falla: null };
+
+  const cfgBurbuja = BURBUJAS_CLIPS[id];
+  const burbujas = Array.isArray(cfgBurbuja) ? cfgBurbuja : cfgBurbuja?.lista;
+  const ladoBurbuja = !Array.isArray(cfgBurbuja) && cfgBurbuja?.lado === "derecha" ? " lado-derecha" : "";
+  let intervaloBurbuja = null;
+  if (burbujas && burbujas.length) {
+    const imgB = el("img", { class: "burbuja-img", src: burbujas[0], alt: "" });
+    const wrapB = el("div", { class: `burbuja-clip burbuja-${quien}${ladoBurbuja}`, "aria-hidden": "true" }, imgB);
+    caja.append(wrapB);
+    if (burbujas.length > 1) {
+      let idx = 0;
+      intervaloBurbuja = setInterval(() => {
+        if (!imgB.isConnected) { clearInterval(intervaloBurbuja); return; }
+        idx = (idx + 1) % burbujas.length;
+        imgB.src = burbujas[idx];
+      }, 2200);
+    }
+  }
+  return { caja, falla: null, limpiar: () => intervaloBurbuja && clearInterval(intervaloBurbuja) };
 }
 
 function crearBarra(alMover, esPractica = false) {
@@ -77,8 +96,9 @@ export async function presentarPregunta(app, paso) {
   escenario.classList.add("desvanecer");
   await esperar(config.transicionMs);
 
-  const [cp, ct] = await Promise.all([armarClip(app, paso.clipPuki, "puki"), armarClip(app, paso.clipTuki, "tuki")]);
-  const flecha = el("button", { class: "flecha", "aria-label": "Continuar", disabled: true });
+  const tApp = textosRevision(app.idiomaActual ? app.idiomaActual() : "es").app;
+  const [cp, ct] = await Promise.all([armarClip(app, paso.clipPuki, "puki", tApp), armarClip(app, paso.clipTuki, "tuki", tApp)]);
+  const flecha = el("button", { class: "flecha", "aria-label": tApp.continuar, disabled: true });
   let tocado = false;
   let resuelto = false;
   let espera = null;
@@ -104,9 +124,46 @@ export async function presentarPregunta(app, paso) {
   escenario.classList.remove("desvanecer");
 
   return new Promise((resolver) => {
+    const esperasDestacado = [];
+    const limpiarDestacado = () => {
+      esperasDestacado.forEach((e) => e.cancelar());
+      esperasDestacado.length = 0;
+      cp.caja.classList.remove("hablando-personaje");
+      ct.caja.classList.remove("hablando-personaje");
+      if (!tocado) resaltar(0);
+    };
+
+    const programarDestacadoVoz = () => {
+      limpiarDestacado();
+      const tramos = TIMING_PREGUNTAS[n];
+      if (!tramos || tocado) return;
+      for (const t of tramos) {
+        const cajaTarget = t.quien === "puki" ? cp.caja : ct.caja;
+        const posSimulada = t.quien === "puki" ? -90 : 90;
+        const eIni = crearEspera(t.desdeMs / app.velocidad, () => {
+          if (tocado || resuelto) return;
+          cp.caja.classList.remove("hablando-personaje");
+          ct.caja.classList.remove("hablando-personaje");
+          cajaTarget.classList.add("hablando-personaje");
+          resaltar(posSimulada);
+        });
+        const eFin = crearEspera(t.hastaMs / app.velocidad, () => {
+          if (tocado || resuelto) return;
+          cajaTarget.classList.remove("hablando-personaje");
+          resaltar(0);
+        });
+        app.registrarEspera(eIni);
+        app.registrarEspera(eFin);
+        esperasDestacado.push(eIni, eFin);
+      }
+    };
+
     const cerrar = (r) => {
       if (resuelto) return;
       resuelto = true;
+      limpiarDestacado();
+      cp.limpiar?.();
+      ct.limpiar?.();
       if (espera) espera.cancelar();
       app.quitarReloj(reloj);
       cortarVoz();
@@ -127,7 +184,7 @@ export async function presentarPregunta(app, paso) {
     if (cp.falla || ct.falla) {
       P.presentar(partida, n);
       P.fallaTecnica(partida, n, cp.falla || ct.falla);
-      aviso(`No cargó ${cp.falla || ct.falla}. La pregunta ${n} quedó como falla técnica y el cuento sigue.`);
+      aviso(tApp.errorClip.replace("{archivo}", cp.falla || ct.falla).replace("{n}", String(n)), { cerrarLabel: tApp.cerrarAviso });
       return cerrar("ok");
     }
 
@@ -135,11 +192,13 @@ export async function presentarPregunta(app, paso) {
       if (resuelto) return;
       P.presentar(partida, n);
       app.guardar();
+      programarDestacadoVoz();
       const r = await reproducirVoces(paso.pregunta, app.textosEs);
+      limpiarDestacado();
       if (resuelto) return;
       if (r && r.falla) {
         P.fallaTecnica(partida, n, r.falla);
-        aviso(`No cargó el audio ${r.falla}. La pregunta ${n} quedó como falla técnica y el cuento sigue.`);
+        aviso(tApp.errorAudioPregunta.replace("{archivo}", r.falla).replace("{n}", String(n)), { cerrarLabel: tApp.cerrarAviso });
         return cerrar("ok");
       }
       if (!primeraVozTermino) { primeraVozTermino = true; marca = app.enPausa ? null : performance.now(); }

@@ -3,42 +3,33 @@ import { el, mostrar, limpiar } from "./ui.js";
 import { GRUPOS, sumaPorGrupo } from "../datos/puntaje.js";
 import { descargar, puedeCompartir, compartir, textoJSON } from "../datos/exportar.js";
 import * as P from "../datos/partida.js";
+import { config } from "../../config.js?v=37";
+import { textosRevision } from "../../contenido/textos_revision.js?v=41";
 
-const ESTADO = {
-  respondida: "Respondida",
-  centro: "Centro («no me pasa como a ninguno»)",
-  sin_respuesta: "Sin respuesta",
-  no_presentada: "No presentada",
-  falla_tecnica: "Falla técnica",
-  presentada: "Abierta",
-};
-
-const ESTADO_PARTIDA = {
-  en_curso: "En curso",
-  en_pausa: "En pausa",
-  terminada: "Completa",
-  terminada_antes: "Terminada antes",
-};
-
-function parecidoBadge(r) {
+function parecidoBadge(r, t) {
   if (r.posicion == null) return el("span", {}, "—");
-  if (r.estado === "centro") return el("span", { class: "pill-resp centro" }, "No me pasa como a ninguno");
+  if (r.estado === "centro") return el("span", { class: "pill-resp centro" }, t.ninguno);
   const esPuki = r.posicion < 0;
   const quien = esPuki ? "Puki" : "Tuki";
   const conDif = (esPuki ? "puki" : "tuki") === r.dificultad;
   return el("span", { class: `pill-resp ${esPuki ? "puki" : "tuki"}` },
-    `${quien} ${conDif ? "(con la dificultad)" : "(sin la dificultad)"}`);
+    `${quien} ${conDif ? t.conDificultad : t.sinDificultad}`);
 }
 
-function formatoPosicion(r) {
+function formatoPosicion(r, t) {
   if (r.posicion == null) return "—";
-  if (r.estado === "centro" || r.posicion === 0) return "Centro (0%)";
+  if (r.estado === "centro" || r.posicion === 0) return t.centroPos;
   const pct = Math.abs(Math.round(r.posicion));
-  return `${pct}% hacia ${r.posicion < 0 ? "Puki" : "Tuki"}`;
+  return `${pct}% ${t.hacia} ${r.posicion < 0 ? "Puki" : "Tuki"}`;
 }
 
-export function mostrarInforme(app, partida, alVolver) {
-  P.evento(partida, "informe_abierto");
+export function mostrarInforme(app, partida, alVolver, opciones = {}) {
+  const idioma = opciones.idioma || (app?.idiomaActual ? app.idiomaActual() : "es");
+  const { ejemplo = false, pieExtra = null } = opciones;
+  const textos = textosRevision(idioma);
+  const t = textos.informe;
+  const logoSrc = config.logoTituloPorIdioma?.[idioma] || "media/bienvenida/titulo.png";
+  if (!ejemplo) P.evento(partida, "informe_abierto");
   const c = limpiar("informe");
   const sumas = sumaPorGrupo(partida.respuestas);
   const hechas = partida.respuestas.filter((r) => r.estado === "respondida" || r.estado === "centro");
@@ -46,88 +37,93 @@ export function mostrarInforme(app, partida, alVolver) {
   const atencion = pendientes.filter((r) => r.estado !== "no_presentada");
   const noPresentadas = pendientes.filter((r) => r.estado === "no_presentada");
   const salida = el("pre", { class: "json-texto", hidden: true });
+  const nombreContenido = (contenido) => t.contenidos[contenido] || contenido;
+  const textoItems = (r) => r.items.map((i) => `${i.instrumento} ${i.item}`).join(" / ");
 
   const fila = (r) => el("tr", {},
     el("td", {}, r.numero),
-    el("td", {}, r.contenido),
-    el("td", {}, r.items.map((i) => `${i.instrumento} ${i.item}`).join(" / ")),
-    el("td", {}, parecidoBadge(r)),
-    el("td", {}, formatoPosicion(r)),
+    el("td", {}, nombreContenido(r.contenido)),
+    el("td", {}, textoItems(r)),
+    el("td", {}, parecidoBadge(r, t)),
+    el("td", {}, formatoPosicion(r, t)),
     el("td", {}, r.puntaje ?? "—"));
+
+  const filaPendiente = (r) => el("tr", {},
+    el("td", {}, r.numero),
+    el("td", {}, nombreContenido(r.contenido)),
+    el("td", {}, textoItems(r)),
+    el("td", {}, t.estados[r.estado] || r.estado));
 
   const metaPills = [
     el("span", { class: "meta-pill" }, `📅 ${partida.inicio.slice(0, 16).replace("T", " ")}`),
-    el("span", { class: "meta-pill" }, `Estado: ${ESTADO_PARTIDA[partida.estado] || partida.estado}`),
-    partida.edad ? el("span", { class: "meta-pill" }, `Edad: ${partida.edad} años`) : null,
-    partida.revision ? el("span", { class: "meta-pill acento" }, "Modo revisión") : null,
-    el("span", { class: "meta-pill suave" }, `Código: ${partida.codigo}`),
+    el("span", { class: "meta-pill" }, `${t.estadoPrefijo} ${t.estadosPartida[partida.estado] || partida.estado}`),
+    partida.edad ? el("span", { class: "meta-pill" }, `${t.edadPrefijo} ${partida.edad} ${t.anios}`) : null,
+    ejemplo ? el("span", { class: "meta-pill acento" }, t.datosEjemplo) : null,
+    partida.revision && !ejemplo ? el("span", { class: "meta-pill acento" }, t.modoRevision) : null,
+    el("span", { class: "meta-pill suave" }, `${t.codigoPrefijo} ${partida.codigo}`),
   ].filter(Boolean);
 
   const bloquePendientes = [];
   if (atencion.length) {
     bloquePendientes.push(
-      el("h3", { class: "informe-subtitulo" }, "Sin respuesta y fallas técnicas"),
+      el("h3", { class: "informe-subtitulo" }, t.sinRespuestaTitulo),
       el("div", { class: "tabla-marco" },
         el("table", { class: "tabla" },
-          el("tr", {}, el("th", {}, "N.º"), el("th", {}, "Contenido"), el("th", {}, "Estado")),
-          ...atencion.map((r) => el("tr", {}, el("td", {}, r.numero), el("td", {}, r.contenido), el("td", {}, ESTADO[r.estado] || r.estado))))));
+          el("tr", {}, el("th", {}, t.colNum), el("th", {}, t.colContenido), el("th", {}, t.colItem), el("th", {}, t.colEstado)),
+          ...atencion.map(filaPendiente))));
   }
   if (noPresentadas.length) {
     bloquePendientes.push(
       el("details", { class: "informe-desplegable" },
-        el("summary", {}, `${noPresentadas.length} ${noPresentadas.length === 1 ? "pregunta no presentada" : "preguntas no presentadas"} — Ver detalle`),
+        el("summary", {}, `${noPresentadas.length} ${noPresentadas.length === 1 ? t.noPresentadaSingular : t.noPresentadaPlural} — ${t.verDetalle}`),
         el("div", { class: "tabla-marco" },
           el("table", { class: "tabla" },
-            el("tr", {}, el("th", {}, "N.º"), el("th", {}, "Contenido"), el("th", {}, "Estado")),
-            ...noPresentadas.map((r) => el("tr", {}, el("td", {}, r.numero), el("td", {}, r.contenido), el("td", {}, ESTADO[r.estado] || r.estado)))))));
+            el("tr", {}, el("th", {}, t.colNum), el("th", {}, t.colContenido), el("th", {}, t.colItem), el("th", {}, t.colEstado)),
+            ...noPresentadas.map(filaPendiente)))));
   }
   if (!atencion.length && !noPresentadas.length) {
     bloquePendientes.push(
-      el("h3", { class: "informe-subtitulo" }, "Pendientes"),
-      el("p", { class: "informe-vacio" }, "Todas las preguntas fueron respondidas."));
+      el("h3", { class: "informe-subtitulo" }, t.pendientesTitulo),
+      el("p", { class: "informe-vacio" }, t.todasRespondidas));
   }
 
   const tarjeta = el("section", { class: "informe-caja" },
     el("div", { class: "informe-cabecera" },
-      el("img", { class: "informe-logo", src: "media/bienvenida/titulo.png", alt: "Puki y Tuki" }),
+      el("img", { class: "informe-logo", src: logoSrc, alt: textos.app.tituloPagina }),
       el("div", { class: "informe-titulo-wrap" },
-        el("h2", { class: "informe-titulo" }, "Informe de la partida"),
+        el("h2", { class: "informe-titulo" }, t.titulo),
         el("div", { class: "meta-fila" }, ...metaPills))),
-    el("h3", { class: "informe-subtitulo" }, "Puntaje por grupo"),
-    el("div", { class: "leyenda-escala" },
-      el("p", { class: "leyenda-titulo" }, "Puntaje exploratorio (hipótesis de diseño, no comparable con puntos de corte clínicos del SDQ)."),
-      el("div", { class: "leyenda-items" },
-        el("span", {}, el("strong", {}, "0:"), " «no me pasa como a ninguno» o lado sin la dificultad"),
-        el("span", {}, el("strong", {}, "1:"), " se parece un poco al personaje con la dificultad"),
-        el("span", {}, el("strong", {}, "2:"), " se parece mucho"))),
+    el("h3", { class: "informe-subtitulo" }, t.puntajePorGrupo),
     el("div", { class: "grupos" }, ...Object.entries(GRUPOS).map(([g, info]) => {
       const s = sumas[g];
       const txtEstado = s.faltan === 0
-        ? `Completo · ${s.respondidas} de ${info.preguntas} respondidas`
-        : `${s.respondidas} de ${info.preguntas} respondidas (faltan ${s.faltan})`;
+        ? `${t.completo} · ${s.respondidas} ${t.de} ${info.preguntas} ${t.respondidas}`
+        : `${s.respondidas} ${t.de} ${info.preguntas} ${t.respondidas} (${t.faltan} ${s.faltan})`;
       return el("div", { class: `grupo grupo-${g}` },
-        el("div", { class: "grupo-nombre" }, info.nombre),
+        el("div", { class: "grupo-nombre" }, t.grupos[g] || info.nombre),
         el("div", { class: "grupo-suma" }, `${s.suma} / ${info.maximo}`),
         el("div", { class: "grupo-faltan" }, txtEstado));
     })),
-    el("h3", { class: "informe-subtitulo" }, "Respuestas"),
+    el("h3", { class: "informe-subtitulo" }, t.respuestasTitulo),
     hechas.length
       ? el("div", { class: "tabla-marco" },
           el("table", { class: "tabla" },
-            el("tr", {}, el("th", {}, "N.º"), el("th", {}, "Contenido"), el("th", {}, "Ítem"), el("th", {}, "Se pareció a"), el("th", {}, "Posición en barra"), el("th", {}, "Puntaje")),
+            el("tr", {}, el("th", {}, t.colNum), el("th", {}, t.colContenido), el("th", {}, t.colItem), el("th", {}, t.colParecido), el("th", {}, t.colPosicion), el("th", {}, t.colPuntaje)),
             ...hechas.map(fila)))
-      : el("p", { class: "informe-vacio" }, "Ninguna respuesta confirmada en esta sesión."),
+      : el("p", { class: "informe-vacio" }, t.ningunaRespuesta),
     ...bloquePendientes,
-    el("p", { class: "nota" }, "El archivo JSON incluye el detalle completo de tiempos de respuesta, movimientos de la barra, repeticiones de audio y pausas."),
+    el("p", { class: "nota" }, t.notaJson),
     el("div", { class: "fila informe-acciones" },
-      el("button", { class: "btn-informe morado", onclick: () => { P.evento(partida, "descarga"); app.partida === partida && app.guardar(); descargar(partida); } }, "⬇ Descargar JSON"),
-      puedeCompartir(partida) ? el("button", { class: "btn-informe verde", onclick: () => compartir(partida).catch(() => {}) }, "Compartir archivo") : null,
-      el("button", { class: "btn-informe amarillo", onclick: () => { salida.hidden = !salida.hidden; salida.textContent = textoJSON(partida); } }, "Ver JSON en pantalla"),
+      el("button", { class: "btn-informe morado", onclick: () => { if (!ejemplo) { P.evento(partida, "descarga"); app.partida === partida && app.guardar(); } descargar(partida); } }, t.descargarJson),
+      puedeCompartir(partida) ? el("button", { class: "btn-informe verde", onclick: () => compartir(partida).catch(() => {}) }, t.compartirArchivo) : null,
+      el("button", { class: "btn-informe amarillo", onclick: () => { salida.hidden = !salida.hidden; salida.textContent = textoJSON(partida); } }, t.verJson),
       el("button", { class: "btn-informe crema", onclick: alVolver },
         el("img", { class: "btn-informe-icono", src: "media/pausa/icono-casa.png", alt: "" }),
-        "Volver")),
+        t.volver)),
     salida);
 
   c.append(tarjeta);
+  if (pieExtra) c.append(pieExtra);
+  c.scrollTop = 0;
   mostrar("informe");
 }

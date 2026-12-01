@@ -2,13 +2,14 @@
 import { el, aviso } from "./ui.js";
 import { crearEspera } from "../motor/temporizador.js";
 import { reproducirVoces, cargarVideo, cortarVoz } from "../motor/medios.js";
-import { VIDEOS_LISTOS, VIDEOS_CON_SONIDO, VIDEOS_CONTINUOS, IMAGENES_LISTAS } from "../../contenido/medios_listos.js?v=25";
+import { VIDEOS_LISTOS, VIDEOS_CON_SONIDO, VIDEOS_CONTINUOS, IMAGENES_LISTAS, COMPARACIONES_ESCENAS } from "../../contenido/medios_listos.js?v=33";
 import * as P from "../datos/partida.js";
-import { config } from "../../config.js";
+import { config } from "../../config.js?v=37";
+import { textosRevision } from "../../contenido/textos_revision.js?v=41";
 
-export function tarjetaProvisional(titulo, descripcion, clase = "") {
+export function tarjetaProvisional(titulo, descripcion, clase = "", etiqueta = "provisional") {
   return el("div", { class: "tarjeta-provisional " + clase },
-    el("div", { class: "etiqueta-prov" }, "provisional"),
+    el("div", { class: "etiqueta-prov" }, etiqueta),
     el("div", { class: "tarjeta-titulo" }, titulo),
     el("div", { class: "tarjeta-desc" }, descripcion || ""),
     el("div", { class: "tarjeta-voz" }));
@@ -16,6 +17,7 @@ export function tarjetaProvisional(titulo, descripcion, clase = "") {
 
 // Devuelve "ok" o "abortada".
 export async function reproducirEscena(app, paso) {
+  const tApp = textosRevision(app.idiomaActual ? app.idiomaActual() : "es").app;
   const lienzo = document.getElementById("escenario");
   const previo = lienzo.querySelector("video[data-sigue-en]");
   const reusaVideo = previo && previo.dataset.sigueEn === paso.id;
@@ -37,8 +39,8 @@ export async function reproducirEscena(app, paso) {
       if (!video) {
         P.fallaTecnica(app.partida, null, paso.video);
         app.guardar();
-        aviso(`No cargó el video ${paso.video}. Se anotó como falla técnica y el cuento sigue.`);
-        tarjeta = tarjetaProvisional(`${paso.id} · ${paso.titulo}`, "(video no disponible)", "escena");
+        aviso(tApp.errorVideo.replace("{archivo}", paso.video), { cerrarLabel: tApp.cerrarAviso });
+        tarjeta = tarjetaProvisional(`${paso.id} · ${paso.titulo}`, tApp.videoNoDisponible, "escena", tApp.provisional);
         lienzo.append(tarjeta);
       } else {
         video.className = "video-escena";
@@ -48,7 +50,7 @@ export async function reproducirEscena(app, paso) {
     } else if (imgSrc) {
       lienzo.append(el("img", { class: "video-escena", src: imgSrc, alt: paso.titulo }));
     } else {
-      tarjeta = tarjetaProvisional(`${paso.id} · ${paso.titulo}`, paso.descripcion, "escena");
+      tarjeta = tarjetaProvisional(`${paso.id} · ${paso.titulo}`, paso.descripcion, "escena", tApp.provisional);
       lienzo.append(tarjeta);
     }
   }
@@ -61,16 +63,38 @@ export async function reproducirEscena(app, paso) {
     ? new Promise((res) => { if (video.ended) res(); else video.onended = res; })
     : null;
   const pausaFija = (ms) => new Promise((res) => app.registrarEspera(crearEspera(ms / app.velocidad, res)));
-  const muestraVoz = (clave) => { if (tarjeta) tarjeta.querySelector(".tarjeta-voz").textContent = clave ? `«${app.textosEs[clave] ?? ""}»` : ""; };
+  const muestraVoz = (clave) => { if (tarjeta) tarjeta.querySelector(".tarjeta-voz").textContent = clave ? `"${app.textosEs[clave] ?? ""}"` : ""; };
   app.voz = muestraVoz;
+
+  // Si es una escena de comparación (ej. C1-07, C2-14, C2-17), enfocar suavemente a cada personaje cuando la voz lo nombra.
+  const comp = COMPARACIONES_ESCENAS[paso.id];
+  const elemVisual = lienzo.querySelector(".video-escena");
+  const esperasComp = [];
+  if (comp && elemVisual) {
+    const segundo = comp.primero === "puki" ? "tuki" : "puki";
+    elemVisual.classList.add("escena-comparacion", `foco-${comp.primero}`);
+    const e1 = crearEspera(comp.cambioMs / app.velocidad, () => {
+      elemVisual.classList.remove(`foco-${comp.primero}`);
+      elemVisual.classList.add(`foco-${segundo}`);
+    });
+    const e2 = crearEspera(comp.finMs / app.velocidad, () => {
+      elemVisual.classList.remove(`foco-${comp.primero}`, `foco-${segundo}`);
+    });
+    app.registrarEspera(e1);
+    app.registrarEspera(e2);
+    esperasComp.push(e1, e2);
+  }
+
   // Si el video trae su propio diálogo hablado (ej. C1-02), omitir las voces provisionales del navegador.
   const vocesAReproducir = video && conSonido ? paso.voces.filter((v) => !v.provisional) : paso.voces;
   const voces = await reproducirVoces(vocesAReproducir, app.textosEs);
   app.voz = null;
+  esperasComp.forEach((e) => e.cancelar());
+  if (elemVisual) elemVisual.classList.remove("foco-puki", "foco-tuki");
   if (voces && voces.falla) {
     P.fallaTecnica(app.partida, null, voces.falla);
     app.guardar();
-    aviso(`No cargó el audio ${voces.falla}. Se anotó como falla técnica y el cuento sigue.`);
+    aviso(tApp.errorAudio.replace("{archivo}", voces.falla), { cerrarLabel: tApp.cerrarAviso });
   }
   if (app.sesion.abortada) { cortarVoz(); return "abortada"; }
   const resto = finVideo || (video ? null : pausaFija(vocesAReproducir.length ? config.msTrasVoz : config.msEscenaSinVoz));

@@ -147,3 +147,53 @@ export const IMAGENES_LISTAS = {
   "R13-P": "media/imagenes_escenas/R13-P.webp",
   "R13-T": "media/imagenes_escenas/R13-T.webp",
 };
+
+// Burbujas de pensamiento superpuestas en la esquina superior izquierda (apuntando hacia la cabeza del personaje).
+export const BURBUJAS_CLIPS = {
+  "R04-P": ["media/burbujas/BUR-02.webp"],
+  "R04-T": ["media/burbujas/BUR-03.webp"],
+  "R05-P": ["media/burbujas/BUR-05.webp"],
+  "R05-T": ["media/burbujas/BUR-04.webp"],
+  "R10-T": ["media/burbujas/BUR-06.webp"],
+  "R11-P": ["media/burbujas/BUR-07.webp"],
+  "R13-T": {
+    lado: "derecha",
+    lista: [
+      "media/burbujas/BUR-08-der.webp",
+      "media/burbujas/BUR-09-der.webp",
+      "media/burbujas/BUR-10.webp",
+    ],
+  },
+};
+
+// Destacado automático de cada tarjeta cuando la voz en off de la pregunta nombra a Puki o a Tuki (en ms a velocidad ×1).
+export const TIMING_PREGUNTAS = {
+  1: [{ quien: "tuki", desdeMs: 900, hastaMs: 2400 }, { quien: "puki", desdeMs: 2550, hastaMs: 4250 }],
+  2: [{ quien: "puki", desdeMs: 2100, hastaMs: 3950 }, { quien: "tuki", desdeMs: 4150, hastaMs: 6150 }],
+  3: [{ quien: "puki", desdeMs: 5600, hastaMs: 8150 }, { quien: "tuki", desdeMs: 8350, hastaMs: 10950 }],
+  4: [{ quien: "tuki", desdeMs: 2000, hastaMs: 4750 }, { quien: "puki", desdeMs: 4950, hastaMs: 7350 }],
+  5: [{ quien: "tuki", desdeMs: 1900, hastaMs: 4550 }, { quien: "puki", desdeMs: 4750, hastaMs: 7000 }],
+  6: [{ quien: "tuki", desdeMs: 1200, hastaMs: 3350 }, { quien: "puki", desdeMs: 3550, hastaMs: 5850 }],
+  7: [{ quien: "puki", desdeMs: 1200, hastaMs: 3250 }, { quien: "tuki", desdeMs: 3450, hastaMs: 5400 }],
+  8: [{ quien: "tuki", desdeMs: 1300, hastaMs: 2950 }, { quien: "puki", desdeMs: 3150, hastaMs: 4600 }],
+  9: [{ quien: "tuki", desdeMs: 1000, hastaMs: 2750 }, { quien: "puki", desdeMs: 2950, hastaMs: 5300 }],
+  10: [{ quien: "puki", desdeMs: 1600, hastaMs: 4850 }, { quien: "tuki", desdeMs: 5050, hastaMs: 9300 }],
+  11: [{ quien: "puki", desdeMs: 2400, hastaMs: 4650 }, { quien: "tuki", desdeMs: 4850, hastaMs: 6800 }],
+  12: [{ quien: "tuki", desdeMs: 2000, hastaMs: 4050 }, { quien: "puki", desdeMs: 4250, hastaMs: 6450 }],
+  13: [{ quien: "tuki", desdeMs: 950, hastaMs: 2650 }, { quien: "puki", desdeMs: 2850, hastaMs: 5250 }],
+};
+
+// Escenas de comparación antes de cada pregunta: enfocan suavemente primero al personaje de la primera frase y luego al otro.
+export const COMPARACIONES_ESCENAS = {
+  "C1-07": { primero: "puki", cambioMs: 2450, finMs: 4600 },
+  "C2-07": { primero: "puki", cambioMs: 3250, finMs: 5800 },
+  "C2-14": { primero: "tuki", cambioMs: 4250, finMs: 7400 },
+  "C2-17": { primero: "tuki", cambioMs: 5200, finMs: 10300 },
+  "C3-07": { primero: "tuki", cambioMs: 2850, finMs: 5800 },
+  "C3-10": { primero: "puki", cambioMs: 2850, finMs: 5450 },
+  "C4-05": { primero: "tuki", cambioMs: 3650, finMs: 6700 },
+  "C4-08": { primero: "tuki", cambioMs: 3200, finMs: 7350 },
+  "C4-12": { primero: "puki", cambioMs: 3200, finMs: 8650 },
+  "C4-26": { primero: "tuki", cambioMs: 4350, finMs: 7000 },
+  "C5-05": { primero: "tuki", cambioMs: 4750, finMs: 7950 },
+};

@@ -1,24 +1,27 @@
 // Arranque y navegación entre pantallas.
 import { historia } from "../contenido/historia.js?v=21";
 import es from "../contenido/subtitulos/es.js?v=21";
-import { config } from "../config.js";
+import { config } from "../config.js?v=37";
+import { textosRevision } from "../contenido/textos_revision.js?v=41";
 import * as M from "./motor/medios.js";
 import * as A from "./datos/almacen.js";
 import * as P from "./datos/partida.js";
 import { descargar } from "./datos/exportar.js";
-import { aplanar, preguntasDe, correr, indiceContinuar, indiceCapitulo } from "./motor/recorrido.js?v=24";
-import { mostrarBienvenida } from "./pantallas/bienvenida.js?v=20";
-import { mostrarInicio } from "./pantallas/inicio.js?v=14";
-import { abrirPausa, cerrarPausa } from "./pantallas/pausa.js?v=17";
-import { mostrarDespedida } from "./pantallas/despedida.js?v=20";
-import { aviso, mostrar } from "./pantallas/ui.js?v=14";
-import { mostrarMenuProfesional, tramoDePregunta, mostrarFicha } from "./pantallas/profesional.js?v=29";
+import { aplanar, preguntasDe, correr, indiceContinuar, indiceCapitulo } from "./motor/recorrido.js?v=41";
+import { mostrarBienvenida } from "./pantallas/bienvenida.js?v=41";
+import { mostrarInicio } from "./pantallas/inicio.js?v=41";
+import { abrirPausa, cerrarPausa } from "./pantallas/pausa.js?v=41";
+import { mostrarDespedida } from "./pantallas/despedida.js?v=41";
+import { aviso, mostrar } from "./pantallas/ui.js?v=37";
+import { mostrarMenuProfesional, tramoDePregunta, mostrarFicha } from "./pantallas/profesional.js?v=41";
 
 const app = {
   historia,
   pasos: aplanar(historia),
   textosEs: es,
   textosIdioma: null,
+  idioma: null,
+  idiomaRevision: null,
   partida: null,
   sesion: null,
   velocidad: 1,
@@ -31,14 +34,42 @@ const app = {
   // modo profesional: solo con ?modo=profesional y si está encendido en config.js
   profesional: !!config.modoProfesional && new URLSearchParams(location.search).get("modo") === "profesional",
 
+  idiomaActual() {
+    return this.idioma || this.idiomaRevision || "es";
+  },
+
+  logoTitulo() {
+    const id = this.idiomaActual();
+    return config.logoTituloPorIdioma?.[id] || "media/bienvenida/titulo.png";
+  },
+
+  aplicarIdiomaDocumento() {
+    const id = this.idiomaActual();
+    const textos = textosRevision(id);
+    document.documentElement.lang = id;
+    document.title = textos.app.tituloPagina;
+    const btnPausa = document.getElementById("boton-pausa");
+    if (btnPausa) btnPausa.setAttribute("aria-label", textos.pausa.titulo);
+    const avisoOri = document.querySelector(".aviso-orientacion");
+    if (avisoOri) avisoOri.textContent = textos.app.girarTablet;
+  },
+
+  async cambiarIdioma(idioma) {
+    this.idioma = idioma || null;
+    this.idiomaRevision = this.idioma;
+    this.aplicarIdiomaDocumento();
+    await this.cargarIdioma(this.idioma);
+  },
+
   guardar() {
     if (!this.partida || this.profesional) return;   // el modo profesional no guarda nada
     if (A.guardar(this.partida)) return;
     if (this.avisoGuardado) return;
     this.avisoGuardado = true;
     P.evento(this.partida, "guardado_fallido");
-    aviso("No se pudo guardar la partida en esta tablet. Descarga el JSON para no perder los datos.",
-      { boton: "Descargar JSON", alTocar: () => descargar(this.partida), ms: 0 });
+    const tApp = textosRevision(this.idiomaActual()).app;
+    aviso(tApp.avisoGuardadoFallido,
+      { boton: tApp.descargarJson, alTocar: () => descargar(this.partida), ms: 0, cerrarLabel: tApp.cerrarAviso });
   },
   registrarEspera(e) { this.esperas.add(e); if (this.enPausa) e.pausar(); },
   agregarReloj(r) { this.relojes.add(r); },
@@ -124,7 +155,7 @@ const app = {
     });
     this.avisoGuardado = false;
     this.guardar();
-    await this.cargarIdioma(idiomaSubtitulos);
+    await this.cambiarIdioma(idiomaSubtitulos);
     this.velocidad = revision ? revision.velocidad : 1;
     M.fijarVelocidad(this.velocidad);
     let desde = 0;
@@ -144,7 +175,7 @@ const app = {
     P.continuar(p);
     this.avisoGuardado = false;
     this.guardar();
-    await this.cargarIdioma(p.idiomaSubtitulos);
+    await this.cambiarIdioma(p.idiomaSubtitulos);
     this.velocidad = p.revision ? p.revision.velocidad : 1;
     M.fijarVelocidad(this.velocidad);
     const desde = indiceContinuar(this.pasos, p);
@@ -177,10 +208,12 @@ const app = {
   verPregunta(n, velocidad = 1) {   // n: número de pregunta o "intro"
     const tramo = tramoDePregunta(this.pasos, n);
     if (!tramo) return;
+    const idiomaSub = this.idioma || this.idiomaRevision || null;
     this.preguntaRevision = n;
     this.velocidadRevision = velocidad;
     this.partida = P.crearPartida({
       preguntas: preguntasDe(historia),
+      idiomaSubtitulos: idiomaSub,
       revision: { profesional: true, pregunta: n, velocidad },
       versiones: { app: config.versionApp, guion: historia.version },
       medios: "provisional",
@@ -188,14 +221,14 @@ const app = {
     });
     this.velocidad = velocidad;
     M.fijarVelocidad(velocidad);
-    this.cargarIdioma(this.idiomaRevision).then(() => this.iniciarCuento(tramo.desde, tramo.hasta));
+    this.cargarIdioma(idiomaSub).then(() => this.iniciarCuento(tramo.desde, tramo.hasta));
   },
 
   // Desde la bienvenida: abre y cierra el menú del modo profesional.
   entrarProfesional() { if (config.modoProfesional) { this.profesional = true; this.irBienvenida(); } },
   verCapitulo(capitulo, velocidad = 1) {
     this.profesional = false;
-    this.empezarNueva({ quienPrueba: "", edad: null, idiomaSubtitulos: this.idiomaRevision || null, revision: { capitulo, velocidad } });
+    this.empezarNueva({ quienPrueba: "", edad: null, idiomaSubtitulos: this.idioma || this.idiomaRevision || null, revision: { capitulo, velocidad } });
   },
   salirProfesional() { this.profesional = false; this.irBienvenida(); },
 
@@ -221,7 +254,8 @@ M.alSubtitulo((clave) => {
 
 // Si el navegador bloquea el sonido, el adulto lo reanuda con un toque.
 M.alBloqueo(() => new Promise((res) => {
-  aviso("El navegador detuvo el sonido.", { boton: "Reanudar sonido", alTocar: res, ms: 0 });
+  const tApp = textosRevision(app.idiomaActual()).app;
+  aviso(tApp.avisoSonidoBloqueado, { boton: tApp.reanudarSonido, alTocar: res, ms: 0, cerrarLabel: tApp.cerrarAviso });
 }));
 
 // Pausa automática al bloquear la tablet, cambiar de aplicación o de pestaña.
@@ -231,5 +265,6 @@ addEventListener("pagehide", () => { app.pausar(true); app.guardar(); });
 document.getElementById("boton-pausa").addEventListener("click", () => app.pausar(false));
 
 A.recuperarAlAbrir();
+app.aplicarIdiomaDocumento();
 app.irBienvenida();
 window.__app = app;   // para revisar en la consola del navegador

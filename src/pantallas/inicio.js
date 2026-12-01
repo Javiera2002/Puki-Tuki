@@ -1,9 +1,12 @@
 // Inicio infantil: Puki y Tuki en la sala y el botón de play en el centro. El toque habilita el sonido.
 import { el, mostrar, limpiar } from "./ui.js";
+import { textosRevision } from "../../contenido/textos_revision.js?v=41";
 
 export function mostrarInicio(app, alTocarPlay) {
   const c = limpiar("inicio");
-  const play = el("button", { class: "play", "aria-label": "Comenzar" },
+  const idiomaId = app.idiomaActual ? app.idiomaActual() : (app.idioma || "es");
+  const t = textosRevision(idiomaId).app;
+  const play = el("button", { class: "play", "aria-label": t.comenzar },
     el("img", { class: "play-boton-img", src: "media/inicio/boton-play.png", alt: "" }));
   play.addEventListener("click", () => {
     // un audio vacío dentro del toque desbloquea el sonido en Safari
