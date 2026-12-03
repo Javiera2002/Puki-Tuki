@@ -281,16 +281,19 @@ texto traducido (portugués o inglés). El audio queda en español.
 - **FR-014**: Textos en diccionario por idioma. Español con audio; portugués e inglés como
   subtítulo en una franja blanca con letra negra, arriba de la escena. La franja usa el espacio
   que sobra porque el video no llena la pantalla de la tablet; no tapa la imagen ni la barra.
-- **FR-015**: Revisión (profesionales) (propuesta): el botón de la bienvenida, o el enlace con
-  `?modo=profesional`, abre una pantalla con dos partes y la velocidad (normal o ×1,5; cambia videos y voces,
-  las esperas siguen en 40 s):
-  - «Ver y evaluar una pregunta»: la Introducción y las 13 preguntas. Cada pregunta muestra las escenas desde la
-    pregunta anterior del mismo capítulo y la pregunta, y después una ficha con las 4 frases de la sección 5
-    del cuestionario (de 1 a 5) y un comentario. «Mis respuestas» las muestra juntas para pasarlas a
-    Microsoft Forms, donde quedan registradas. Las fichas se guardan en el navegador (localStorage); no se
-    guardan partidas.
-  - «Ver un capítulo completo»: la partida queda marcada como revisión y termina en la pantalla de cierre.
-  Se apaga con `modoProfesional: false` en `config.js`.
+- **FR-015**: Evaluación de especialistas (propuesta): el botón de la bienvenida, o el enlace con
+  `?modo=profesional`, abre un menú con la Introducción, las preguntas 1 a 13, "Resultados" y "Ver un
+  capítulo completo", más la velocidad (normal o ×1,5) y el idioma.
+  - Cada parte muestra las escenas desde la pregunta anterior del mismo capítulo y la pregunta, y después
+    una ficha con las 4 frases de la sección 5 del cuestionario (de 1 a 5), un comentario y la
+    "Transcripción" desplegable de todo lo que se dice en esa parte.
+  - "Resultados" muestra el informe con datos de ejemplo y una ficha con 2 frases para clínicos.
+  - "Mis respuestas" junta todas las fichas en el orden del formulario. "Enviar mis respuestas" abre el
+    correo del especialista con todo escrito (`correoRevision` en `config.js`; vacío, el botón no aparece).
+  - Las fichas se guardan en el navegador (localStorage); no se guardan partidas.
+  - Se apaga con `modoProfesional: false` en `config.js`.
+- **FR-015c**: Idioma: el selector de idioma (español, portugués, inglés) cambia todos los textos de la app
+  (`contenido/textos_revision.js`) y los subtítulos del cuento. Las voces siguen en español.
 - **FR-016**: Colores suaves, fondos despejados, controles grandes e ilustrados. Se usa con la
   tablet en horizontal. Escenarios: sala y patio con cancha sencilla y un sector pequeño de
   piso de colores.
@@ -301,8 +304,7 @@ texto traducido (portugués o inglés). El audio queda en español.
   controles. Cada escena es una toma corta con sus voces. La voz en off es una voz de IA
   (Fola, de Google AI Studio), en archivos de audio aparte, y se puede reemplazar sin rehacer
   los videos. Las voces de los personajes (provisionales, de Google AI Studio) están en
-  `media/audio/voces/<clave>.mp3`; si falta un archivo, esa voz la lee la voz del navegador. Si un video
-  trae su propio diálogo (C1-02), se usa el sonido del video. Las escenas de `escenasOmitidas` en
+  `media/audio/voces/<clave>.mp3`; si falta un archivo, esa voz la lee la voz del navegador. Las escenas de `escenasOmitidas` en
   `config.js` no se muestran (C5-09, que repetía la voz de la pantalla de cierre). Nunca suenan
   dos voces a la vez: una voz nueva corta la anterior. Si una voz dura más que el video de su
   escena, el video se queda quieto en su última imagen hasta que la voz termina. Un video

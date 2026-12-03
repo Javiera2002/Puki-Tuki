@@ -1,12 +1,12 @@
 // Pregunta: dos clips en bucle (Puki izquierda, Tuki derecha), barra libre y flecha.
 // Espera de 40 s después de cada presentación; una repetición; luego "sin respuesta".
-import { config } from "../../config.js?v=37";
+import { config } from "../../config.js?v=44";
 import { el, esperar, aviso } from "./ui.js";
 import { crearEspera } from "../motor/temporizador.js";
-import { reproducirVoces, cortarVoz, cargarVideo } from "../motor/medios.js";
-import { tarjetaProvisional } from "./escena.js?v=41";
-import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS, TIMING_PREGUNTAS } from "../../contenido/medios_listos.js?v=33";
-import { textosRevision } from "../../contenido/textos_revision.js?v=41";
+import { reproducirVoces, cortarVoz, cargarVideo } from "../motor/medios.js?v=44";
+import { tarjetaProvisional } from "./escena.js?v=44";
+import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS, TIMING_PREGUNTAS } from "../../contenido/medios_listos.js?v=44";
+import { textosRevision } from "../../contenido/textos_revision.js?v=44";
 import * as P from "../datos/partida.js";
 
 function idDeClip(ruta) {
@@ -140,14 +140,14 @@ export async function presentarPregunta(app, paso) {
       for (const t of tramos) {
         const cajaTarget = t.quien === "puki" ? cp.caja : ct.caja;
         const posSimulada = t.quien === "puki" ? -90 : 90;
-        const eIni = crearEspera(t.desdeMs / app.velocidad, () => {
+        const eIni = crearEspera(t.desdeMs / (app.velocidad * (config.velocidadVoces || 1)), () => {
           if (tocado || resuelto) return;
           cp.caja.classList.remove("hablando-personaje");
           ct.caja.classList.remove("hablando-personaje");
           cajaTarget.classList.add("hablando-personaje");
           resaltar(posSimulada);
         });
-        const eFin = crearEspera(t.hastaMs / app.velocidad, () => {
+        const eFin = crearEspera(t.hastaMs / (app.velocidad * (config.velocidadVoces || 1)), () => {
           if (tocado || resuelto) return;
           cajaTarget.classList.remove("hablando-personaje");
           resaltar(0);

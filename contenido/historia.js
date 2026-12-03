@@ -167,7 +167,7 @@ export const historia = {
        "clave": "C1-02_1",
        "quien": "profesora",
        "nombre": "Profesora",
-       "provisional": true
+       "audio": "media/audio/voces/C1-02_1.mp3"
       }
      ]
     },
@@ -1809,7 +1809,14 @@ export const historia = {
      "sonidoVideo": true,
      "provisional": true,
      "descripcion": "Plano medio de los dos. Cámara fija. Los dos esperan sentados en la mesa azul con la mochila puesta, como suelen esperar los niños. Puki (izquierda) espera tranquilo, jugando con la tira de su mochila. Tuki (derecha) mira hacia la puerta y sujeta las tiras de su mochila.",
-     "voces": []
+     "voces": [
+      {
+       "clave": "C5-02_1",
+       "quien": "narradora",
+       "nombre": "Voz en off",
+       "audio": "media/audio/vo_C5-02.mp3"
+      }
+     ]
     },
     {
      "tipo": "escena",

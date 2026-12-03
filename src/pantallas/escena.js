@@ -1,11 +1,11 @@
 // Cuento: capas de video (o imagen/tarjeta provisional), voz en off, subtítulo arriba y controles.
 import { el, aviso } from "./ui.js";
 import { crearEspera } from "../motor/temporizador.js";
-import { reproducirVoces, cargarVideo, cortarVoz } from "../motor/medios.js";
-import { VIDEOS_LISTOS, VIDEOS_CON_SONIDO, VIDEOS_CONTINUOS, IMAGENES_LISTAS, COMPARACIONES_ESCENAS } from "../../contenido/medios_listos.js?v=33";
+import { reproducirVoces, cargarVideo, cortarVoz } from "../motor/medios.js?v=44";
+import { VIDEOS_LISTOS, VIDEOS_CON_SONIDO, VIDEOS_CONTINUOS, IMAGENES_LISTAS, COMPARACIONES_ESCENAS } from "../../contenido/medios_listos.js?v=44";
 import * as P from "../datos/partida.js";
-import { config } from "../../config.js?v=37";
-import { textosRevision } from "../../contenido/textos_revision.js?v=41";
+import { config } from "../../config.js?v=44";
+import { textosRevision } from "../../contenido/textos_revision.js?v=44";
 
 export function tarjetaProvisional(titulo, descripcion, clase = "", etiqueta = "provisional") {
   return el("div", { class: "tarjeta-provisional " + clase },
@@ -73,11 +73,11 @@ export async function reproducirEscena(app, paso) {
   if (comp && elemVisual) {
     const segundo = comp.primero === "puki" ? "tuki" : "puki";
     elemVisual.classList.add("escena-comparacion", `foco-${comp.primero}`);
-    const e1 = crearEspera(comp.cambioMs / app.velocidad, () => {
+    const e1 = crearEspera(comp.cambioMs / (app.velocidad * (config.velocidadVoces || 1)), () => {
       elemVisual.classList.remove(`foco-${comp.primero}`);
       elemVisual.classList.add(`foco-${segundo}`);
     });
-    const e2 = crearEspera(comp.finMs / app.velocidad, () => {
+    const e2 = crearEspera(comp.finMs / (app.velocidad * (config.velocidadVoces || 1)), () => {
       elemVisual.classList.remove(`foco-${comp.primero}`, `foco-${segundo}`);
     });
     app.registrarEspera(e1);

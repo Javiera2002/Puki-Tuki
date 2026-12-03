@@ -1,6 +1,6 @@
 // Voces y videos. Una sola voz a la vez; cada reproducción se comprueba; un archivo final que no
 // carga se reintenta una vez y luego se informa como falla técnica (research.md 4, 5, 13).
-import { config } from "../../config.js";
+import { config } from "../../config.js?v=44";
 
 let velocidad = 1;
 let silencio = false;
@@ -68,7 +68,7 @@ function audioArchivo(src) {
     };
     actual = control;
     function intentarPlay() {
-      a.playbackRate = velocidad;
+      a.playbackRate = velocidad * (config.velocidadVoces || 1);   // las voces van algo más rápido que lo grabado
       a.muted = silencio;
       a.play().catch(async (e) => {
         if (fin) return;

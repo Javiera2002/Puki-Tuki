@@ -8,6 +8,7 @@ export const config = {
   velocidadRevision: 2,      // modo revisión: velocidad de videos y voces (las esperas no cambian)
   // Modo profesional (propuesta, opción 3): menú de las 13 preguntas con ?modo=profesional. false lo apaga.
   modoProfesional: true,
+  velocidadVoces: 1.2,      // las voces grabadas se reproducen un 20 % más rápido (pedido de Javiera, 01-12)
   // Correo de destino para "Enviar mis respuestas" en la pantalla de revisión (propuesta). Si está vacío, el botón no aparece.
   correoRevision: "",
   // Logo del título por idioma (propuesta). Cuando exista una versión traducida (ej. media/bienvenida/titulo-en.png), cambiar la ruta aquí.

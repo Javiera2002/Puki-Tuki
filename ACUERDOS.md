@@ -209,3 +209,25 @@ sección «Recursos visuales de decisión y pausa». No se cambia el guion ni el
   subtítulos del cuento en inglés o portugués. Las voces siguen en español. El logo del título se
   configura por idioma en `logoTituloPorIdioma` en `config.js` (actualmente `media/bienvenida/titulo.png`).
   Los selectores de la pantalla de evaluación muestran una flecha visible en `#5a3d73`.
+
+## Cambios de la revisión de Javiera (01-12-2026)
+
+- C5-03: Tuki piensa "¿Y si se me queda algo en la sala?". C5-02 tiene voz en off de contexto
+  (propuesta): "Ya es hora de volver a casa. Varios niños ya se fueron, pero las familias de Puki y Tuki
+  todavía no llegan."
+- Voces nuevas: narradora de C2-07 (decía "Puchi") y C5-02; Tuki en C5-03; profesora "¡Buenos días!"
+  (C1-02) y compañero "Vamos, Tuki." (C4-27).
+- Pregunta 3 más acercada; pantalla final con la imagen completa (se ven las patitas); C4-18 con menos color.
+- Lista completa y prompts para Gemini (interfaz) y ChatGPT (imágenes) en
+  `../../05_prompts/2026-12-01_prototipo_cambios_revision_javiera.md`.
+
+## Botón de pausa y saludo en la pantalla de play (01-12-2026)
+
+- **Propuesta**: el botón de pausa es más compacto (`36` a `42 px`) en la esquina superior derecha
+  (`top: 10px`, `right: 12px`), con franja superior reservada en escenas (`58 px`), clips de preguntas
+  (`58 px`) y margen lateral de `68 px` en la franja de subtítulos (`min-height: 60px`), para no tapar
+  escenas, clips ni subtítulos en tablet (`1024x768`) ni en pantalla ancha (`1366x640`).
+- **Propuesta**: en la pantalla de play (`src/pantallas/inicio.js`), sobre la ilustración de Puki y Tuki
+  saludando (`media/inicio/aula-inicio.png`), se muestra un globo animado de saludo ("¡Hola!" en español,
+  "Hi!" en inglés, "Olá!" en portugués, definido en `contenido/textos_revision.js`), sin agregar
+  imágenes nuevas.

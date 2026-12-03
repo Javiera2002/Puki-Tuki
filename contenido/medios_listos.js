@@ -107,11 +107,11 @@ export const IMAGENES_LISTAS = {
   "C2-14": "media/imagenes_escenas/C2-17.webp",
   "C3-03": "media/imagenes_escenas/R06-T.webp",
   "C3-04": "media/imagenes_escenas/R06-T.webp",
-  "C3-05": "media/imagenes_escenas/C3-02.webp",
+  "C3-05": "media/imagenes_escenas/C3-05.webp",
   "C3-08": "media/imagenes_escenas/C3-02.webp",
   "C3-11": "media/imagenes_escenas/C3-10.webp",
   "C4-03": "media/imagenes_escenas/C4-02.webp",
-  "C4-15": "media/imagenes_escenas/C4-04.webp",
+  "C4-15": "media/imagenes_escenas/C4-15.webp",
   "C4-20": "media/imagenes_escenas/C4-20.webp",
   "C4-21": "media/imagenes_escenas/C4-18.webp",
   "C4-27": "media/imagenes_escenas/C4-27.webp",
@@ -128,8 +128,8 @@ export const IMAGENES_LISTAS = {
   // Provisorias de las respuestas: la escena de la que sale cada clip (o su mitad).
   "R03-P": "media/imagenes_escenas/R03-P.webp",
   "R03-T": "media/imagenes_escenas/R03-T.webp",
-  "R04-P": "media/imagenes_escenas/C2-10.webp",
-  "R04-T": "media/imagenes_escenas/C2-13.webp",
+  "R04-P": "media/imagenes_escenas/R04-P.webp",
+  "R04-T": "media/imagenes_escenas/R04-T.webp",
   "R05-P": "media/imagenes_escenas/R05-P.webp",
   "R05-T": "media/imagenes_escenas/R05-T.webp",
   "R07-P": "media/imagenes_escenas/C3-09.webp",
@@ -161,7 +161,7 @@ export const BURBUJAS_CLIPS = {
     lista: [
       "media/burbujas/BUR-08-der.webp",
       "media/burbujas/BUR-09-der.webp",
-      "media/burbujas/BUR-10.webp",
+      "media/burbujas/BUR-10-izq.webp",
     ],
   },
 };

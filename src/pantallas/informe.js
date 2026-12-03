@@ -3,8 +3,8 @@ import { el, mostrar, limpiar } from "./ui.js";
 import { GRUPOS, sumaPorGrupo } from "../datos/puntaje.js";
 import { descargar, puedeCompartir, compartir, textoJSON } from "../datos/exportar.js";
 import * as P from "../datos/partida.js";
-import { config } from "../../config.js?v=37";
-import { textosRevision } from "../../contenido/textos_revision.js?v=41";
+import { config } from "../../config.js?v=44";
+import { textosRevision } from "../../contenido/textos_revision.js?v=44";
 
 function parecidoBadge(r, t) {
   if (r.posicion == null) return el("span", {}, "—");

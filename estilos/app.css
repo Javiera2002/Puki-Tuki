@@ -321,6 +321,47 @@ button { font: inherit; color: inherit; cursor: pointer; }
   height: 100%;
   object-fit: contain;
 }
+/* Globo de saludo en la pantalla de play, sobre Puki y Tuki */
+.inicio-saludo {
+  position: absolute;
+  left: 50%;
+  top: 25%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  pointer-events: none;
+  padding: clamp(10px, 1.8vh, 16px) clamp(24px, 3.6vw, 40px);
+  border-radius: 999px;
+  background: #fffdf8;
+  border: 4px solid #8a56bc;
+  box-shadow:
+    inset 0 0 0 3px #eadbf7,
+    0 10px 22px rgba(70, 38, 102, .22);
+  font-family: "Fredoka", "Baloo 2", "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif;
+  font-size: clamp(1.6rem, 4.4vh, 2.6rem);
+  font-weight: 800;
+  color: #5b2e86;
+  line-height: 1.05;
+  white-space: nowrap;
+  animation: flotarSaludo 2.6s ease-in-out infinite;
+}
+.inicio-saludo::before,
+.inicio-saludo::after {
+  content: "";
+  position: absolute;
+  bottom: -14px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fffdf8;
+  border: 3.5px solid #8a56bc;
+  box-shadow: 0 3px 6px rgba(70, 38, 102, .16);
+}
+.inicio-saludo::before { left: 22%; }
+.inicio-saludo::after { right: 22%; }
+@keyframes flotarSaludo {
+  0%, 100% { transform: translate(-50%, -50%); }
+  50% { transform: translate(-50%, calc(-50% - 7px)); }
+}
 @keyframes latirCentro { 50% { transform: translate(-50%, -50%) scale(1.07); } }
 @keyframes latir { 50% { transform: translateX(-50%) scale(1.06); } }
 /* Cierre para el niño y candado para el adulto (con el estilo del panel de pausa) */
@@ -336,11 +377,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* Cuento y cajita de escena */
 #cuento { flex-direction: column; align-items: center; justify-content: flex-start; background: #fff5e9 url("../media/decision/fondo.png") center / cover no-repeat; }
-.subtitulo { width: 100%; min-height: 0; background: rgba(255,255,255,.94); color: #222; text-align: center; font-size: clamp(1.3rem, 2.1vw, 1.75rem); font-weight: 700; padding: 0 9vw; transition: min-height .2s; display: flex; align-items: center; justify-content: center; flex-shrink: 0; z-index: 4; }
-.subtitulo.visible { min-height: 8vh; padding: 8px 9vw; }
+.subtitulo { width: 100%; min-height: 0; background: rgba(255,255,255,.94); color: #222; text-align: center; font-size: clamp(1.15rem, 1.9vw, 1.65rem); font-weight: 700; padding: 0 68px; transition: min-height .2s; display: flex; align-items: center; justify-content: center; flex-shrink: 0; z-index: 4; }
+.subtitulo.visible { min-height: 60px; padding: 8px 68px; }
 /* Con subtítulos: la franja siempre ocupa su lugar y la escena se achica para no quedar tapada */
-body.con-subtitulos .subtitulo { min-height: 9vh; padding: 6px 9vw; }
-body.con-subtitulos .video-escena { width: min(92vw, calc((100vh - 21vh) * 16 / 9)); }
+body.con-subtitulos .subtitulo { min-height: 60px; padding: 8px 68px; }
+body.con-subtitulos .escenario { padding: 12px 24px 18px; }
+body.con-subtitulos .video-escena { width: min(94vw, calc((100vh - 96px) * 16 / 9)); }
 /* Color del subtítulo según quién habla (tonos oscuros para que se lean sobre blanco) */
 .subtitulo[data-quien="puki"] { color: #6a4c9c; }
 .subtitulo[data-quien="tuki"] { color: #a85400; }
@@ -348,23 +390,23 @@ body.con-subtitulos .video-escena { width: min(92vw, calc((100vh - 21vh) * 16 / 
 .subtitulo[data-quien="profesora"] { color: #2f6b4c; }
 .subtitulo[data-quien="companeros"] { color: #2a5f9e; }
 .subtitulo[data-quien="narradora"] { color: #2b2b2b; }
-.escenario { flex: 1; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; transition: opacity var(--trans, .5s); padding: 2.5vh 3vw; }
+.escenario { flex: 1; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; transition: opacity var(--trans, .5s); padding: 58px 24px 18px; }
 .escenario.desvanecer { opacity: 0; }
-.video-escena { width: min(92vw, calc((100vh - 9vh) * 16 / 9)); max-width: 1500px; aspect-ratio: 16 / 9; border-radius: 28px; background: #000; border: 6px solid #fff8ef; box-shadow: 0 12px 30px rgba(90, 60, 40, .18); object-fit: cover; }
+.video-escena { width: min(94vw, calc((100vh - 80px) * 16 / 9)); max-width: 1500px; max-height: 100%; aspect-ratio: 16 / 9; border-radius: 28px; background: #000; border: 6px solid #fff8ef; box-shadow: 0 12px 30px rgba(90, 60, 40, .18); object-fit: cover; }
 body.en-pregunta .escenario { display: none; }
 
-/* Botón de pausa en HTML/CSS (arriba a la derecha, limpio sin parecer nariz) */
+/* Botón de pausa compacto en la esquina superior derecha, en zona libre de escena, clips y subtítulos */
 .boton-pausa {
   position: absolute;
-  top: 16px;
-  right: 22px;
+  top: 10px;
+  right: 12px;
   left: auto;
-  width: clamp(48px, 5.2vw, 64px);
-  height: clamp(48px, 5.2vw, 64px);
-  border-radius: 18px;
-  border: 3px solid #ffffff;
+  width: clamp(36px, 3.4vw, 42px);
+  height: clamp(36px, 3.4vw, 42px);
+  border-radius: 13px;
+  border: 2.5px solid #ffffff;
   background: linear-gradient(180deg, #9b6bcc 0%, #7c49b0 100%);
-  box-shadow: 0 4px 0 #5b3187, 0 6px 14px rgba(70, 35, 95, .25);
+  box-shadow: 0 3px 0 #5b3187, 0 4px 10px rgba(70, 35, 95, .22);
   font-size: 0;
   z-index: 10;
   display: flex;
@@ -379,12 +421,12 @@ body.en-pregunta .escenario { display: none; }
 .boton-pausa::before,
 .boton-pausa::after {
   content: "";
-  width: 15%;
-  height: 44%;
+  width: 16%;
+  height: 42%;
   background: #ffffff;
   border: 0;
-  border-radius: 4px;
-  box-shadow: 0 2px 0 rgba(60, 25, 90, .25);
+  border-radius: 3px;
+  box-shadow: 0 1px 0 rgba(60, 25, 90, .25);
 }
 
 /* Tarjetas provisionales (contenidas dentro de la cajita, no pantalla completa) */
@@ -425,9 +467,10 @@ body.en-pregunta .escenario { display: none; }
   justify-content: center;
   align-items: center;
   gap: 1.4vh;
-  padding: 3vh 2.5vw 2vh;
+  padding: 58px 2.5vw 16px;
   animation: aparecer .45s ease;
 }
+body.con-subtitulos .zona-pregunta { padding: 12px 2.5vw 14px; }
 body.en-pregunta .zona-pregunta { display: flex; }
 @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
 
@@ -443,12 +486,15 @@ body.en-pregunta .zona-pregunta { display: flex; }
 .clip {
   --brillo: 0;
   position: relative;
-  flex: 0 1 min(47.5vw, calc((100vh - 30vh) * 16 / 9));
+  flex: 0 1 min(46.5vw, calc((100vh - 205px) * 16 / 9));
   padding: 0;
   border: 0;
   background: none;
   border-radius: 26px;
   transition: box-shadow .22s ease, transform .22s ease;
+}
+body.con-subtitulos .clip {
+  flex: 0 1 min(46.5vw, calc((100vh - 245px) * 16 / 9));
 }
 .clip-puki { box-shadow: 0 0 0 calc(var(--brillo) * 10px) rgba(168,125,214,.6), 0 0 calc(var(--brillo) * 42px) rgba(168,125,214,.68); transform: scale(calc(1 + var(--brillo) * .035)); }
 .clip-tuki { box-shadow: 0 0 0 calc(var(--brillo) * 10px) rgba(240,180,110,.6), 0 0 calc(var(--brillo) * 42px) rgba(240,180,110,.68); transform: scale(calc(1 + var(--brillo) * .035)); }

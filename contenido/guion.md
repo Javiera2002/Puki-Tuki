@@ -274,7 +274,9 @@ Pensamiento de Tuki, con frustración y desánimo: No pude hacerlo. Soy malo par
 
 *(En la sala, Puki y Tuki esperan junto a la profesora y otros compañeros. Las familias empiezan a llegar a la puerta de la sala. Se escuchan saludos y despedidas. Puki espera tranquilo. Tuki mira hacia la puerta y sujeta las tiras de su mochila.)*
 
-**Pensamiento de Tuki:** ¿Y si mis papás se atrasan mucho? ¿Y si les pasó algo? ¿Y si se me quedó algo en la sala?
+**Voz en off:** Ya es hora de volver a casa. Varios niños ya se fueron, pero las familias de Puki y Tuki todavía no llegan.
+
+**Pensamiento de Tuki:** ¿Y si mis papás se atrasan mucho? ¿Y si les pasó algo? ¿Y si se me queda algo en la sala?
 
 *(Tuki vuelve a mirar hacia la puerta. La espera transcurre normalmente, pero él sigue preocupado.)*
 
