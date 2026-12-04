@@ -1,6 +1,6 @@
 // Voces y videos. Una sola voz a la vez; cada reproducción se comprueba; un archivo final que no
 // carga se reintenta una vez y luego se informa como falla técnica (research.md 4, 5, 13).
-import { config } from "../../config.js?v=44";
+import { config } from "../../config.js?v=47";
 
 let velocidad = 1;
 let silencio = false;
@@ -179,4 +179,13 @@ export function cargarVideo(src, { bucle = false, conSonido = false } = {}) {
     v.onerror = () => { intentos += 1; if (intentos <= 1) probar(); else resolver(null); };
     probar();
   });
+}
+
+// Efecto de sonido breve (ej. confirmar con la flecha). Independiente de la voz; no bloquea si falla.
+export function reproducirEfecto(src) {
+  if (!src || silencio || typeof Audio === "undefined") return;
+  try {
+    const a = new Audio(src);
+    a.play().catch(() => {});
+  } catch (e) {}
 }

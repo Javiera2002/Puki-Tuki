@@ -817,7 +817,7 @@ body.con-subtitulos .clip {
 /* Modo profesional: menú de las 13 preguntas */
 .prof-ayuda { margin: 0; font-size: 2.9cqi; line-height: 1.4; color: #5a3d73; text-align: center; }
 .prof-grilla { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6cqi; }
-.prof-boton { border: 3px solid #b98fcc; border-radius: 999px; background: #f4e8f6; color: #5a3d73; font: inherit; font-weight: 800; font-size: 3.6cqi; padding: 1.6cqi 1cqi; }
+.prof-boton { border: 3px solid #b98fcc; border-radius: 999px; background: #f4e8f6; color: #5a3d73; font: inherit; font-weight: 800; font-size: 13px; font-size: 3.15cqi; padding: 8px 6px; padding: 1.5cqi 1.2cqi; white-space: nowrap; display: flex; align-items: center; justify-content: center; }
 .prof-boton:active { transform: scale(.97); background: #e9d4f0; }
 .prof-pie select, .prof-pie select + select { font: inherit; font-size: 3cqi; padding: 6px 34px 6px 12px; border-radius: 12px; border: 2px solid #e4cfee; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 5.5L8 10.5L12.5 5.5' fill='none' stroke='%235a3d73' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 10px center / 14px 14px no-repeat; color: #5a3d73; -webkit-appearance: none; -moz-appearance: none; appearance: none; cursor: pointer; }
 .prof-panel select::picker-icon { display: none; }
@@ -894,6 +894,7 @@ body.con-subtitulos .clip {
 .ficha-opcion.elegida { background: #8b5fb0; border-color: #8b5fb0; color: #fff; }
 .ficha-comentario { width: 100%; margin-top: 12px; font: inherit; font-size: .98rem; padding: 10px 12px; border-radius: 14px; border: 2px solid #e4cfee; box-sizing: border-box; resize: vertical; }
 .ficha-aviso { min-height: 1.2em; margin: 6px 0 0; color: #b0413e; font-weight: 700; }
+.ficha-aviso.enviado { color: #2b7a3d; }
 .resumen-lista { max-height: 60vh; overflow: auto; padding-right: 6px; }
 .resumen-bloque { padding: 10px 0; border-bottom: 1px solid #f0e2ea; }
 .resumen-bloque h3 { margin: 0 0 4px; display: flex; align-items: center; gap: 12px; color: #532b7a; font-size: 1.05rem; }

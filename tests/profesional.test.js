@@ -13,6 +13,7 @@ import {
   transcripcionDePregunta,
   partidaEjemplo,
   armarTextoCorreo,
+  armarFilaPlanilla,
   enlaceCorreo,
 } from "../src/pantallas/profesional.js";
 
@@ -63,13 +64,12 @@ test("partidaEjemplo produce una partida válida con puntajes por grupo", () => 
   assert.ok(sumas.psc_extra.suma > 0);
 });
 
-test("enlaceCorreo devuelve null si correoRevision está vacío y arma mailto válido si tiene correo", () => {
-  assert.equal(config.correoRevision, "");
-  assert.equal(enlaceCorreo(config.correoRevision, "Revisión Puki y Tuki", "hola"), null);
+test("enlaceCorreo devuelve null si el correo está vacío y arma mailto válido si tiene correo", () => {
+  assert.equal(enlaceCorreo("", "Revisión Puki y Tuki", "hola"), null);
   assert.equal(enlaceCorreo("   ", "Revisión Puki y Tuki", "hola"), null);
 
-  const link = enlaceCorreo("revisora@ejemplo.cl", "Revisión Puki y Tuki", "Pregunta 1\n1. Frase: 5");
-  assert.ok(link.startsWith("mailto:revisora@ejemplo.cl?subject="));
+  const link = enlaceCorreo(config.correoRevision || "revisora@ejemplo.cl", "Revisión Puki y Tuki", "Pregunta 1\n1. Frase: 5");
+  assert.ok(link.startsWith(`mailto:${config.correoRevision || "revisora@ejemplo.cl"}?subject=`));
   assert.ok(link.includes(encodeURIComponent("Revisión Puki y Tuki")));
   assert.ok(link.includes(encodeURIComponent("Pregunta 1")));
 });
@@ -93,6 +93,23 @@ test("armarTextoCorreo ordena preguntas, dashboard, frases y comentario en cada 
   assert.ok(cuerpoEn.includes("Question 1"));
   assert.ok(cuerpoEn.includes("Strongly agree"));
   assert.ok(cuerpoEn.includes("Results"));
+});
+
+test("armarFilaPlanilla genera encabezados y valores numéricos por columna", () => {
+  const resp = {
+    1: { frases: [5, 4, 3, 5], comentario: "Muy clara" },
+    dashboard: { frases: [4, 5], comentario: "Útil" },
+  };
+  const { encabezados, fila } = armarFilaPlanilla(["intro", 1, "dashboard"], resp, "es");
+  // Fecha la agrega Apps Script al inicio, por eso encabezados tiene 1 columna más que fila
+  assert.equal(encabezados.length, fila.length + 1);
+  assert.equal(encabezados[0], "Fecha");
+  assert.equal(fila[0], "es");
+  assert.equal(fila[1], "2/3");
+  const idxP1 = encabezados.indexOf("P1_F1") - 1;
+  assert.deepEqual(fila.slice(idxP1, idxP1 + 5), [5, 4, 3, 5, "Muy clara"]);
+  const idxRes = encabezados.indexOf("Resultados_F1") - 1;
+  assert.deepEqual(fila.slice(idxRes, idxRes + 3), [4, 5, "Útil"]);
 });
 
 test("textos_revision tiene las mismas claves en es, en y pt y no usa comillas angulares", () => {

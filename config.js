@@ -10,7 +10,11 @@ export const config = {
   modoProfesional: true,
   velocidadVoces: 1.2,      // las voces grabadas se reproducen un 20 % más rápido (pedido de Javiera, 01-12)
   // Correo de destino para "Enviar mis respuestas" en la pantalla de revisión (propuesta). Si está vacío, el botón no aparece.
-  correoRevision: "",
+  correoRevision: "prototipo.autorreporte@gmail.com",
+  // Clave pública de Web3Forms (https://web3forms.com) para enviar las respuestas directo y de forma anónima al correo sin abrir app de correo (propuesta).
+  claveWeb3Forms: "4f897d59-61e4-441b-bf9d-f88210c68065",
+  // URL de la aplicación web de Google Apps Script conectada a Google Sheets (propuesta). Si tiene valor, "Enviar mis respuestas" guarda una fila en la planilla y envía copia al correo.
+  urlGoogleSheets: "https://script.google.com/macros/s/AKfycbz9hUAnbbQu-QtzIkvT8BPsyoVGw00MwXeqBLPNLDcTAJ_I7OLSUj3wWchbUnXkbQE9Zg/exec",
   // Logo del título por idioma (propuesta). Cuando exista una versión traducida (ej. media/bienvenida/titulo-en.png), cambiar la ruta aquí.
   logoTituloPorIdioma: {
     es: "media/bienvenida/titulo.png",
@@ -21,12 +25,13 @@ export const config = {
   // Candado para ver resultados al final (propuesta): una operación al azar de esta lista.
   // Difícil para un niño de 7 años y fácil de calcular de cabeza para un adulto. Usar × o ÷ con resultado entero.
   operacionesCandado: ["12 × 10", "120 ÷ 10", "25 × 4", "15 × 6", "11 × 11", "90 ÷ 3", "14 × 5", "200 ÷ 4"],
-  msTrasVoz: 1000,          // una imagen de escena pasa a la siguiente este tiempo después de que termina su voz (propuesta)
-  msEscenaSinVoz: 3000,     // una imagen de escena sin voz se muestra este tiempo (propuesta)
+  msTrasVoz: 450,           // una imagen de escena pasa a la siguiente este tiempo después de que termina su voz (propuesta)
+  msEscenaSinVoz: 1600,     // una imagen de escena sin voz se muestra este tiempo (propuesta)
   // Pantalla final: imagen de despedida. Si el archivo no existe, se usa la provisional.
   imagenCierre: "media/cierre/puki-y-tuki-se-despiden.png",
   imagenCierreProvisional: "media/provisional/INICIO-1_inicio-infantil.webp",
   vozCierre: { clave: "C5-09_1", audio: "media/audio/vo_C5-09.mp3" },  // voz en off de la pantalla final
+  sonidoConfirmar: "media/audio/pop_confirmar.wav",          // pop suave al confirmar respuesta con la flecha (propuesta)
   // Escenas del guion que la app no muestra. C5-09 repetía la voz de la pantalla final (pedido de Javiera, 28-11).
   escenasOmitidas: ["C5-09"],
   transicionMs: 500,         // fundido entre la escena y los clips

@@ -123,11 +123,11 @@ sección «Recursos visuales de decisión y pausa». No se cambia el guion ni el
 - Limitación para la discusión de la tesis: un niño muy avanzado podría resolver la
   operación. No es el público objetivo y no se busca resolverlo.
 
-## Ritmo de las escenas (26-11-2026)
+## Ritmo de las escenas (03-12-2026)
 
-- Javiera notó que las escenas se quedaban quietas mucho rato después de la voz y aburría.
-- **Propuesta**: una escena con imagen pasa 1 s después de que termina su voz, y 3 s si no
-  tiene voz. Los videos siguen hasta su final. Los tiempos están en `config.js`.
+- **Propuesta**: una escena con imagen pasa `450 ms` después de que termina su voz (`msTrasVoz`), y
+  `1600 ms` si no tiene voz (`msEscenaSinVoz`). Los videos siguen hasta su final; los tiempos se
+  revisarán de nuevo cuando estén los videos definitivos. Los tiempos están en `config.js`.
 
 ## Modo profesional (28-11-2026)
 
@@ -184,10 +184,11 @@ sección «Recursos visuales de decisión y pausa». No se cambia el guion ni el
 
 - **Propuesta**: la pantalla de revisión se titula "Evaluación de especialistas" (en inglés "Specialist
   review" y en portugués "Avaliação de especialistas"). En la ficha de evaluación de cada pregunta,
-  debajo del título va un bloque desplegable "Transcripción" con todo el texto en orden de esa parte
-  (narradora, personajes con su nombre y la pregunta final), tomado de `contenido/historia.js` y
-  `contenido/subtitulos/` según el idioma elegido, visible mientras se responde. La escala muestra sus
-  extremos (1 y 5) arriba de las opciones numeradas.
+  debajo del título se muestran el contenido, el ítem de referencia (`SDQ` / `PSC-17`) y el grupo
+  (en la introducción, "Práctica (sin puntaje)"), seguidos de un bloque desplegable "Transcripción"
+  con todo el texto en orden de esa parte (narradora, personajes con su nombre y la pregunta final),
+  tomado de `contenido/historia.js` y `contenido/subtitulos/` según el idioma elegido, visible mientras
+  se responde. La escala muestra sus extremos (1 y 5) arriba de las opciones numeradas.
 - **Propuesta**: en el menú de evaluación, el botón "Resultados" va en la grilla al lado de "Pregunta 13"
   y muestra el informe de `src/pantallas/informe.js` con datos de ejemplo (por ahora; pendiente definir
   si mostrará respuestas de prueba) y, al final, una ficha corta con 2 frases de 1 a 5 (comprensibilidad
@@ -198,10 +199,11 @@ sección «Recursos visuales de decisión y pausa». No se cambia el guion ni el
   respuestas. La explicación del puntaje exploratorio (hipótesis de diseño basada en la escala 0-1-2 del
   SDQ y PSC-17) se muestra en tres tarjetas (0, 1 y 2) dentro de la ficha "Evaluación de resultados"
   al pie del informe de ejemplo.
-- **Propuesta**: al final de "Mis respuestas", el botón "Enviar mis respuestas" abre el correo del
-  profesional (`mailto:`) con asunto "Revisión Puki y Tuki" y todas las respuestas ordenadas en el
-  cuerpo, sin servidor. La dirección de destino se configura en `correoRevision` en `config.js`; si
-  está vacía, el botón no se muestra.
+- **Propuesta**: al final de "Mis respuestas", el botón "Copiar respuestas" copia al portapapeles todas
+  las respuestas ordenadas (para pegarlas en correo o formulario), y el botón "Enviar mis respuestas"
+  envía todas las respuestas de forma directa y anónima vía Web3Forms (`claveWeb3Forms` en `config.js`)
+  hacia `prototipo.autorreporte@gmail.com` sin abrir ninguna app de correo (y si `claveWeb3Forms` está
+  vacía, usa `mailto:` hacia `correoRevision` como respaldo).
 - **Propuesta**: el selector de idioma (`Español`, `Português`, `English`, tanto en la bienvenida como
   en "Evaluación de especialistas") cambia el idioma de toda la aplicación (bienvenida, pausa, despedida
   y candado, partidas guardadas, avisos, evaluación de especialistas, fichas, transcripción, "Mis
@@ -231,3 +233,28 @@ sección «Recursos visuales de decisión y pausa». No se cambia el guion ni el
   saludando (`media/inicio/aula-inicio.png`), se muestra un globo animado de saludo ("¡Hola!" en español,
   "Hi!" en inglés, "Olá!" en portugués, definido en `contenido/textos_revision.js`), sin agregar
   imágenes nuevas.
+- **Propuesta**: al confirmar una respuesta tocando la flecha morada (`src/pantallas/pregunta.js`), se
+  reproduce un efecto de sonido breve y suave (`media/audio/pop_confirmar.wav`, configurado en
+  `sonidoConfirmar` en `config.js`) que respeta el silencio de la pausa y no bloquea la transición.
+
+## Pendientes e ideas por definir (03-12-2026)
+
+Lista de mejoras conversadas con Javiera para revisar e incorporar en `specs/002-aplicacion-completa/spec.md`
+cuando se aprueben (todas quedan como **propuesta**):
+
+- **Correo y planilla de recepción de "Evaluación de especialistas"**: conectada la URL de Google Apps Script (`urlGoogleSheets` en `config.js`) a la planilla privada de Google Sheets de `prototipo.autorreporte@gmail.com`; cada envío guarda una fila con columnas numéricas y manda copia por correo desde Google (ideal para la meta de 60 especialistas), manteniendo "Copiar respuestas" como respaldo.
+- **Estado "Enviado" persistente en "Mis respuestas"**: al enviar correctamente, se guarda la fecha/hora del último envío en `localStorage` para que al volver a "Mis respuestas" siga visible "Respuestas enviadas ✓ (fecha)" y el botón muestre "Enviar otra respuesta" (se limpia solo si se borran las respuestas).
+- **Mejoras UX de "Evaluación de especialistas" (ajustadas con Javiera, 04-12-2026)**:
+  1. Botón "Guardar y ver siguiente" en las fichas abiertas desde el menú (y "Guardar e ir a Mis respuestas" en "Resultados"), sin flecha Unicode; manteniendo "Guardar" de vuelta a "Mis respuestas" cuando se edita desde allí. Pendiente evaluar íconos propios redondeados para estos botones si se agregan más adelante.
+  2. Aviso suave de confirmación (en dos toques, no bloqueante) cuando se intenta enviar con partes sin responder ("Lleva X de 15 partes respondidas. Toque el botón de nuevo si desea enviarlas así." y botón "Enviar de todas formas").
+  3. Menú limpio sin caja de bienvenida extra ni campos de perfil (para no saturar la pantalla ni repetir preguntas que ya van en el Google Forms, y evitar scroll en computadores antiguos o pantallas chicas). Botones de la grilla en una sola línea (`white-space: nowrap`) para que `✓ Introducción` no descuadre la primera fila.
+  4. Pendiente definir con el profe si se necesita vincular las respuestas de la app con el Google Forms (donde van perfil y conocimiento de SDQ/PSC-17) o si se analizan por separado.
+- **Botón "Guardar" desde "Mis respuestas"**: cuando una ficha (pregunta o "Resultados") se abre desde "Mis respuestas" ("Responder" o "Editar"), el botón verde dice "Guardar" y vuelve directo a "Mis respuestas" (igual que "Volver sin guardar"); si se entra desde el menú principal, dice "Guardar y volver al menú" y vuelve al menú.
+- **Tiempos de videos definitivos**: ya se acortaron `msTrasVoz` (`450 ms`) y `msEscenaSinVoz` (`1600 ms`) en `config.js`; cuando estén los videos definitivos se ajustarán los tiempos finales.
+- **Ruidos de fondo y efectos puntuales (SFX)**: **Descartados los audios de ambiente generados en Python (03-12-2026)** por decisión de Javiera, porque sonaban mal. Se eliminó la carpeta vacía `media/audio/ambiente/` de la app. Si más adelante se suman efectos puntuales, deben provenir de bancos reales libres de derechos o grabaciones adecuadas, no generados sintéticamente en Python.
+- **Resultados en "Evaluación de especialistas"**: pendiente definir si se mantiene con datos de ejemplo
+  o si alterna con las respuestas de prueba del especialista; pendiente también decidir si se agrega una
+  3.ª pregunta sobre el criterio de puntaje 0-1-2.
+- **Traducciones del guion (archivo Word)**: pendiente revisar las traducciones al inglés y al portugués evaluando que conserven el contexto y el sentido clínico-infantil (más que una traducción literal).
+- **Logos del título en inglés y portugués**: pendiente generar las versiones traducidas (`titulo-en.png` y `titulo-pt.png`) y conectarlas en `logoTituloPorIdioma` en `config.js`.
+- **Nombres de columnas de Google Sheets**: los códigos actuales (`Intro_F1`, `P1_F1`… `Resultados_F1`) son **propuesta** de la IA para mantener encabezados cortos; pendiente confirmar con Javiera si se dejan así con hoja `Leyenda` o si se renombran antes de recibir respuestas reales.

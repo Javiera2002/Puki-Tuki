@@ -4,13 +4,14 @@
 // para pasarlas al Forms o enviarlas por correo (mailto: si config.correoRevision tiene dirección).
 // Las respuestas quedan en el navegador (localStorage). Se apaga con config.modoProfesional = false.
 import { el, mostrar, limpiar } from "./ui.js";
-import { mostrarInforme } from "./informe.js?v=44";
-import { config } from "../../config.js?v=44";
-import { TEXTOS_REVISION, textosRevision } from "../../contenido/textos_revision.js?v=44";
-import { preguntasDe } from "../motor/recorrido.js?v=44";
+import { mostrarInforme } from "./informe.js?v=50";
+import { config } from "../../config.js?v=56";
+import { TEXTOS_REVISION, textosRevision } from "../../contenido/textos_revision.js?v=56";
+import { preguntasDe } from "../motor/recorrido.js?v=50";
 import * as P from "../datos/partida.js";
 
 const CLAVE = "puki-tuki-revision-respuestas";
+const CLAVE_ENVIO = "puki-tuki-revision-envio";
 export const FRASES = TEXTOS_REVISION.es.frases;
 export const FRASES_DASHBOARD = TEXTOS_REVISION.es.frasesDashboard;
 export const ESCALA = TEXTOS_REVISION.es.escala;
@@ -21,6 +22,20 @@ export function leerRespuestas() {
 function guardarRespuesta(n, r) {
   const todas = leerRespuestas(); todas[n] = r;
   try { localStorage.setItem(CLAVE, JSON.stringify(todas)); } catch (e) {}
+}
+function leerUltimoEnvio() {
+  try { return JSON.parse(localStorage.getItem(CLAVE_ENVIO) || "null"); } catch (e) { return null; }
+}
+function guardarUltimoEnvio(ahora = new Date()) {
+  const dato = { fechaISO: ahora.toISOString() };
+  try { localStorage.setItem(CLAVE_ENVIO, JSON.stringify(dato)); } catch (e) {}
+  return dato;
+}
+function formatearFechaEnvio(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const dos = (n) => String(n).padStart(2, "0");
+  return `${dos(d.getDate())}-${dos(d.getMonth() + 1)} ${dos(d.getHours())}:${dos(d.getMinutes())}`;
 }
 
 const idiomaActual = (app) => (app?.idiomaActual ? app.idiomaActual() : (app?.idioma || app?.idiomaRevision || "es"));
@@ -147,6 +162,28 @@ export function armarTextoCorreo(partesLista, resp, idioma = "es") {
   return bloques.join("\n\n");
 }
 
+// Fila ordenada y encabezados para guardar en Google Sheets (una fila por especialista).
+export function armarFilaPlanilla(partesLista, resp, idioma = "es") {
+  const respondidas = partesLista.filter((n) => completa(resp[n], n)).length;
+  const encabezados = ["Fecha", "Idioma", "Respondidas"];
+  const fila = [idioma, `${respondidas}/${partesLista.length}`];
+  for (const n of partesLista) {
+    const prefijo = n === "intro" ? "Intro" : n === "dashboard" ? "Resultados" : `P${n}`;
+    const totalFrases = n === "dashboard" ? 2 : 4;
+    const r = resp[n];
+    const lista = completa(r, n);
+    for (let i = 0; i < totalFrases; i++) {
+      encabezados.push(`${prefijo}_F${i + 1}`);
+      fila.push(lista ? r.frases[i] : "");
+    }
+    encabezados.push(`${prefijo}_Comentario`);
+    fila.push(r && r.comentario ? r.comentario : "");
+  }
+  encabezados.push("Texto_Completo");
+  fila.push(armarTextoCorreo(partesLista, resp, idioma));
+  return { encabezados, fila };
+}
+
 // Enlace mailto: con asunto y cuerpo. Si el correo está vacío, devuelve null.
 export function enlaceCorreo(correo, asunto, cuerpo) {
   const destino = (correo || "").trim();
@@ -156,6 +193,17 @@ export function enlaceCorreo(correo, asunto, cuerpo) {
 
 const partesPreguntas = (app) => ["intro", ...app.pasos.filter((p) => p.tipo === "pregunta" && p.numero > 0).map((p) => p.numero)];
 const todasLasPartes = (app) => [...partesPreguntas(app), "dashboard"];
+const siguienteParte = (app, actual) => {
+  const todas = todasLasPartes(app);
+  const idx = todas.indexOf(actual);
+  return idx >= 0 && idx + 1 < todas.length ? todas[idx + 1] : "resumen";
+};
+const irAParte = (app, parte) => {
+  if (parte === "resumen") return mostrarResumen(app);
+  if (parte === "dashboard") return mostrarDashboardEjemplo(app);
+  try { new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=").play().catch(() => {}); } catch (e) {}
+  return app.verPregunta(parte, app.velocidadRevision || 1);
+};
 
 export function mostrarMenuProfesional(app, yaCargoIdioma = false) {
   const idioma = idiomaActual(app);
@@ -282,38 +330,77 @@ function crearBloqueEvaluacion(clave, frases, placeholder, t) {
   return { escalaCabecera, filas, comentario, aviso, guardar };
 }
 
-// Ficha que aparece al terminar una pregunta: transcripción desplegable, 4 frases de 1 a 5 y comentario.
-export function mostrarFicha(app, n) {
+// Metadatos de la pregunta (contenido, ítem SDQ/PSC-17 y grupo) para mostrar en la ficha.
+function metaPregunta(app, n, t) {
+  const num = n === "intro" ? 0 : n;
+  const paso = app.pasos.find((p) => p.tipo === "pregunta" && p.numero === num);
+  if (!paso) return null;
+  if (num === 0) return el("div", { class: "meta-fila" }, el("span", { class: "meta-pill suave" }, t.practicaSinPuntaje));
+  const tInf = t.informe;
+  const contenido = tInf.contenidos[paso.contenido] || paso.contenido;
+  const items = (paso.items || []).map((i) => `${i.instrumento} ${i.item}`).join(" / ");
+  const grupo = paso.grupo ? (tInf.grupos[paso.grupo] || paso.grupo) : "";
+  return el("div", { class: "meta-fila" },
+    contenido ? el("span", { class: "meta-pill" }, contenido) : null,
+    items ? el("span", { class: "meta-pill acento" }, items) : null,
+    grupo ? el("span", { class: "meta-pill suave" }, grupo) : null);
+}
+
+// Ficha que aparece al terminar una pregunta: ítem de referencia, transcripción desplegable, 4 frases y comentario.
+export function mostrarFicha(app, n, { volverAResumen = false } = {}) {
   const c = limpiar("guardadas");
   const idioma = idiomaActual(app);
   const t = textosRevision(idioma);
   const { escalaCabecera, filas, comentario, aviso, guardar } = crearBloqueEvaluacion(n, t.frases, t.comentarioPlaceholder, t);
+  const alVolver = volverAResumen ? () => mostrarResumen(app) : () => app.irBienvenida();
+  const sig = siguienteParte(app, n);
+  const acciones = volverAResumen
+    ? [
+        el("button", { type: "button", class: "btn-informe verde", onclick: () => guardar(alVolver) }, t.guardarSolo),
+        el("button", { type: "button", class: "btn-informe crema", onclick: () => app.verPregunta(n, app.velocidadRevision || 1) }, t.verDeNuevo),
+        el("button", { type: "button", class: "btn-informe crema", onclick: alVolver }, t.volverSinGuardar),
+      ]
+    : [
+        el("button", { type: "button", class: "btn-informe verde", onclick: () => guardar(() => irAParte(app, sig)) }, t.guardarSiguiente),
+        el("button", { type: "button", class: "btn-informe crema", onclick: () => guardar(alVolver) }, t.guardarVolver),
+        el("button", { type: "button", class: "btn-informe crema", onclick: () => app.verPregunta(n, app.velocidadRevision || 1) }, t.verDeNuevo),
+        el("button", { type: "button", class: "btn-informe crema", onclick: alVolver }, t.volverSinGuardar),
+      ];
 
   c.append(el("section", { class: "informe-caja ficha" },
     el("div", { class: "informe-cabecera" },
       el("div", { class: "informe-titulo-wrap" },
         el("h2", { class: "informe-titulo ficha-titulo-pregunta" },
           `${nombreParte(n, t)}: `,
-          el("span", { class: "ficha-texto-pregunta" }, `"${textoPregunta(app, n)}"`)))),
+          el("span", { class: "ficha-texto-pregunta" }, `"${textoPregunta(app, n)}"`)),
+        metaPregunta(app, n, t))),
     crearDesplegableTranscripcion(app, n),
     escalaCabecera,
     ...filas,
     comentario,
     aviso,
-    el("div", { class: "fila informe-acciones" },
-      el("button", { type: "button", class: "btn-informe verde", onclick: () => guardar(() => app.irBienvenida()) }, t.guardarVolver),
-      el("button", { type: "button", class: "btn-informe crema", onclick: () => app.verPregunta(n, app.velocidadRevision || 1) }, t.verDeNuevo),
-      el("button", { type: "button", class: "btn-informe crema", onclick: () => app.irBienvenida() }, t.volverSinGuardar))));
+    el("div", { class: "fila informe-acciones" }, ...acciones)));
   mostrar("guardadas");
 }
 
 // Muestra el informe de resultados con datos de ejemplo y al final la ficha corta de evaluación.
-export function mostrarDashboardEjemplo(app) {
+export function mostrarDashboardEjemplo(app, { volverAResumen = false } = {}) {
   const idioma = idiomaActual(app);
   const t = textosRevision(idioma);
   const tInf = t.informe;
   const { escalaCabecera, filas, comentario, aviso, guardar } = crearBloqueEvaluacion(
     "dashboard", t.frasesDashboard, t.comentarioDashboardPlaceholder, t);
+  const alVolver = volverAResumen ? () => mostrarResumen(app) : () => app.irBienvenida();
+  const accionesDash = volverAResumen
+    ? [
+        el("button", { type: "button", class: "btn-informe verde", onclick: () => guardar(alVolver) }, t.guardarSolo),
+        el("button", { type: "button", class: "btn-informe crema", onclick: alVolver }, t.volverSinGuardar),
+      ]
+    : [
+        el("button", { type: "button", class: "btn-informe verde", onclick: () => guardar(() => mostrarResumen(app)) }, t.guardarIrResumen),
+        el("button", { type: "button", class: "btn-informe crema", onclick: () => guardar(alVolver) }, t.guardarVolver),
+        el("button", { type: "button", class: "btn-informe crema", onclick: alVolver }, t.volverSinGuardar),
+      ];
 
   const tarjetaLeyenda = el("div", { class: "leyenda-escala" },
     el("p", { class: "leyenda-titulo" }, tInf.leyendaTitulo),
@@ -332,11 +419,9 @@ export function mostrarDashboardEjemplo(app) {
     ...filas,
     comentario,
     aviso,
-    el("div", { class: "fila informe-acciones" },
-      el("button", { type: "button", class: "btn-informe verde", onclick: () => guardar(() => app.irBienvenida()) }, t.guardarVolver),
-      el("button", { type: "button", class: "btn-informe crema", onclick: () => app.irBienvenida() }, t.volverSinGuardar)));
+    el("div", { class: "fila informe-acciones" }, ...accionesDash));
 
-  mostrarInforme(app, partidaEjemplo(app.historia), () => app.irBienvenida(), {
+  mostrarInforme(app, partidaEjemplo(app.historia), alVolver, {
     idioma,
     ejemplo: true,
     pieExtra: fichaDashboard,
@@ -355,7 +440,9 @@ export function mostrarResumen(app) {
     const r = resp[n];
     const frases = frasesDe(n, t);
     const lista = completa(r, n);
-    const abrirEdicion = () => (n === "dashboard" ? mostrarDashboardEjemplo(app) : mostrarFicha(app, n));
+    const abrirEdicion = () => (n === "dashboard"
+      ? mostrarDashboardEjemplo(app, { volverAResumen: true })
+      : mostrarFicha(app, n, { volverAResumen: true }));
     return el("div", { class: "resumen-bloque" + (lista ? "" : " pendiente") },
       el("h3", {}, nombreParte(n, t), lista ? "" : ` ${t.sinResponder}`,
         el("button", { type: "button", class: "btn-informe crema chico", onclick: abrirEdicion }, lista ? t.editar : t.responder)),
@@ -365,15 +452,112 @@ export function mostrarResumen(app) {
       r && r.comentario ? el("p", { class: "resumen-comentario" }, t.comentarioPrefijo, r.comentario) : null);
   });
 
-  const hrefCorreo = enlaceCorreo(config.correoRevision, t.asuntoCorreo, armarTextoCorreo(todas, resp, idioma));
-  const enviar = hrefCorreo
-    ? el("a", { class: "btn-informe verde btn-enlace", href: hrefCorreo }, t.enviarCorreo)
-    : null;
+  const textoRespuestas = armarTextoCorreo(todas, resp, idioma);
+  const urlSheets = (config.urlGoogleSheets || "").trim();
+  const claveWeb3 = (config.claveWeb3Forms || "").trim();
+  const envioDirecto = Boolean(urlSheets || claveWeb3);
+  const ultimoEnvio = leerUltimoEnvio();
+  const avisoEnvio = el("p", { class: "ficha-aviso", "aria-live": "polite" });
+  const mostrarEstadoEnviado = (envio) => {
+    if (!envio || !envio.fechaISO) return;
+    avisoEnvio.classList.add("enviado");
+    avisoEnvio.textContent = t.estadoEnviado.replace("{fecha}", formatearFechaEnvio(envio.fechaISO));
+  };
+  if (ultimoEnvio) mostrarEstadoEnviado(ultimoEnvio);
+
+  const respondidas = todas.filter((n) => completa(resp[n], n)).length;
+  const pendientes = todas.length - respondidas;
+  const hrefCorreo = envioDirecto ? null : enlaceCorreo(config.correoRevision, t.asuntoCorreo, textoRespuestas);
+  const etiquetaEnviar = ultimoEnvio ? t.enviarOtraRespuesta : t.enviarCorreo;
+  const enviar = envioDirecto
+    ? el("button", { type: "button", class: "btn-informe verde", onclick: async (e) => {
+        const b = e.currentTarget;
+        if (b.disabled) return;
+        if (pendientes > 0 && !b.dataset.confirmadoIncompleto) {
+          b.dataset.confirmadoIncompleto = "1";
+          avisoEnvio.classList.remove("enviado");
+          avisoEnvio.textContent = t.avisoIncompleto
+            .replace("{respondidas}", String(respondidas))
+            .replace("{total}", String(todas.length));
+          b.textContent = t.enviarIgual;
+          return;
+        }
+        delete b.dataset.confirmadoIncompleto;
+        b.disabled = true;
+        b.textContent = t.enviandoCorreo;
+        avisoEnvio.classList.remove("enviado");
+        avisoEnvio.textContent = "";
+        try {
+          if (urlSheets) {
+            const { encabezados, fila } = armarFilaPlanilla(todas, resp, idioma);
+            const r = await fetch(urlSheets, {
+              method: "POST",
+              redirect: "follow",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                encabezados,
+                fila,
+                correo: (config.correoRevision || "").trim(),
+                asunto: t.asuntoCorreo,
+                texto: textoRespuestas,
+              }),
+            });
+            const data = await r.json().catch(() => ({}));
+            if (!r.ok || !data.ok) throw new Error("error");
+          } else {
+            const r = await fetch("https://api.web3forms.com/submit", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({
+                access_key: claveWeb3,
+                subject: t.asuntoCorreo,
+                from_name: "Puki y Tuki",
+                message: textoRespuestas,
+              }),
+            });
+            const data = await r.json().catch(() => ({}));
+            if (!r.ok || !data.success) throw new Error("error");
+          }
+          const nuevoEnvio = guardarUltimoEnvio();
+          mostrarEstadoEnviado(nuevoEnvio);
+          b.textContent = t.enviadoCorreo;
+          setTimeout(() => { if (b.isConnected) { b.textContent = t.enviarOtraRespuesta; b.disabled = false; } }, 2500);
+        } catch (err) {
+          avisoEnvio.classList.remove("enviado");
+          avisoEnvio.textContent = t.errorEnvioCorreo;
+          b.textContent = leerUltimoEnvio() ? t.enviarOtraRespuesta : t.enviarCorreo;
+          b.disabled = false;
+        }
+      } }, etiquetaEnviar)
+    : (hrefCorreo ? el("a", { class: "btn-informe verde btn-enlace", href: hrefCorreo }, t.enviarCorreo) : null);
+
+  const copiar = el("button", { type: "button", class: "btn-informe morado", onclick: async (e) => {
+    const b = e.currentTarget;
+    let ok = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(textoRespuestas);
+        ok = true;
+      }
+    } catch (err) {}
+    if (!ok) {
+      try {
+        const tmp = el("textarea", { style: "position:fixed;opacity:0;" });
+        tmp.value = textoRespuestas;
+        document.body.append(tmp);
+        tmp.select();
+        ok = document.execCommand("copy");
+        tmp.remove();
+      } catch (err) {}
+    }
+    b.textContent = ok ? t.respuestasCopiadas : t.noSePudoCopiar;
+    setTimeout(() => { if (b.isConnected) b.textContent = t.copiarRespuestas; }, 2500);
+  } }, t.copiarRespuestas);
 
   const borrar = el("button", { type: "button", class: "btn-informe amarillo", onclick: (e) => {
     const b = e.currentTarget;
     if (!b.dataset.ok) { b.dataset.ok = "1"; b.textContent = t.confirmarBorrar; return; }
-    try { localStorage.removeItem(CLAVE); } catch (err) {}
+    try { localStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE_ENVIO); } catch (err) {}
     mostrarResumen(app);
   } }, t.borrarTodo);
 
@@ -383,8 +567,10 @@ export function mostrarResumen(app) {
         el("h2", { class: "informe-titulo" }, t.misRespuestas),
         el("p", { class: "ficha-pregunta" }, t.resumenAyuda))),
     el("div", { class: "resumen-lista" }, ...bloques),
+    avisoEnvio,
     el("div", { class: "fila informe-acciones" },
       el("button", { type: "button", class: "btn-informe crema", onclick: () => app.irBienvenida() }, t.volverMenu),
+      copiar,
       enviar,
       borrar)));
   mostrar("guardadas");
