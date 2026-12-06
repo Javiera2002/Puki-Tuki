@@ -257,4 +257,7 @@ cuando se aprueben (todas quedan como **propuesta**):
   3.ª pregunta sobre el criterio de puntaje 0-1-2.
 - **Traducciones del guion (archivo Word)**: pendiente revisar las traducciones al inglés y al portugués evaluando que conserven el contexto y el sentido clínico-infantil (más que una traducción literal).
 - **Logos del título en inglés y portugués**: pendiente generar las versiones traducidas (`titulo-en.png` y `titulo-pt.png`) y conectarlas en `logoTituloPorIdioma` en `config.js`.
-- **Nombres de columnas de Google Sheets**: los códigos actuales (`Intro_F1`, `P1_F1`… `Resultados_F1`) son **propuesta** de la IA para mantener encabezados cortos; pendiente confirmar con Javiera si se dejan así con hoja `Leyenda` o si se renombran antes de recibir respuestas reales.
+- **Escena `C3-05` con dos momentos (aprobado por Javiera, 04-12-2026)**: `media/escenas/C3-05.mp4` muestra primero a Tuki cortando la llamada en el plátano (1,6 s) y enseguida a Tuki y la profesora riéndose juntos (2,0 s), sin sonido, registrado en `VIDEOS_LISTOS`.
+- **Escenas `C4-04` y `C4-05` (aprobado por Javiera, 06-12-2026)**: integradas las nuevas versiones con proporciones corregidas entre Puki y Tuki (`C4-04.webp` con Puki apartado mirando a los 4 compañeros sin Tuki, reutilizada en `R08-P`; y `C4-05.webp` con Puki a la izquierda y Tuki invitado por el grupo a la derecha), con respaldo en `03_prototipo/historial/2026-12-06_C4-04_C4-05/`.
+- **Voces al 1,2 (aprobado por Javiera, 04-12-2026)**: Javiera confirmó que las voces se escuchan bien.
+- **Nombres de columnas de Google Sheets (aprobado por Javiera, 04-12-2026)**: se mantienen los códigos cortos (`Intro_F1`, `P1_F1`… `Resultados_F1`) con su hoja `Leyenda`.

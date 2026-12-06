@@ -12,6 +12,7 @@ export const VIDEOS_LISTOS = new Set([
   "C2-16",
   "C2-19",
   "C2-21",
+  "C3-05",
   "C3-09",
   "C3-11",
   "C4-18",
