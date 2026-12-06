@@ -4,10 +4,10 @@
 // para pasarlas al Forms o enviarlas por correo (mailto: si config.correoRevision tiene dirección).
 // Las respuestas quedan en el navegador (localStorage). Se apaga con config.modoProfesional = false.
 import { el, mostrar, limpiar } from "./ui.js";
-import { mostrarInforme } from "./informe.js?v=57";
-import { config } from "../../config.js?v=57";
-import { TEXTOS_REVISION, textosRevision } from "../../contenido/textos_revision.js?v=57";
-import { preguntasDe } from "../motor/recorrido.js?v=57";
+import { mostrarInforme } from "./informe.js?v=58";
+import { config } from "../../config.js?v=58";
+import { TEXTOS_REVISION, textosRevision } from "../../contenido/textos_revision.js?v=58";
+import { preguntasDe } from "../motor/recorrido.js?v=58";
 import * as P from "../datos/partida.js";
 
 const CLAVE = "puki-tuki-revision-respuestas";

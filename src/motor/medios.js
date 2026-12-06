@@ -1,6 +1,6 @@
 // Voces y videos. Una sola voz a la vez; cada reproducción se comprueba; un archivo final que no
 // carga se reintenta una vez y luego se informa como falla técnica (research.md 4, 5, 13).
-import { config } from "../../config.js?v=57";
+import { config } from "../../config.js?v=58";
 
 let velocidad = 1;
 let silencio = false;

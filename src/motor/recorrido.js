@@ -1,8 +1,8 @@
 // Recorre los pasos de historia.js con un solo funcionamiento para todos los capítulos.
-import { reproducirEscena } from "../pantallas/escena.js?v=57";
-import { presentarPregunta } from "../pantallas/pregunta.js?v=57";
+import { reproducirEscena } from "../pantallas/escena.js?v=58";
+import { presentarPregunta } from "../pantallas/pregunta.js?v=58";
 import * as P from "../datos/partida.js";
-import { config } from "../../config.js?v=57";
+import { config } from "../../config.js?v=58";
 
 export function aplanar(historia) {
   const pasos = [];

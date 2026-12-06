@@ -1,12 +1,12 @@
 // Pregunta: dos clips en bucle (Puki izquierda, Tuki derecha), barra libre y flecha.
 // Espera de 40 s después de cada presentación; una repetición; luego "sin respuesta".
-import { config } from "../../config.js?v=57";
+import { config } from "../../config.js?v=58";
 import { el, esperar, aviso } from "./ui.js";
 import { crearEspera } from "../motor/temporizador.js";
-import { reproducirVoces, cortarVoz, cargarVideo, reproducirEfecto } from "../motor/medios.js?v=57";
-import { tarjetaProvisional } from "./escena.js?v=57";
-import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS, TIMING_PREGUNTAS } from "../../contenido/medios_listos.js?v=57";
-import { textosRevision } from "../../contenido/textos_revision.js?v=57";
+import { reproducirVoces, cortarVoz, cargarVideo, reproducirEfecto } from "../motor/medios.js?v=58";
+import { tarjetaProvisional } from "./escena.js?v=58";
+import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS, TIMING_PREGUNTAS } from "../../contenido/medios_listos.js?v=58";
+import { textosRevision } from "../../contenido/textos_revision.js?v=58";
 import * as P from "../datos/partida.js";
 
 function idDeClip(ruta) {

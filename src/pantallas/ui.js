@@ -1,5 +1,5 @@
 // Ayudas de pantalla compartidas.
-import { config } from "../../config.js?v=57";
+import { config } from "../../config.js?v=58";
 
 export function el(etiqueta, props = {}, ...hijos) {
   const e = document.createElement(etiqueta);
