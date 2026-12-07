@@ -74,6 +74,10 @@ export const TEXTOS_REVISION = {
     copiarRespuestas: "Copiar respuestas",
     respuestasCopiadas: "Copiado ✓",
     noSePudoCopiar: "No se pudo copiar",
+    codigoPrefijo: "Código anónimo:",
+    codigoAyuda: "Pegue este código en el cuestionario para asociar sus respuestas sin identificarle:",
+    copiarCodigo: "Copiar código",
+    codigoCopiado: "Código copiado ✓",
     practicaSinPuntaje: "Práctica (sin puntaje)",
     asuntoCorreo: "Revisión Puki y Tuki",
     quienes: {
@@ -309,6 +313,10 @@ export const TEXTOS_REVISION = {
     copiarRespuestas: "Copy answers",
     respuestasCopiadas: "Copied ✓",
     noSePudoCopiar: "Could not copy",
+    codigoPrefijo: "Anonymous code:",
+    codigoAyuda: "Paste this code into the questionnaire to link your answers anonymously:",
+    copiarCodigo: "Copy code",
+    codigoCopiado: "Code copied ✓",
     practicaSinPuntaje: "Practice (unscored)",
     asuntoCorreo: "Revisión Puki y Tuki",
     quienes: {
@@ -544,6 +552,10 @@ export const TEXTOS_REVISION = {
     copiarRespuestas: "Copiar respostas",
     respuestasCopiadas: "Copiado ✓",
     noSePudoCopiar: "Não foi possível copiar",
+    codigoPrefijo: "Código anônimo:",
+    codigoAyuda: "Cole este código no questionário para associar suas respostas de forma anônima:",
+    copiarCodigo: "Copiar código",
+    codigoCopiado: "Código copiado ✓",
     practicaSinPuntaje: "Prática (sem pontuação)",
     asuntoCorreo: "Revisión Puki y Tuki",
     quienes: {

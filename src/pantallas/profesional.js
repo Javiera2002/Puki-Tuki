@@ -6,15 +6,39 @@
 import { el, mostrar, limpiar } from "./ui.js";
 import { mostrarInforme } from "./informe.js?v=58";
 import { config } from "../../config.js?v=58";
-import { TEXTOS_REVISION, textosRevision } from "../../contenido/textos_revision.js?v=58";
+import { TEXTOS_REVISION, textosRevision } from "../../contenido/textos_revision.js?v=60";
 import { preguntasDe } from "../motor/recorrido.js?v=58";
 import * as P from "../datos/partida.js";
 
 const CLAVE = "puki-tuki-revision-respuestas";
 const CLAVE_ENVIO = "puki-tuki-revision-envio";
+const CLAVE_CODIGO = "puki-tuki-revision-codigo";
+const ALFABETO_CODIGO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 export const FRASES = TEXTOS_REVISION.es.frases;
 export const FRASES_DASHBOARD = TEXTOS_REVISION.es.frasesDashboard;
 export const ESCALA = TEXTOS_REVISION.es.escala;
+
+// Código anónimo corto (ej. PT-4K7M) para unir las respuestas de la app con el Microsoft Forms sin identificar al participante.
+export function generarCodigoRevision(azar = Math.random) {
+  let chars = "";
+  for (let i = 0; i < 4; i++) {
+    const idx = Math.floor(azar() * ALFABETO_CODIGO.length) % ALFABETO_CODIGO.length;
+    chars += ALFABETO_CODIGO[idx];
+  }
+  return `PT-${chars}`;
+}
+
+export function obtenerCodigoRevision() {
+  try {
+    const guardado = (localStorage.getItem(CLAVE_CODIGO) || "").trim();
+    if (guardado) return guardado;
+    const nuevo = generarCodigoRevision();
+    localStorage.setItem(CLAVE_CODIGO, nuevo);
+    return nuevo;
+  } catch (e) {
+    return generarCodigoRevision();
+  }
+}
 
 export function leerRespuestas() {
   try { return JSON.parse(localStorage.getItem(CLAVE) || "{}"); } catch (e) { return {}; }
@@ -26,8 +50,8 @@ function guardarRespuesta(n, r) {
 function leerUltimoEnvio() {
   try { return JSON.parse(localStorage.getItem(CLAVE_ENVIO) || "null"); } catch (e) { return null; }
 }
-function guardarUltimoEnvio(ahora = new Date()) {
-  const dato = { fechaISO: ahora.toISOString() };
+function guardarUltimoEnvio(codigo = "", ahora = new Date()) {
+  const dato = { fechaISO: ahora.toISOString(), codigo };
   try { localStorage.setItem(CLAVE_ENVIO, JSON.stringify(dato)); } catch (e) {}
   return dato;
 }
@@ -140,9 +164,10 @@ export function partidaEjemplo(historia) {
 }
 
 // Texto ordenado con todas las respuestas para el cuerpo del correo (sin servidor).
-export function armarTextoCorreo(partesLista, resp, idioma = "es") {
+export function armarTextoCorreo(partesLista, resp, idioma = "es", codigo = "") {
   const t = textosRevision(idioma);
   const bloques = [];
+  if (codigo) bloques.push(`${t.codigoPrefijo} ${codigo}`);
   for (const n of partesLista) {
     const titulo = nombreParte(n, t);
     const r = resp[n];
@@ -163,10 +188,10 @@ export function armarTextoCorreo(partesLista, resp, idioma = "es") {
 }
 
 // Fila ordenada y encabezados para guardar en Google Sheets (una fila por especialista).
-export function armarFilaPlanilla(partesLista, resp, idioma = "es") {
+export function armarFilaPlanilla(partesLista, resp, idioma = "es", codigo = "") {
   const respondidas = partesLista.filter((n) => completa(resp[n], n)).length;
-  const encabezados = ["Fecha", "Idioma", "Respondidas"];
-  const fila = [idioma, `${respondidas}/${partesLista.length}`];
+  const encabezados = ["Fecha", "Codigo", "Idioma", "Respondidas"];
+  const fila = [codigo, idioma, `${respondidas}/${partesLista.length}`];
   for (const n of partesLista) {
     const prefijo = n === "intro" ? "Intro" : n === "dashboard" ? "Resultados" : `P${n}`;
     const totalFrases = n === "dashboard" ? 2 : 4;
@@ -180,7 +205,7 @@ export function armarFilaPlanilla(partesLista, resp, idioma = "es") {
     fila.push(r && r.comentario ? r.comentario : "");
   }
   encabezados.push("Texto_Completo");
-  fila.push(armarTextoCorreo(partesLista, resp, idioma));
+  fila.push(armarTextoCorreo(partesLista, resp, idioma, codigo));
   return { encabezados, fila };
 }
 
@@ -452,22 +477,57 @@ export function mostrarResumen(app) {
       r && r.comentario ? el("p", { class: "resumen-comentario" }, t.comentarioPrefijo, r.comentario) : null);
   });
 
-  const textoRespuestas = armarTextoCorreo(todas, resp, idioma);
+  const copiarAlPortapapeles = async (texto) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(texto);
+        return true;
+      }
+    } catch (err) {}
+    try {
+      const tmp = el("textarea", { style: "position:fixed;opacity:0;" });
+      tmp.value = texto;
+      document.body.append(tmp);
+      tmp.select();
+      const ok = document.execCommand("copy");
+      tmp.remove();
+      return ok;
+    } catch (err) {
+      return false;
+    }
+  };
+
+  const codigo = obtenerCodigoRevision();
+  const asuntoConCodigo = `${t.asuntoCorreo} · ${codigo}`;
+  const textoRespuestas = armarTextoCorreo(todas, resp, idioma, codigo);
   const urlSheets = (config.urlGoogleSheets || "").trim();
   const claveWeb3 = (config.claveWeb3Forms || "").trim();
   const envioDirecto = Boolean(urlSheets || claveWeb3);
   const ultimoEnvio = leerUltimoEnvio();
   const avisoEnvio = el("p", { class: "ficha-aviso", "aria-live": "polite" });
+  const valorCodigo = el("span", { class: "resumen-codigo-valor" }, ultimoEnvio?.codigo || codigo);
+  const btnCopiarCodigo = el("button", { type: "button", class: "btn-informe morado chico", onclick: async (e) => {
+    const b = e.currentTarget;
+    const ok = await copiarAlPortapapeles(valorCodigo.textContent || codigo);
+    b.textContent = ok ? t.codigoCopiado : t.noSePudoCopiar;
+    setTimeout(() => { if (b.isConnected) b.textContent = t.copiarCodigo; }, 2500);
+  } }, t.copiarCodigo);
+  const cajaCodigo = el("div", { class: "resumen-codigo", hidden: !ultimoEnvio },
+    el("p", { class: "resumen-codigo-ayuda" }, t.codigoAyuda),
+    el("div", { class: "resumen-codigo-fila" }, valorCodigo, btnCopiarCodigo));
+
   const mostrarEstadoEnviado = (envio) => {
     if (!envio || !envio.fechaISO) return;
     avisoEnvio.classList.add("enviado");
     avisoEnvio.textContent = t.estadoEnviado.replace("{fecha}", formatearFechaEnvio(envio.fechaISO));
+    valorCodigo.textContent = envio.codigo || codigo;
+    cajaCodigo.hidden = false;
   };
   if (ultimoEnvio) mostrarEstadoEnviado(ultimoEnvio);
 
   const respondidas = todas.filter((n) => completa(resp[n], n)).length;
   const pendientes = todas.length - respondidas;
-  const hrefCorreo = envioDirecto ? null : enlaceCorreo(config.correoRevision, t.asuntoCorreo, textoRespuestas);
+  const hrefCorreo = envioDirecto ? null : enlaceCorreo(config.correoRevision, asuntoConCodigo, textoRespuestas);
   const etiquetaEnviar = ultimoEnvio ? t.enviarOtraRespuesta : t.enviarCorreo;
   const enviar = envioDirecto
     ? el("button", { type: "button", class: "btn-informe verde", onclick: async (e) => {
@@ -489,7 +549,7 @@ export function mostrarResumen(app) {
         avisoEnvio.textContent = "";
         try {
           if (urlSheets) {
-            const { encabezados, fila } = armarFilaPlanilla(todas, resp, idioma);
+            const { encabezados, fila } = armarFilaPlanilla(todas, resp, idioma, codigo);
             const r = await fetch(urlSheets, {
               method: "POST",
               redirect: "follow",
@@ -498,7 +558,7 @@ export function mostrarResumen(app) {
                 encabezados,
                 fila,
                 correo: (config.correoRevision || "").trim(),
-                asunto: t.asuntoCorreo,
+                asunto: asuntoConCodigo,
                 texto: textoRespuestas,
               }),
             });
@@ -510,7 +570,7 @@ export function mostrarResumen(app) {
               headers: { "Content-Type": "application/json", Accept: "application/json" },
               body: JSON.stringify({
                 access_key: claveWeb3,
-                subject: t.asuntoCorreo,
+                subject: asuntoConCodigo,
                 from_name: "Puki y Tuki",
                 message: textoRespuestas,
               }),
@@ -518,8 +578,9 @@ export function mostrarResumen(app) {
             const data = await r.json().catch(() => ({}));
             if (!r.ok || !data.success) throw new Error("error");
           }
-          const nuevoEnvio = guardarUltimoEnvio();
+          const nuevoEnvio = guardarUltimoEnvio(codigo);
           mostrarEstadoEnviado(nuevoEnvio);
+          cajaCodigo.scrollIntoView?.({ block: "nearest" });
           b.textContent = t.enviadoCorreo;
           setTimeout(() => { if (b.isConnected) { b.textContent = t.enviarOtraRespuesta; b.disabled = false; } }, 2500);
         } catch (err) {
@@ -533,23 +594,7 @@ export function mostrarResumen(app) {
 
   const copiar = el("button", { type: "button", class: "btn-informe morado", onclick: async (e) => {
     const b = e.currentTarget;
-    let ok = false;
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(textoRespuestas);
-        ok = true;
-      }
-    } catch (err) {}
-    if (!ok) {
-      try {
-        const tmp = el("textarea", { style: "position:fixed;opacity:0;" });
-        tmp.value = textoRespuestas;
-        document.body.append(tmp);
-        tmp.select();
-        ok = document.execCommand("copy");
-        tmp.remove();
-      } catch (err) {}
-    }
+    const ok = await copiarAlPortapapeles(textoRespuestas);
     b.textContent = ok ? t.respuestasCopiadas : t.noSePudoCopiar;
     setTimeout(() => { if (b.isConnected) b.textContent = t.copiarRespuestas; }, 2500);
   } }, t.copiarRespuestas);
@@ -557,7 +602,7 @@ export function mostrarResumen(app) {
   const borrar = el("button", { type: "button", class: "btn-informe amarillo", onclick: (e) => {
     const b = e.currentTarget;
     if (!b.dataset.ok) { b.dataset.ok = "1"; b.textContent = t.confirmarBorrar; return; }
-    try { localStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE_ENVIO); } catch (err) {}
+    try { localStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE_ENVIO); localStorage.removeItem(CLAVE_CODIGO); } catch (err) {}
     mostrarResumen(app);
   } }, t.borrarTodo);
 
@@ -568,6 +613,7 @@ export function mostrarResumen(app) {
         el("p", { class: "ficha-pregunta" }, t.resumenAyuda))),
     el("div", { class: "resumen-lista" }, ...bloques),
     avisoEnvio,
+    cajaCodigo,
     el("div", { class: "fila informe-acciones" },
       el("button", { type: "button", class: "btn-informe crema", onclick: () => app.irBienvenida() }, t.volverMenu),
       copiar,

@@ -12,6 +12,7 @@ import {
   tramoDePregunta,
   transcripcionDePregunta,
   partidaEjemplo,
+  generarCodigoRevision,
   armarTextoCorreo,
   armarFilaPlanilla,
   enlaceCorreo,
@@ -74,12 +75,20 @@ test("enlaceCorreo devuelve null si el correo está vacío y arma mailto válido
   assert.ok(link.includes(encodeURIComponent("Pregunta 1")));
 });
 
-test("armarTextoCorreo ordena preguntas, dashboard, frases y comentario en cada idioma", () => {
+test("generarCodigoRevision crea un código anónimo corto y sin caracteres confusos", () => {
+  const cod = generarCodigoRevision();
+  assert.match(cod, /^PT-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}$/);
+  assert.ok(!/[01IOL]/.test(cod.slice(3)));
+  assert.equal(generarCodigoRevision(() => 0), "PT-AAAA");
+});
+
+test("armarTextoCorreo ordena preguntas, dashboard, frases, código y comentario en cada idioma", () => {
   const resp = {
     1: { frases: [5, 4, 4, 5], comentario: "Muy clara" },
     dashboard: { frases: [4, 5], comentario: "Útil para clínica" },
   };
-  const cuerpoEs = armarTextoCorreo(["intro", 1, "dashboard"], resp, "es");
+  const cuerpoEs = armarTextoCorreo(["intro", 1, "dashboard"], resp, "es", "PT-4K7M");
+  assert.ok(cuerpoEs.startsWith("Código anónimo: PT-4K7M"));
   assert.ok(cuerpoEs.includes("Introducción (sin responder)"));
   assert.ok(cuerpoEs.includes("Pregunta 1"));
   assert.ok(cuerpoEs.includes("1. La situación es comprensible para un niño de 4 a 7 años.: 5 (Totalmente de acuerdo)"));
@@ -88,24 +97,27 @@ test("armarTextoCorreo ordena preguntas, dashboard, frases y comentario en cada 
   assert.ok(!cuerpoEs.includes("(dashboard)"));
   assert.ok(cuerpoEs.includes("El informe es comprensible para un clínico.: 4 (De acuerdo)"));
 
-  const cuerpoEn = armarTextoCorreo(["intro", 1, "dashboard"], resp, "en");
+  const cuerpoEn = armarTextoCorreo(["intro", 1, "dashboard"], resp, "en", "PT-4K7M");
+  assert.ok(cuerpoEn.startsWith("Anonymous code: PT-4K7M"));
   assert.ok(cuerpoEn.includes("Introduction (unanswered)"));
   assert.ok(cuerpoEn.includes("Question 1"));
   assert.ok(cuerpoEn.includes("Strongly agree"));
   assert.ok(cuerpoEn.includes("Results"));
 });
 
-test("armarFilaPlanilla genera encabezados y valores numéricos por columna", () => {
+test("armarFilaPlanilla genera encabezados y valores numéricos por columna incluyendo Codigo", () => {
   const resp = {
     1: { frases: [5, 4, 3, 5], comentario: "Muy clara" },
     dashboard: { frases: [4, 5], comentario: "Útil" },
   };
-  const { encabezados, fila } = armarFilaPlanilla(["intro", 1, "dashboard"], resp, "es");
+  const { encabezados, fila } = armarFilaPlanilla(["intro", 1, "dashboard"], resp, "es", "PT-4K7M");
   // Fecha la agrega Apps Script al inicio, por eso encabezados tiene 1 columna más que fila
   assert.equal(encabezados.length, fila.length + 1);
   assert.equal(encabezados[0], "Fecha");
-  assert.equal(fila[0], "es");
-  assert.equal(fila[1], "2/3");
+  assert.equal(encabezados[1], "Codigo");
+  assert.equal(fila[0], "PT-4K7M");
+  assert.equal(fila[1], "es");
+  assert.equal(fila[2], "2/3");
   const idxP1 = encabezados.indexOf("P1_F1") - 1;
   assert.deepEqual(fila.slice(idxP1, idxP1 + 5), [5, 4, 3, 5, "Muy clara"]);
   const idxRes = encabezados.indexOf("Resultados_F1") - 1;

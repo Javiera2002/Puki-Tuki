@@ -895,6 +895,31 @@ body.con-subtitulos .clip {
 .ficha-comentario { width: 100%; margin-top: 12px; font: inherit; font-size: .98rem; padding: 10px 12px; border-radius: 14px; border: 2px solid #e4cfee; box-sizing: border-box; resize: vertical; }
 .ficha-aviso { min-height: 1.2em; margin: 6px 0 0; color: #b0413e; font-weight: 700; }
 .ficha-aviso.enviado { color: #2b7a3d; }
+.resumen-codigo {
+  margin: 10px 0 4px;
+  padding: 12px 16px;
+  background: #eaf7ee;
+  border: 2px solid #8bc99d;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.resumen-codigo[hidden] { display: none; }
+.resumen-codigo-ayuda { margin: 0; color: #235c33; font-size: .95rem; font-weight: 600; }
+.resumen-codigo-fila { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.resumen-codigo-valor {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #1f4f2c;
+  background: #fff;
+  border: 2px solid #8bc99d;
+  border-radius: 12px;
+  padding: 6px 14px;
+  user-select: all;
+}
 .resumen-lista { max-height: 60vh; overflow: auto; padding-right: 6px; }
 .resumen-bloque { padding: 10px 0; border-bottom: 1px solid #f0e2ea; }
 .resumen-bloque h3 { margin: 0 0 4px; display: flex; align-items: center; gap: 12px; color: #532b7a; font-size: 1.05rem; }
