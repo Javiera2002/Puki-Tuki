@@ -6,7 +6,7 @@
 import { el, mostrar, limpiar } from "./ui.js";
 import { mostrarInforme } from "./informe.js?v=61";
 import { config } from "../../config.js?v=61";
-import { TEXTOS_REVISION, textosRevision } from "../../contenido/textos_revision.js?v=61";
+import { TEXTOS_REVISION, textosRevision } from "../../contenido/textos_revision.js?v=62";
 import { preguntasDe } from "../motor/recorrido.js?v=61";
 import * as P from "../datos/partida.js";
 

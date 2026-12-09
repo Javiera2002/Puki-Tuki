@@ -2,7 +2,7 @@
 import { historia } from "../contenido/historia.js?v=61";
 import es from "../contenido/subtitulos/es.js?v=61";
 import { config } from "../config.js?v=61";
-import { textosRevision } from "../contenido/textos_revision.js?v=61";
+import { textosRevision } from "../contenido/textos_revision.js?v=62";
 import * as M from "./motor/medios.js?v=61";
 import * as A from "./datos/almacen.js";
 import * as P from "./datos/partida.js";
@@ -13,7 +13,7 @@ import { mostrarInicio } from "./pantallas/inicio.js?v=61";
 import { abrirPausa, cerrarPausa } from "./pantallas/pausa.js?v=61";
 import { mostrarDespedida } from "./pantallas/despedida.js?v=61";
 import { aviso, mostrar } from "./pantallas/ui.js?v=61";
-import { mostrarMenuProfesional, tramoDePregunta, mostrarFicha } from "./pantallas/profesional.js?v=61";
+import { mostrarMenuProfesional, tramoDePregunta, mostrarFicha } from "./pantallas/profesional.js?v=62";
 
 const app = {
   historia,
