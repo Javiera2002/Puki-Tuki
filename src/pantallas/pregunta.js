@@ -1,12 +1,12 @@
 // Pregunta: dos clips en bucle (Puki izquierda, Tuki derecha), barra libre y flecha.
 // Espera de 40 s después de cada presentación; una repetición; luego "sin respuesta".
-import { config } from "../../config.js?v=58";
+import { config } from "../../config.js?v=61";
 import { el, esperar, aviso } from "./ui.js";
 import { crearEspera } from "../motor/temporizador.js";
-import { reproducirVoces, cortarVoz, cargarVideo, reproducirEfecto } from "../motor/medios.js?v=58";
-import { tarjetaProvisional } from "./escena.js?v=58";
-import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS, TIMING_PREGUNTAS } from "../../contenido/medios_listos.js?v=58";
-import { textosRevision } from "../../contenido/textos_revision.js?v=58";
+import { reproducirVoces, cortarVoz, cargarVideo, reproducirEfecto } from "../motor/medios.js?v=61";
+import { tarjetaProvisional } from "./escena.js?v=61";
+import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS, TIMING_PREGUNTAS } from "../../contenido/medios_listos.js?v=61";
+import { textosRevision } from "../../contenido/textos_revision.js?v=61";
 import * as P from "../datos/partida.js";
 
 function idDeClip(ruta) {
@@ -38,6 +38,13 @@ async function armarClip(app, clip, quien, tApp) {
   if (burbujas && burbujas.length) {
     const imgB = el("img", { class: "burbuja-img", src: burbujas[0], alt: "" });
     const wrapB = el("div", { class: `burbuja-clip burbuja-${quien}${ladoBurbuja}`, "aria-hidden": "true" }, imgB);
+    if (cfgBurbuja && !Array.isArray(cfgBurbuja)) {
+      if (cfgBurbuja.top) wrapB.style.top = cfgBurbuja.top;
+      if (cfgBurbuja.left) wrapB.style.left = cfgBurbuja.left;
+      if (cfgBurbuja.right) { wrapB.style.right = cfgBurbuja.right; wrapB.style.left = "auto"; }
+      if (cfgBurbuja.width) wrapB.style.width = cfgBurbuja.width;
+      if (cfgBurbuja.maxWidth) wrapB.style.maxWidth = cfgBurbuja.maxWidth;
+    }
     caja.append(wrapB);
     if (burbujas.length > 1) {
       let idx = 0;

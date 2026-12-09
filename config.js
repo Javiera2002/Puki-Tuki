@@ -15,11 +15,11 @@ export const config = {
   claveWeb3Forms: "4f897d59-61e4-441b-bf9d-f88210c68065",
   // URL de la aplicación web de Google Apps Script conectada a Google Sheets (propuesta). Si tiene valor, "Enviar mis respuestas" guarda una fila en la planilla y envía copia al correo.
   urlGoogleSheets: "https://script.google.com/macros/s/AKfycbz9hUAnbbQu-QtzIkvT8BPsyoVGw00MwXeqBLPNLDcTAJ_I7OLSUj3wWchbUnXkbQE9Zg/exec",
-  // Logo del título por idioma (propuesta). Cuando exista una versión traducida (ej. media/bienvenida/titulo-en.png), cambiar la ruta aquí.
+  // Logo del título por idioma.
   logoTituloPorIdioma: {
     es: "media/bienvenida/titulo.png",
-    en: "media/bienvenida/titulo.png",
-    pt: "media/bienvenida/titulo.png",
+    en: "media/bienvenida/titulo-en.png",
+    pt: "media/bienvenida/titulo-pt.png",
   },
   msParaAbrirOculto: 3000,   // mantener presionado para abrir «Partidas guardadas» en la bienvenida
   // Candado para ver resultados al final (propuesta): una operación al azar de esta lista.

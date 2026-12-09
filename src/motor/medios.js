@@ -1,6 +1,6 @@
 // Voces y videos. Una sola voz a la vez; cada reproducción se comprueba; un archivo final que no
 // carga se reintenta una vez y luego se informa como falla técnica (research.md 4, 5, 13).
-import { config } from "../../config.js?v=58";
+import { config } from "../../config.js?v=61";
 
 let velocidad = 1;
 let silencio = false;
@@ -156,11 +156,52 @@ export async function reproducirVoces(voces, textos) {
   return "ok";
 }
 
+// Precarga ligera en segundo plano para que las próximas escenas, audios y videos fluyan sin tirones.
+const precargados = new Set();
+const videosPrecargados = new Map();
+
+export function precargarImagen(src) {
+  if (!src || precargados.has(src) || typeof Image === "undefined") return;
+  precargados.add(src);
+  const img = new Image();
+  img.decoding = "async";
+  img.src = src;
+}
+
+export function precargarAudio(src) {
+  if (!src || precargados.has(src) || typeof Audio === "undefined") return;
+  precargados.add(src);
+  try {
+    const a = new Audio();
+    a.preload = "auto";
+    a.src = src;
+  } catch (e) {}
+}
+
+export function precargarVideo(src) {
+  if (!src || videosPrecargados.has(src) || typeof document === "undefined") return;
+  // mantener como máximo 4 videos precargados en memoria a la vez
+  if (videosPrecargados.size >= 4) {
+    const primero = videosPrecargados.keys().next().value;
+    videosPrecargados.delete(primero);
+  }
+  const v = document.createElement("video");
+  v.playsInline = true;
+  v.setAttribute("playsinline", "");
+  v.muted = true;
+  v.preload = "auto";
+  v.src = src;
+  try { v.load(); } catch (e) {}
+  videosPrecargados.set(src, v);
+}
+
 // Video de una escena o un clip. Devuelve el elemento ya andando, o null si falló dos veces.
 export function cargarVideo(src, { bucle = false, conSonido = false } = {}) {
   return new Promise((resolver) => {
     let intentos = 0;
-    const v = document.createElement("video");
+    const precargado = videosPrecargados.get(src);
+    if (precargado) videosPrecargados.delete(src);
+    const v = precargado || document.createElement("video");
     v.playsInline = true;
     v.setAttribute("playsinline", "");
     v.muted = !conSonido || silencio;
@@ -168,7 +209,7 @@ export function cargarVideo(src, { bucle = false, conSonido = false } = {}) {
     v.preload = "auto";
     v.dataset.activo = "1";
     const probar = () => {
-      v.src = src;
+      if (!precargado || intentos > 0) v.src = src;
       v.playbackRate = velocidad;
       const pr = enPausa ? Promise.resolve() : v.play();
       pr.then(() => resolver(v)).catch(() => {

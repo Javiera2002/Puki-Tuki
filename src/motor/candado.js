@@ -1,5 +1,5 @@
 // Candado para ver resultados: una multiplicación o división que el adulto resuelve de cabeza.
-import { config } from "../../config.js?v=58";
+import { config } from "../../config.js?v=61";
 
 // "12 × 10" → { texto: "12 × 10", resultado: 120 }. Acepta × o x, ÷ o /.
 export function leerOperacion(texto) {

@@ -1,8 +1,41 @@
 // Recorre los pasos de historia.js con un solo funcionamiento para todos los capítulos.
-import { reproducirEscena } from "../pantallas/escena.js?v=58";
-import { presentarPregunta } from "../pantallas/pregunta.js?v=58";
+import { reproducirEscena } from "../pantallas/escena.js?v=61";
+import { presentarPregunta } from "../pantallas/pregunta.js?v=61";
+import { precargarImagen, precargarAudio, precargarVideo } from "./medios.js?v=61";
+import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS } from "../../contenido/medios_listos.js?v=61";
 import * as P from "../datos/partida.js";
-import { config } from "../../config.js?v=58";
+import { config } from "../../config.js?v=61";
+
+function precargarPaso(paso) {
+  if (!paso) return;
+  if (paso.tipo === "escena") {
+    if (config.escenasOmitidas?.includes(paso.id)) return;
+    const tieneVideo = !paso.provisional || VIDEOS_LISTOS.has(paso.id);
+    if (tieneVideo && paso.video) precargarVideo(paso.video);
+    else if (IMAGENES_LISTAS[paso.id]) precargarImagen(IMAGENES_LISTAS[paso.id]);
+    for (const v of paso.voces || []) if (v.audio) precargarAudio(v.audio);
+  } else {
+    for (const ruta of [paso.clips?.puki, paso.clips?.tuki]) {
+      if (!ruta) continue;
+      const id = ruta.split("/").pop().replace(/\.mp4$/i, "");
+      const tieneVideo = !paso.provisional || VIDEOS_LISTOS.has(id);
+      if (tieneVideo) precargarVideo(ruta);
+      else if (IMAGENES_LISTAS[id]) precargarImagen(IMAGENES_LISTAS[id]);
+      const cfgB = BURBUJAS_CLIPS[id];
+      const listaB = Array.isArray(cfgB) ? cfgB : cfgB?.lista;
+      for (const b of listaB || []) precargarImagen(b);
+    }
+    for (const v of [...(paso.pregunta || []), ...(paso.repeticion || []), ...(paso.alTocar?.puki || []), ...(paso.alTocar?.tuki || [])]) {
+      if (v.audio) precargarAudio(v.audio);
+    }
+  }
+}
+
+function precargarSiguientes(pasos, actual, hasta, cantidad = 3) {
+  for (let j = actual + 1; j <= actual + cantidad && j < pasos.length && j < hasta; j++) {
+    precargarPaso(pasos[j]);
+  }
+}
 
 export function aplanar(historia) {
   const pasos = [];
@@ -32,6 +65,7 @@ export async function correr(app, desde, hasta = Infinity) {
   for (let i = desde; i < pasos.length && i < hasta; i++) {
     if (app.sesion.abortada) return "abortada";
     const paso = pasos[i];
+    precargarSiguientes(pasos, i, hasta, 3);
     app.mostrarTituloCapitulo(paso.capitulo);
     if (paso.tipo === "escena") {
       if (config.escenasOmitidas?.includes(paso.id)) continue;

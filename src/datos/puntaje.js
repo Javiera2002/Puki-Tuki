@@ -1,5 +1,5 @@
 // Puntaje (Decisión A de la spec). Hipótesis de diseño: no comparable con los puntos de corte del SDQ.
-import { config } from "../../config.js?v=58";
+import { config } from "../../config.js?v=61";
 
 // posicion: -100 (Puki) a +100 (Tuki). Devuelve +100 = personaje con la dificultad.
 export function orientar(posicion, dificultad) {
