@@ -1,15 +1,78 @@
 // Voces y videos. Una sola voz a la vez; cada reproducción se comprueba; un archivo final que no
 // carga se reintenta una vez y luego se informa como falla técnica (research.md 4, 5, 13).
-import { config } from "../../config.js?v=61";
+// Si el idioma activo es "en" o "pt", busca primero en media/audio/<idioma>/ y usa español como respaldo.
+import { config } from "../../config.js?v=91";
 
 let velocidad = 1;
 let silencio = false;
 let actual = null;        // voz en curso: { cortar, pausar, reanudar }
 let enPausa = false;
+let idiomaAudio = "es";
+let generoAudio = "m";    // "m" = niño (por defecto), "f" = niña (solo aplica en es y pt)
+const audiosFaltantes = new Set();
+// Audios en español y portugués que tienen versión femenina (evita 404 en el resto).
+const AUDIOS_GENERO_ES = new Set([
+  "media/audio/vo_R01.mp3",
+  "media/audio/vo_R03.mp3",
+  "media/audio/vo_R04.mp3",
+  "media/audio/vo_R07.mp3",
+]);
+const AUDIOS_GENERO_PT = new Set([
+  "media/audio/vo_R01.mp3",
+  "media/audio/vo_R03.mp3",
+]);
 const oyentes = { subtitulo: () => {}, bloqueo: async () => {} };
 
 export function fijarVelocidad(v) { velocidad = v; }
-export function alternarSonido() { silencio = !silencio; return silencio; }
+export function velocidadBaseVoz(idioma = idiomaAudio) {
+  const lang = (idioma === "en" || idioma === "pt") ? idioma : "es";
+  const porIdioma = config.velocidadVocesPorIdioma;
+  if (porIdioma && typeof porIdioma[lang] === "number") return porIdioma[lang];
+  return config.velocidadVoces || 1;
+}
+export function fijarIdiomaAudio(idioma) {
+  idiomaAudio = (idioma === "en" || idioma === "pt") ? idioma : "es";
+}
+export function idiomaAudioActual() { return idiomaAudio; }
+export function fijarGeneroAudio(genero) {
+  generoAudio = genero === "f" ? "f" : "m";
+}
+export function generoAudioActual() { return generoAudio; }
+
+export function rutasAudio(src, idioma = idiomaAudio, genero = generoAudio) {
+  if (!src || !src.startsWith("media/audio/") || src.startsWith("media/audio/sfx/")) return src ? [src] : [];
+  const lang = (idioma === "en" || idioma === "pt") ? idioma : "es";
+  const esNina = genero === "f";
+  const rutas = [];
+  if (lang === "es") {
+    if (esNina && AUDIOS_GENERO_ES.has(src)) {
+      rutas.push(src.replace(/^media\/audio\//, "media/audio/es_f/"));
+    }
+    rutas.push(src);
+    return rutas;
+  }
+  if (lang === "pt") {
+    if (esNina && AUDIOS_GENERO_PT.has(src)) {
+      rutas.push(src.replace(/^media\/audio\//, "media/audio/pt_f/"));
+    }
+    if (!src.startsWith("media/audio/pt/")) rutas.push(src.replace(/^media\/audio\//, "media/audio/pt/"));
+    rutas.push(src);
+    return [...new Set(rutas)];
+  }
+  // Inglés es neutro en género
+  if (!src.startsWith("media/audio/en/")) rutas.push(src.replace(/^media\/audio\//, "media/audio/en/"));
+  rutas.push(src);
+  return [...new Set(rutas)];
+}
+
+export function rutaAudioParaIdioma(src, idioma = idiomaAudio, genero = generoAudio) {
+  return rutasAudio(src, idioma, genero)[0] || src;
+}
+export function alternarSonido() {
+  silencio = !silencio;
+  efectosActivos.forEach((ef) => ef.silenciar(silencio));
+  return silencio;
+}
 export function sonidoSilenciado() { return silencio; }
 export function hayPausa() { return enPausa; }
 export function alSubtitulo(fn) { oyentes.subtitulo = fn; }
@@ -33,6 +96,13 @@ function elegirVoz() {
 }
 if (typeof speechSynthesis !== "undefined") speechSynthesis.onvoiceschanged = () => { vozNavegador = null; elegirVoz(); };
 
+const efectosActivos = new Set();
+
+export function cortarEfectosEscena() {
+  efectosActivos.forEach((ef) => ef.cortar());
+  efectosActivos.clear();
+}
+
 export function cortarVoz() {
   if (actual) actual.cortar();
   actual = null;
@@ -41,12 +111,14 @@ export function cortarVoz() {
 export function pausarTodo() {
   enPausa = true;
   if (actual) actual.pausar();
+  efectosActivos.forEach((ef) => ef.pausar());
   document.querySelectorAll("video").forEach((v) => v.pause());
 }
 
 export function reanudarTodo() {
   enPausa = false;
   if (actual) actual.reanudar();
+  efectosActivos.forEach((ef) => ef.reanudar());
   document.querySelectorAll("video[data-activo]").forEach((v) => v.play().catch(() => {}));
 }
 
@@ -55,7 +127,7 @@ function esperarMs(ms) {
 }
 
 // Reproduce un archivo de audio. Devuelve "ok", "cortada" o "falla".
-function audioArchivo(src) {
+function audioArchivo(src, { reintentos = 1 } = {}) {
   return new Promise((resolver) => {
     let intentos = 0;
     let a = null;
@@ -68,7 +140,7 @@ function audioArchivo(src) {
     };
     actual = control;
     function intentarPlay() {
-      a.playbackRate = velocidad * (config.velocidadVoces || 1);   // las voces van algo más rápido que lo grabado
+      a.playbackRate = velocidad * velocidadBaseVoz(idiomaAudio);   // velocidad según idioma y modo de revisión
       a.muted = silencio;
       a.play().catch(async (e) => {
         if (fin) return;
@@ -83,7 +155,7 @@ function audioArchivo(src) {
     function error() {
       if (fin) return;
       intentos += 1;
-      if (intentos <= 1) cargar(); else terminar("falla");
+      if (intentos <= reintentos) cargar(); else terminar("falla");
     }
     function cargar() {
       if (a) { a.onended = a.onerror = null; a.pause(); }
@@ -94,6 +166,19 @@ function audioArchivo(src) {
     }
     cargar();
   });
+}
+
+// Intenta las rutas en orden de prioridad (ej. es_f -> es, o pt_f -> pt -> es); si falta una, cae a la siguiente sin error.
+async function audioConRespaldo(src) {
+  const candidatas = rutasAudio(src, idiomaAudio, generoAudio);
+  for (let i = 0; i < candidatas.length - 1; i++) {
+    const ruta = candidatas[i];
+    if (audiosFaltantes.has(ruta)) continue;
+    const r = await audioArchivo(ruta, { reintentos: 0 });
+    if (r !== "falla") return r;
+    audiosFaltantes.add(ruta);
+  }
+  return audioArchivo(candidatas[candidatas.length - 1] || src, { reintentos: 1 });
 }
 
 // Voz provisional: la lee la voz del navegador. Si no hay, espera lo que duraría.
@@ -141,7 +226,7 @@ function audioNavegador(texto) {
 export async function reproducirVoz(voz, texto) {
   cortarVoz();
   oyentes.subtitulo(voz.clave);
-  const r = voz.audio ? await audioArchivo(voz.audio) : await audioNavegador(texto || "");
+  const r = voz.audio ? await audioConRespaldo(voz.audio) : await audioNavegador(texto || "");
   if (r !== "cortada") { actual = null; oyentes.subtitulo(null); }
   return r;
 }
@@ -169,13 +254,28 @@ export function precargarImagen(src) {
 }
 
 export function precargarAudio(src) {
-  if (!src || precargados.has(src) || typeof Audio === "undefined") return;
-  precargados.add(src);
+  if (!src || typeof Audio === "undefined") return;
+  const candidatas = rutasAudio(src, idiomaAudio, generoAudio);
+  const destino = candidatas.find((r) => !audiosFaltantes.has(r)) || src;
+  if (precargados.has(destino)) return;
+  precargados.add(destino);
   try {
     const a = new Audio();
     a.preload = "auto";
-    a.src = src;
+    if (destino !== src) {
+      a.onerror = () => {
+        audiosFaltantes.add(destino);
+        precargarAudio(src);
+      };
+    }
+    a.src = destino;
   } catch (e) {}
+}
+
+const VERSION_MEDIOS = "91";
+function urlVideo(src) {
+  if (!src || src.includes("?")) return src;
+  return `${src}?v=${VERSION_MEDIOS}`;
 }
 
 export function precargarVideo(src) {
@@ -190,7 +290,7 @@ export function precargarVideo(src) {
   v.setAttribute("playsinline", "");
   v.muted = true;
   v.preload = "auto";
-  v.src = src;
+  v.src = urlVideo(src);
   try { v.load(); } catch (e) {}
   videosPrecargados.set(src, v);
 }
@@ -209,7 +309,7 @@ export function cargarVideo(src, { bucle = false, conSonido = false } = {}) {
     v.preload = "auto";
     v.dataset.activo = "1";
     const probar = () => {
-      if (!precargado || intentos > 0) v.src = src;
+      if (!precargado || intentos > 0) v.src = urlVideo(src);
       v.playbackRate = velocidad;
       const pr = enPausa ? Promise.resolve() : v.play();
       pr.then(() => resolver(v)).catch(() => {
@@ -229,4 +329,43 @@ export function reproducirEfecto(src) {
     const a = new Audio(src);
     a.play().catch(() => {});
   } catch (e) {}
+}
+
+// Efecto de sonido puntual de una escena (respeta silencio, pausa y se corta al salir de la escena; nunca bloquea si falla).
+export function reproducirEfectoEscena(src, { volumen = 0.5, esperar = false } = {}) {
+  if (!src || typeof Audio === "undefined") return Promise.resolve("ok");
+  return new Promise((resolver) => {
+    let fin = false;
+    let a = null;
+    const terminar = (r) => {
+      if (fin) return;
+      fin = true;
+      efectosActivos.delete(ctrl);
+      if (a) { a.onended = a.onerror = null; a.pause(); }
+      resolver(r);
+    };
+    const intentarPlay = () => {
+      if (!a || fin || enPausa) return;
+      a.volume = Math.max(0, Math.min(1, volumen));
+      a.muted = silencio;
+      a.playbackRate = Math.min(1.5, Math.max(0.5, velocidad));
+      a.play().catch(() => terminar("ok"));
+    };
+    const ctrl = {
+      cortar: () => terminar("cortada"),
+      pausar: () => a && a.pause(),
+      reanudar: () => a && !fin && intentarPlay(),
+      silenciar: (s) => { if (a) a.muted = s; },
+    };
+    efectosActivos.add(ctrl);
+    try {
+      a = new Audio(src);
+      a.onended = () => terminar("ok");
+      a.onerror = () => terminar("ok");
+      if (!enPausa) intentarPlay();
+      if (!esperar) resolver("ok");
+    } catch (e) {
+      terminar("ok");
+    }
+  });
 }

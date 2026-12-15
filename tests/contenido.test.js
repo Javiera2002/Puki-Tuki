@@ -25,6 +25,7 @@ test("todas las voces existen en es.js y son iguales al guion oficial", () => {
   const voces = pasos.flatMap((p) => (p.tipo === "escena" ? p.voces : [...p.pregunta, ...p.dialogoPuki, ...p.dialogoTuki]));
   assert.ok(voces.length > 50);
   for (const v of voces) {
+    if (v.sinTexto) continue;
     const t = es[v.clave];
     assert.ok(t, `falta ${v.clave}`);
     assert.ok(guion.includes(t), `${v.clave} no aparece igual en guion.md: «${t}»`);

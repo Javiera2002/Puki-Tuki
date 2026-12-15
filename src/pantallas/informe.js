@@ -1,19 +1,19 @@
-// Informe del adulto: puntaje por grupo, tabla por pregunta y aparte las pendientes. Sin frases redactadas.
-import { el, mostrar, limpiar } from "./ui.js";
-import { GRUPOS, sumaPorGrupo } from "../datos/puntaje.js";
+// Informe del adulto: puntaje total, puntaje por grupo, tabla por pregunta y aparte las pendientes. Sin frases redactadas.
+import { el, mostrar, limpiar } from "./ui.js?v=91";
+import { GRUPOS, resumenPuntaje } from "../datos/puntaje.js?v=91";
 import { descargar, puedeCompartir, compartir, textoJSON } from "../datos/exportar.js";
-import * as P from "../datos/partida.js";
-import { config } from "../../config.js?v=61";
-import { textosRevision } from "../../contenido/textos_revision.js?v=61";
+import * as P from "../datos/partida.js?v=91";
+import { config } from "../../config.js?v=91";
+import { textosRevision } from "../../contenido/textos_revision.js?v=91";
+import { mostrarReferenciaItems } from "./referencia_items.js?v=91";
 
 function parecidoBadge(r, t) {
   if (r.posicion == null) return el("span", {}, "—");
   if (r.estado === "centro") return el("span", { class: "pill-resp centro" }, t.ninguno);
   const esPuki = r.posicion < 0;
-  const quien = esPuki ? "Puki" : "Tuki";
   const conDif = (esPuki ? "puki" : "tuki") === r.dificultad;
-  return el("span", { class: `pill-resp ${esPuki ? "puki" : "tuki"}` },
-    `${quien} ${conDif ? t.conDificultad : t.sinDificultad}`);
+  return el("span", { class: `pill-resp ${conDif ? "con-dif" : "sin-dif"}` },
+    conDif ? t.resultadoConDif : t.resultadoSinDif);
 }
 
 function formatoPosicion(r, t) {
@@ -26,32 +26,67 @@ function formatoPosicion(r, t) {
 export function mostrarInforme(app, partida, alVolver, opciones = {}) {
   const idioma = opciones.idioma || (app?.idiomaActual ? app.idiomaActual() : "es");
   const { ejemplo = false, pieExtra = null } = opciones;
+  if (idioma !== "es" && !app?.textosIdioma && !opciones.yaCargoIdioma && app?.cargarIdioma) {
+    app.cargarIdioma(idioma).then(() => mostrarInforme(app, partida, alVolver, { ...opciones, yaCargoIdioma: true }));
+    return;
+  }
   const textos = textosRevision(idioma);
   const t = textos.informe;
   const logoSrc = config.logoTituloPorIdioma?.[idioma] || "media/bienvenida/titulo.png";
   if (!ejemplo) P.evento(partida, "informe_abierto");
   const c = limpiar("informe");
-  const sumas = sumaPorGrupo(partida.respuestas);
+  const resumen = resumenPuntaje(partida.respuestas);
+  const sumas = resumen.porGrupo;
   const hechas = partida.respuestas.filter((r) => r.estado === "respondida" || r.estado === "centro");
   const pendientes = partida.respuestas.filter((r) => !(r.estado === "respondida" || r.estado === "centro"));
   const atencion = pendientes.filter((r) => r.estado !== "no_presentada");
   const noPresentadas = pendientes.filter((r) => r.estado === "no_presentada");
   const salida = el("pre", { class: "json-texto", hidden: true });
-  const nombreContenido = (contenido) => t.contenidos[contenido] || contenido;
+  const textosHistoria = idioma !== "es" && app?.textosIdioma
+    ? { ...(app.textosEs || {}), ...app.textosIdioma }
+    : (app?.textosEs || {});
+  const descripcionContenido = (contenido) => t.contenidosLargos?.[contenido] || t.contenidos[contenido] || contenido;
   const textoItems = (r) => r.items.map((i) => `${i.instrumento} ${i.item}`).join(" / ");
+  const preguntaDelCuento = (r) => textosHistoria[`R${String(r.numero).padStart(2, "0")}_pregunta`] || "";
+
+  const celdaContenido = (r) => {
+    const desc = descripcionContenido(r.contenido);
+    const preg = preguntaDelCuento(r);
+    const grupoNombre = t.grupos?.[r.grupo] || r.grupo || "";
+    if (!preg && !grupoNombre) return el("td", {}, desc);
+    const detalle = el("div", { class: "item-detalle-info", hidden: true },
+      preg ? el("p", { class: "item-detalle-linea" }, el("strong", {}, `${t.etiquetaPreguntaCuento} `), `"${preg}"`) : null,
+      grupoNombre ? el("p", { class: "item-detalle-linea suave" }, el("strong", {}, `${t.etiquetaGrupoItem} `), grupoNombre) : null);
+    const btnInfo = el("button", {
+      type: "button",
+      class: "btn-info-item",
+      title: preg ? `${t.etiquetaPreguntaCuento} "${preg}"` : t.btnInfoItem,
+      "aria-label": `${t.btnInfoItem} (${r.numero})`,
+      "aria-expanded": "false",
+      onclick: (e) => {
+        const abierto = !detalle.hidden;
+        detalle.hidden = abierto;
+        e.currentTarget.setAttribute("aria-expanded", String(!abierto));
+        e.currentTarget.classList.toggle("activo", !abierto);
+      },
+    }, "i");
+    return el("td", { class: "col-contenido" },
+      el("div", { class: "contenido-fila" }, el("span", {}, desc), btnInfo),
+      detalle);
+  };
 
   const fila = (r) => el("tr", {},
     el("td", {}, r.numero),
-    el("td", {}, nombreContenido(r.contenido)),
-    el("td", {}, textoItems(r)),
+    celdaContenido(r),
+    el("td", { class: "col-item" }, textoItems(r)),
     el("td", {}, parecidoBadge(r, t)),
     el("td", {}, formatoPosicion(r, t)),
-    el("td", {}, r.puntaje ?? "—"));
+    el("td", { class: "col-puntaje" }, r.puntaje ?? "—"));
 
   const filaPendiente = (r) => el("tr", {},
     el("td", {}, r.numero),
-    el("td", {}, nombreContenido(r.contenido)),
-    el("td", {}, textoItems(r)),
+    celdaContenido(r),
+    el("td", { class: "col-item" }, textoItems(r)),
     el("td", {}, t.estados[r.estado] || r.estado));
 
   const metaPills = [
@@ -87,6 +122,23 @@ export function mostrarInforme(app, partida, alVolver, opciones = {}) {
       el("p", { class: "informe-vacio" }, t.todasRespondidas));
   }
 
+  const txtConDif = t.totalConDificultad
+    .replace("{n}", String(resumen.conDificultad))
+    .replace("{resp}", String(resumen.respondidas));
+
+  const tarjetaTotal = el("div", { class: "resumen-total" },
+    el("div", { class: "resumen-total-bloque principal" },
+      el("div", { class: "resumen-total-etiqueta" }, t.totalDificultadesTitulo),
+      el("div", { class: "resumen-total-numero" }, `${resumen.suma} / ${resumen.maximo}`),
+      el("div", { class: "resumen-total-detalle" }, txtConDif),
+      !pieExtra ? el("div", { class: "resumen-total-nota" }, t.notaExploratoriaCorta) : null));
+
+  const abrirReferencia = () => mostrarReferenciaItems(
+    app,
+    () => mostrarInforme(app, partida, alVolver, opciones),
+    { idioma },
+  );
+
   const tarjeta = el("section", { class: "informe-caja" },
     el("div", { class: "informe-cabecera" },
       el("img", { class: "informe-logo", src: logoSrc, alt: textos.app.tituloPagina }),
@@ -94,6 +146,7 @@ export function mostrarInforme(app, partida, alVolver, opciones = {}) {
         el("h2", { class: "informe-titulo" }, t.titulo),
         el("div", { class: "meta-fila" }, ...metaPills))),
     el("h3", { class: "informe-subtitulo" }, t.puntajePorGrupo),
+    tarjetaTotal,
     el("div", { class: "grupos" }, ...Object.entries(GRUPOS).map(([g, info]) => {
       const s = sumas[g];
       const txtEstado = s.faltan === 0
@@ -109,7 +162,10 @@ export function mostrarInforme(app, partida, alVolver, opciones = {}) {
       ? el("div", { class: "tabla-marco" },
           el("table", { class: "tabla" },
             el("tr", {}, el("th", {}, t.colNum), el("th", {}, t.colContenido), el("th", {}, t.colItem), el("th", {}, t.colParecido), el("th", {}, t.colPosicion), el("th", {}, t.colPuntaje)),
-            ...hechas.map(fila)))
+            ...hechas.map(fila),
+            el("tr", { class: "fila-total" },
+              el("td", { colspan: "5" }, `${t.filaTotal} (${txtConDif})`),
+              el("td", { class: "col-puntaje" }, `${resumen.suma} / ${resumen.maximo}`))))
       : el("p", { class: "informe-vacio" }, t.ningunaRespuesta),
     ...bloquePendientes,
     el("p", { class: "nota" }, t.notaJson),
@@ -117,6 +173,9 @@ export function mostrarInforme(app, partida, alVolver, opciones = {}) {
       el("button", { class: "btn-informe morado", onclick: () => { if (!ejemplo) { P.evento(partida, "descarga"); app.partida === partida && app.guardar(); } descargar(partida); } }, t.descargarJson),
       puedeCompartir(partida) ? el("button", { class: "btn-informe verde", onclick: () => compartir(partida).catch(() => {}) }, t.compartirArchivo) : null,
       el("button", { class: "btn-informe amarillo", onclick: () => { salida.hidden = !salida.hidden; salida.textContent = textoJSON(partida); } }, t.verJson),
+      config.modoProfesional
+        ? el("button", { type: "button", class: "btn-informe crema", onclick: abrirReferencia }, t.btnReferenciaItems)
+        : null,
       el("button", { class: "btn-informe crema", onclick: alVolver },
         el("img", { class: "btn-informe-icono", src: "media/pausa/icono-casa.png", alt: "" }),
         t.volver)),

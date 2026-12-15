@@ -3,12 +3,18 @@ export const config = {
   versionApp: "0.1.0",
   esperaSegundos: 40,        // espera después de cada presentación de la pregunta
   repeticiones: 1,           // repeticiones de la pregunta antes de «sin respuesta»
-  margenCentro: 5,           // zona del centro: de -5 a +5
-  limitePuntaje1: 50,        // posición orientada > 5 y <= 50 vale 1; > 50 vale 2
+  margenCentro: 10,          // zona del centro: de -10 a +10 (decisión de Javiera, 10-12: mejor para motricidad fina de 4 a 7 años)
+  limitePuntaje1: 50,        // posición orientada > 10 y <= 50 vale 1; > 50 vale 2
   velocidadRevision: 2,      // modo revisión: velocidad de videos y voces (las esperas no cambian)
   // Modo profesional (propuesta, opción 3): menú de las 13 preguntas con ?modo=profesional. false lo apaga.
   modoProfesional: true,
-  velocidadVoces: 1.2,      // las voces grabadas se reproducen un 20 % más rápido (pedido de Javiera, 01-12)
+  velocidadVoces: 1.2,      // respaldo por defecto para español
+  // Velocidad base de las voces por idioma: español se acelera un 20 % (pedido de Javiera, 01-12); inglés y portugués ya vienen a ritmo normal.
+  velocidadVocesPorIdioma: {
+    es: 1.2,
+    en: 1,
+    pt: 1,
+  },
   // Correo de destino para "Enviar mis respuestas" en la pantalla de revisión (propuesta). Si está vacío, el botón no aparece.
   correoRevision: "prototipo.autorreporte@gmail.com",
   // Clave pública de Web3Forms (https://web3forms.com) para enviar las respuestas directo y de forma anónima al correo sin abrir app de correo (propuesta).
@@ -21,7 +27,8 @@ export const config = {
     en: "media/bienvenida/titulo-en.png",
     pt: "media/bienvenida/titulo-pt.png",
   },
-  msParaAbrirOculto: 3000,   // mantener presionado para abrir «Partidas guardadas» en la bienvenida
+  // Idiomas que muestran la franja de subtítulos arriba de la escena (vacío porque es, en y pt ya tienen audios propios).
+  idiomasConSubtitulos: [],
   // Candado para ver resultados al final (propuesta): una operación al azar de esta lista.
   // Difícil para un niño de 7 años y fácil de calcular de cabeza para un adulto. Usar × o ÷ con resultado entero.
   operacionesCandado: ["12 × 10", "120 ÷ 10", "25 × 4", "15 × 6", "11 × 11", "90 ÷ 3", "14 × 5", "200 ÷ 4"],
@@ -32,8 +39,8 @@ export const config = {
   imagenCierreProvisional: "media/provisional/INICIO-1_inicio-infantil.webp",
   vozCierre: { clave: "C5-09_1", audio: "media/audio/vo_C5-09.mp3" },  // voz en off de la pantalla final
   sonidoConfirmar: "media/audio/pop_confirmar.wav",          // pop suave al confirmar respuesta con la flecha (propuesta)
-  // Escenas del guion que la app no muestra. C5-09 repetía la voz de la pantalla final (pedido de Javiera, 28-11).
-  escenasOmitidas: ["C5-09"],
+  // Escenas del guion que la app no muestra. C4-11 repetía a Tuki caminando triste antes de la voz en off de C4-12 (15-12); C5-04 repetía antes de C5-05 (15-12); C5-09 repetía la pantalla final (28-11).
+  escenasOmitidas: ["C4-11", "C5-04", "C5-09"],
   transicionMs: 500,         // fundido entre la escena y los clips
   caracteresPorSegundo: 13,  // para estimar la duración de una voz provisional
 };

@@ -1,5 +1,4 @@
 // Ayudas de pantalla compartidas.
-import { config } from "../../config.js?v=61";
 
 export function el(etiqueta, props = {}, ...hijos) {
   const e = document.createElement(etiqueta);
@@ -22,20 +21,6 @@ export function limpiar(id) {
   const c = document.getElementById(id);
   c.replaceChildren();
   return c;
-}
-
-// Acción que se activa manteniendo presionado (para que el niño no la abra por accidente).
-export function pulsacionLarga(elem, fn, ms = config.msParaAbrirOculto) {
-  let t = null;
-  const empezar = (e) => {
-    e.preventDefault();
-    elem.classList.add("presionando");
-    t = setTimeout(() => { elem.classList.remove("presionando"); fn(); }, ms);
-  };
-  const soltar = () => { clearTimeout(t); elem.classList.remove("presionando"); };
-  elem.addEventListener("pointerdown", empezar);
-  ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => elem.addEventListener(ev, soltar));
-  elem.style.setProperty("--ms-larga", ms + "ms");
 }
 
 // Aviso para el adulto, arriba de la pantalla.

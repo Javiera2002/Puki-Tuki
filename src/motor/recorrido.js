@@ -1,10 +1,10 @@
 // Recorre los pasos de historia.js con un solo funcionamiento para todos los capítulos.
-import { reproducirEscena } from "../pantallas/escena.js?v=61";
-import { presentarPregunta } from "../pantallas/pregunta.js?v=61";
-import { precargarImagen, precargarAudio, precargarVideo } from "./medios.js?v=61";
-import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS } from "../../contenido/medios_listos.js?v=61";
-import * as P from "../datos/partida.js";
-import { config } from "../../config.js?v=61";
+import { reproducirEscena } from "../pantallas/escena.js?v=91";
+import { presentarPregunta } from "../pantallas/pregunta.js?v=91";
+import { precargarImagen, precargarAudio, precargarVideo } from "./medios.js?v=91";
+import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS, SONIDOS_ESCENAS } from "../../contenido/medios_listos.js?v=91";
+import * as P from "../datos/partida.js?v=91";
+import { config } from "../../config.js?v=91";
 
 function precargarPaso(paso) {
   if (!paso) return;
@@ -14,6 +14,7 @@ function precargarPaso(paso) {
     if (tieneVideo && paso.video) precargarVideo(paso.video);
     else if (IMAGENES_LISTAS[paso.id]) precargarImagen(IMAGENES_LISTAS[paso.id]);
     for (const v of paso.voces || []) if (v.audio) precargarAudio(v.audio);
+    if (SONIDOS_ESCENAS[paso.id]?.audio) precargarAudio(SONIDOS_ESCENAS[paso.id].audio);
   } else {
     for (const ruta of [paso.clips?.puki, paso.clips?.tuki]) {
       if (!ruta) continue;

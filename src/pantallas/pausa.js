@@ -1,12 +1,16 @@
 // Panel de pausa en HTML/CSS (traducible) sobre fondo real difuminado, con Puki y Tuki asomados.
-import { el } from "./ui.js";
-import { alternarSonido, sonidoSilenciado } from "../motor/medios.js?v=61";
-import { textosRevision } from "../../contenido/textos_revision.js?v=61";
+import { el } from "./ui.js?v=91";
+import { alternarSonido, sonidoSilenciado } from "../motor/medios.js?v=91";
+import { abrirCandado } from "./despedida.js?v=91";
+import { textosRevision } from "../../contenido/textos_revision.js?v=91";
 
 export function abrirPausa(app) {
   const capa = document.getElementById("pausa");
+  capa.classList.remove("capa-candado");
   const idiomaId = app.idiomaActual ? app.idiomaActual() : (app.partida?.idiomaSubtitulos || app.idioma || "es");
-  const t = textosRevision(idiomaId).pausa;
+  const textos = textosRevision(idiomaId);
+  const t = textos.pausa;
+  const tDespedida = textos.despedida;
   const esIngles = idiomaId === "en";
 
   const continuar = el("button", {
@@ -40,7 +44,14 @@ export function abrirPausa(app) {
   const volverInicio = el("button", {
     class: "pausa-btn pausa-btn-amarillo",
     "aria-label": txtVolver,
-    onclick: () => app.salirAlInicio(),
+    onclick: () => {
+      if (app.profesional) return app.salirAlInicio();
+      abrirCandado(capa, tDespedida, () => app.salirAlInicio(), {
+        instruccion: tDespedida.instruccionCandadoInicio,
+        textoConfirmar: t.dejarEnPausa,
+        alCancelar: () => abrirPausa(app),
+      });
+    },
   },
     el("img", { class: "pausa-icono", src: "media/pausa/icono-casa.png", alt: "" }),
     el("span", { class: "pausa-btn-texto" }, txtVolver));

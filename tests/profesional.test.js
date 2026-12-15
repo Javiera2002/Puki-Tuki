@@ -126,13 +126,14 @@ test("armarFilaPlanilla genera encabezados y valores numéricos por columna incl
 
 test("textos_revision tiene las mismas claves en es, en y pt y no usa comillas angulares", () => {
   const clavesEs = Object.keys(TEXTOS_REVISION.es).sort();
-  const secciones = ["app", "bienvenida", "pausa", "despedida", "informe"];
+  const secciones = ["app", "bienvenida", "pausa", "despedida", "informe", "referencia"];
   for (const lang of ["es", "en", "pt"]) {
     const t = textosRevision(lang);
     assert.deepEqual(Object.keys(t).sort(), clavesEs, `claves de ${lang}`);
     for (const sec of secciones) {
       assert.deepEqual(Object.keys(t[sec]).sort(), Object.keys(TEXTOS_REVISION.es[sec]).sort(), `claves de ${sec} en ${lang}`);
     }
+    assert.equal(Object.keys(t.informe.contenidosLargos).length, 13);
     assert.equal(t.frases.length, 4);
     assert.equal(t.frasesDashboard.length, 2);
     assert.equal(t.escala.length, 5);

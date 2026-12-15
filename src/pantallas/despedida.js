@@ -1,11 +1,11 @@
 // Pantalla de cierre: imagen de despedida, sin texto, y la voz en off que pide pasar la tablet al adulto.
 // "Ver resultados" abre el informe solo si el adulto resuelve la operación del candado.
 import { el, mostrar, limpiar } from "./ui.js";
-import { mostrarInforme } from "./informe.js?v=61";
+import { mostrarInforme } from "./informe.js?v=91";
 import { elegirOperacion, esCorrecta } from "../motor/candado.js";
-import { reproducirVoz, cortarVoz } from "../motor/medios.js?v=61";
-import { config } from "../../config.js?v=61";
-import { textosRevision } from "../../contenido/textos_revision.js?v=61";
+import { reproducirVoz, cortarVoz } from "../motor/medios.js?v=91";
+import { config } from "../../config.js?v=91";
+import { textosRevision } from "../../contenido/textos_revision.js?v=91";
 
 export function mostrarDespedida(app) {
   const c = limpiar("despedida");
@@ -30,13 +30,17 @@ export function mostrarDespedida(app) {
   reproducirVoz(config.vozCierre, app.textosEs[config.vozCierre.clave]);
 }
 
-function abrirCandado(capa, t, alAcertar) {
+export function abrirCandado(capa, t, alAcertar, { instruccion, textoConfirmar, alCancelar } = {}) {
   let op = elegirOperacion();
   const pregunta = el("p", { class: "candado-operacion" });
   const campo = el("input", { type: "text", inputmode: "numeric", autocomplete: "off", "aria-label": t.resultadoAria });
   const mensaje = el("p", { class: "candado-mensaje", "aria-live": "polite" });
   const pintar = () => { pregunta.textContent = `${op.texto} =`; campo.value = ""; campo.focus(); };
-  const cerrar = () => { capa.classList.remove("visible"); capa.replaceChildren(); };
+  const cerrar = () => { capa.classList.remove("visible", "capa-candado"); capa.replaceChildren(); };
+  const cancelar = () => {
+    if (alCancelar) { capa.classList.remove("capa-candado"); alCancelar(); return; }
+    cerrar();
+  };
   const boton = (clase, icono, texto, props = {}) => el("button", { class: `pausa-btn ${clase}`, ...props },
     el("img", { class: "pausa-icono", src: `media/pausa/${icono}`, alt: "" }),
     el("span", { class: "pausa-btn-texto" }, texto));
@@ -47,11 +51,11 @@ function abrirCandado(capa, t, alAcertar) {
       el("img", { class: "pausa-personaje tuki", src: "media/pausa/tuki.png", alt: "" })),
     el("div", { class: "pausa-cuerpo" },
       el("h2", { class: "candado-titulo" }, t.soloAdultos),
-      el("p", { class: "pausa-nota" }, t.instruccionCandado),
+      el("p", { class: "pausa-nota" }, instruccion || t.instruccionCandado),
       el("div", { class: "candado-fila" }, pregunta, campo),
       mensaje,
-      boton("pausa-btn-verde", "icono-flecha.png", t.verResultados, { type: "submit" }),
-      boton("pausa-btn-amarillo", "icono-cerrar.png", t.cancelar, { type: "button", onclick: cerrar })));
+      boton("pausa-btn-verde", "icono-flecha.png", textoConfirmar || t.verResultados, { type: "submit" }),
+      boton("pausa-btn-amarillo", "icono-cerrar.png", t.cancelar, { type: "button", onclick: cancelar })));
   formulario.addEventListener("submit", (e) => {
     e.preventDefault();
     if (esCorrecta(op, campo.value)) { cerrar(); alAcertar(); return; }
@@ -59,6 +63,7 @@ function abrirCandado(capa, t, alAcertar) {
     mensaje.textContent = t.incorrecto;
     pintar();
   });
+  capa.classList.add("capa-candado");
   capa.replaceChildren(formulario);
   capa.classList.add("visible");
   pintar();

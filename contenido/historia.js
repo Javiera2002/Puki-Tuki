@@ -1879,7 +1879,14 @@ export const historia = {
       "provisional": true,
       "descripcion": "Tuki aprieta las tiras de la mochila y mira la puerta. Sobre su cabeza aparecen, una tras otra, las tres burbujas: la puerta sin nadie, su familia lejos y una mochila con algo olvidado (BUR-08, BUR-09, BUR-10)."
      },
-     "dialogoPuki": [],
+     "dialogoPuki": [
+      {
+       "clave": "R13-P_1",
+       "quien": "puki",
+       "sinTexto": true,
+       "audio": "media/audio/voces/R13-P_puki.mp3"
+      }
+     ],
      "dialogoTuki": [
       {
        "clave": "C5-03_1",

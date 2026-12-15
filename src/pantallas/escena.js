@@ -1,11 +1,11 @@
 // Cuento: capas de video (o imagen/tarjeta provisional), voz en off, subtítulo arriba y controles.
 import { el, aviso } from "./ui.js";
 import { crearEspera } from "../motor/temporizador.js";
-import { reproducirVoces, cargarVideo, cortarVoz } from "../motor/medios.js?v=61";
-import { VIDEOS_LISTOS, VIDEOS_CON_SONIDO, VIDEOS_CONTINUOS, IMAGENES_LISTAS, COMPARACIONES_ESCENAS } from "../../contenido/medios_listos.js?v=61";
-import * as P from "../datos/partida.js";
-import { config } from "../../config.js?v=61";
-import { textosRevision } from "../../contenido/textos_revision.js?v=61";
+import { reproducirVoces, cargarVideo, cortarVoz, reproducirEfectoEscena, cortarEfectosEscena } from "../motor/medios.js?v=91";
+import { VIDEOS_LISTOS, VIDEOS_CON_SONIDO, VIDEOS_CONTINUOS, IMAGENES_LISTAS, COMPARACIONES_ESCENAS, SONIDOS_ESCENAS } from "../../contenido/medios_listos.js?v=91";
+import * as P from "../datos/partida.js?v=91";
+import { config } from "../../config.js?v=91";
+import { textosRevision } from "../../contenido/textos_revision.js?v=91";
 
 export function tarjetaProvisional(titulo, descripcion, clase = "", etiqueta = "provisional") {
   return el("div", { class: "tarjeta-provisional " + clase },
@@ -66,6 +66,30 @@ export async function reproducirEscena(app, paso) {
   const muestraVoz = (clave) => { if (tarjeta) tarjeta.querySelector(".tarjeta-voz").textContent = clave ? `"${app.textosEs[clave] ?? ""}"` : ""; };
   app.voz = muestraVoz;
 
+  // Efectos de sonido puntuales de la escena (propuesta, ElevenLabs / audio original de Flow).
+  const sfx = SONIDOS_ESCENAS[paso.id] || null;
+  let esperaSfx = null;
+  const limpiarSfx = () => {
+    if (esperaSfx) { esperaSfx.cancelar(); esperaSfx = null; }
+    cortarEfectosEscena();
+  };
+  if (sfx && sfx.momento === "antes") {
+    await Promise.race([
+      reproducirEfectoEscena(sfx.audio, { volumen: sfx.volumen, esperar: true }),
+      app.sesion.promesaAborto,
+    ]);
+    if (app.sesion.abortada) { limpiarSfx(); return "abortada"; }
+  } else if (sfx && sfx.momento === "inicio") {
+    if (sfx.demoraMs) {
+      esperaSfx = crearEspera(sfx.demoraMs / app.velocidad, () => {
+        if (!app.sesion.abortada) reproducirEfectoEscena(sfx.audio, { volumen: sfx.volumen });
+      });
+      app.registrarEspera(esperaSfx);
+    } else {
+      reproducirEfectoEscena(sfx.audio, { volumen: sfx.volumen });
+    }
+  }
+
   // Si es una escena de comparación (ej. C1-07, C2-14, C2-17), enfocar suavemente a cada personaje cuando la voz lo nombra.
   const comp = COMPARACIONES_ESCENAS[paso.id];
   const elemVisual = lienzo.querySelector(".video-escena");
@@ -96,8 +120,15 @@ export async function reproducirEscena(app, paso) {
     app.guardar();
     aviso(tApp.errorAudio.replace("{archivo}", voces.falla), { cerrarLabel: tApp.cerrarAviso });
   }
-  if (app.sesion.abortada) { cortarVoz(); return "abortada"; }
+  if (app.sesion.abortada) { cortarVoz(); limpiarSfx(); return "abortada"; }
+  const sfxDespues = sfx && sfx.momento === "despues"
+    ? reproducirEfectoEscena(sfx.audio, { volumen: sfx.volumen, esperar: true })
+    : null;
   const resto = finVideo || (video ? null : pausaFija(vocesAReproducir.length ? config.msTrasVoz : config.msEscenaSinVoz));
-  if (resto) await Promise.race([resto, app.sesion.promesaAborto]);
+  const esperaFinal = sfxDespues && resto
+    ? Promise.all([resto, sfxDespues])
+    : (sfxDespues || resto);
+  if (esperaFinal) await Promise.race([esperaFinal, app.sesion.promesaAborto]);
+  limpiarSfx();
   return app.sesion.abortada ? "abortada" : "ok";
 }

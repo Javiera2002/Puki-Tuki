@@ -1,10 +1,10 @@
 // Bienvenida del adulto: continuar o empezar, datos opcionales, sonido, subtítulos, revisión y partidas guardadas.
-import { el, mostrar, limpiar, pulsacionLarga } from "./ui.js";
-import { reproducirVoz } from "../motor/medios.js?v=61";
+import { el, mostrar, limpiar } from "./ui.js?v=91";
+import { reproducirVoz } from "../motor/medios.js?v=91";
 import * as A from "../datos/almacen.js";
-import { mostrarInforme } from "./informe.js?v=61";
-import { config } from "../../config.js?v=61";
-import { textosRevision } from "../../contenido/textos_revision.js?v=61";
+import { mostrarInforme } from "./informe.js?v=91";
+import { config } from "../../config.js?v=91";
+import { textosRevision } from "../../contenido/textos_revision.js?v=91";
 
 export const estadoTexto = (p, idioma = "es") => {
   const est = textosRevision(idioma).bienvenida.estados;
@@ -37,16 +37,47 @@ export function mostrarBienvenida(app) {
     await app.cambiarIdioma(idioma.value || null);
     mostrarBienvenida(app);
   });
-  const datos = () => ({ quienPrueba: quien.value.trim(), edad: edad.value ? Number(edad.value) : null, idiomaSubtitulos: idioma.value || null });
 
-  const guardadas = el("button", { class: "btn-oculto", title: t.mantener3s }, t.partidasGuardadas);
-  pulsacionLarga(guardadas, () => mostrarGuardadas(app));
+  let selectorGenero = null;
+  if (idiomaId !== "en") {
+    const generoActual = app.generoNino === "f" ? "f" : "m";
+    const opciones = [
+      { valor: "m", texto: t.generoNino },
+      { valor: "f", texto: t.generoNina },
+    ];
+    const btnsGenero = opciones.map((op) => el("button", {
+      type: "button",
+      class: "bv-genero-op" + (generoActual === op.valor ? " activo" : ""),
+      "aria-pressed": String(generoActual === op.valor),
+      onclick: () => {
+        app.cambiarGenero?.(op.valor);
+        btnsGenero.forEach((b, idx) => {
+          const act = opciones[idx].valor === op.valor;
+          b.classList.toggle("activo", act);
+          b.setAttribute("aria-pressed", String(act));
+        });
+      },
+    }, op.texto));
+    selectorGenero = el("div", { class: "bv-genero", role: "group", "aria-label": t.generoAria }, ...btnsGenero);
+  }
+
+  const datos = () => ({
+    quienPrueba: quien.value.trim(),
+    edad: edad.value ? Number(edad.value) : null,
+    genero: app.generoNino === "f" ? "f" : "m",
+    idiomaSubtitulos: idioma.value || null,
+  });
+
+  const guardadas = el("button", { type: "button", class: "btn-oculto", onclick: () => mostrarGuardadas(app) }, t.partidasGuardadas);
 
   c.append(
     el("div", { class: "bv-izquierda" },
       el("img", { class: "bv-titulo", src: app.logoTitulo(), alt: textos.app.logoAlt }),
       el("img", { class: "bv-personajes", src: "media/bienvenida/puki-tuki.png", alt: "" })),
     el("div", { class: "bv-panel" },
+      el("div", { class: "bv-asomados", "aria-hidden": "true" },
+        el("img", { class: "bv-asomado puki", src: "media/pausa/puki.png", alt: "" }),
+        el("img", { class: "bv-asomado tuki", src: "media/pausa/tuki.png", alt: "" })),
       el("p", { class: "bv-descripcion" }, t.descLinea1, el("br"), t.descLinea2),
       el("button", { class: "bv-boton verde", onclick: () => app.empezarNueva(datos()) }, el("span", {}, t.nuevaPartida)),
       el("button", { class: "bv-boton naranjo", disabled: !puedeContinuar, onclick: () => app.continuarUltima() },
@@ -54,6 +85,7 @@ export function mostrarBienvenida(app) {
       el("hr"),
       el("div", { class: "bv-campo persona" }, quien),
       el("div", { class: "bv-campo calendario" }, edad),
+      selectorGenero,
       el("div", { class: "bv-fila" },
         el("div", { class: "bv-campo idioma" }, idioma),
         el("button", { class: "bv-sonido",

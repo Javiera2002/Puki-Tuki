@@ -3,12 +3,13 @@
 // de "Resultados"), el profesional responde una ficha de evaluación. "Mis respuestas" las muestra juntas
 // para pasarlas al Forms o enviarlas por correo (mailto: si config.correoRevision tiene dirección).
 // Las respuestas quedan en el navegador (localStorage). Se apaga con config.modoProfesional = false.
-import { el, mostrar, limpiar } from "./ui.js";
-import { mostrarInforme } from "./informe.js?v=61";
-import { config } from "../../config.js?v=61";
-import { TEXTOS_REVISION, textosRevision } from "../../contenido/textos_revision.js?v=62";
-import { preguntasDe } from "../motor/recorrido.js?v=61";
-import * as P from "../datos/partida.js";
+import { el, mostrar, limpiar } from "./ui.js?v=91";
+import { mostrarInforme } from "./informe.js?v=91";
+import { mostrarReferenciaItems } from "./referencia_items.js?v=91";
+import { config } from "../../config.js?v=91";
+import { TEXTOS_REVISION, textosRevision } from "../../contenido/textos_revision.js?v=91";
+import { preguntasDe } from "../motor/recorrido.js?v=91";
+import * as P from "../datos/partida.js?v=91";
 
 const CLAVE = "puki-tuki-revision-respuestas";
 const CLAVE_ENVIO = "puki-tuki-revision-envio";
@@ -255,6 +256,29 @@ export function mostrarMenuProfesional(app, yaCargoIdioma = false) {
     mostrarMenuProfesional(app, true);
   });
 
+  let selectorGenero = null;
+  if (idioma !== "en") {
+    const generoActual = app.generoNino === "f" ? "f" : "m";
+    const opcionesGenero = [
+      { valor: "m", texto: t.bienvenida.generoNino },
+      { valor: "f", texto: t.bienvenida.generoNina },
+    ];
+    const btnsGenero = opcionesGenero.map((op) => el("button", {
+      type: "button",
+      class: "prof-genero-op" + (generoActual === op.valor ? " activo" : ""),
+      "aria-pressed": String(generoActual === op.valor),
+      onclick: () => {
+        app.cambiarGenero?.(op.valor);
+        btnsGenero.forEach((b, idx) => {
+          const act = opcionesGenero[idx].valor === op.valor;
+          b.classList.toggle("activo", act);
+          b.setAttribute("aria-pressed", String(act));
+        });
+      },
+    }, op.texto));
+    selectorGenero = el("div", { class: "prof-genero", role: "group", "aria-label": t.bienvenida.generoAria }, ...btnsGenero);
+  }
+
   const capitulos = app.historia.capitulos.filter((x) => x.id !== "intro");
   const capSel = el("select", { "aria-label": t.ariaCapitulo },
     ...capitulos.map((x) => el("option", { value: x.id }, textos[x.titulo] || app.textosEs[x.titulo])));
@@ -283,6 +307,9 @@ export function mostrarMenuProfesional(app, yaCargoIdioma = false) {
       el("img", { class: "bv-titulo", src: logoSrc, alt: t.app.logoAlt }),
       el("img", { class: "bv-personajes", src: "media/bienvenida/puki-tuki.png", alt: "" })),
     el("div", { class: "bv-panel prof-panel" },
+      el("div", { class: "bv-asomados", "aria-hidden": "true" },
+        el("img", { class: "bv-asomado puki", src: "media/pausa/puki.png", alt: "" }),
+        el("img", { class: "bv-asomado tuki", src: "media/pausa/tuki.png", alt: "" })),
       el("p", { class: "bv-descripcion" }, t.titulo),
       el("section", { class: "prof-bloque" },
         el("h3", {}, t.bloquePregunta),
@@ -294,7 +321,8 @@ export function mostrarMenuProfesional(app, yaCargoIdioma = false) {
         el("h3", {}, t.bloqueCapitulo),
         el("div", { class: "prof-fila" }, capSel,
           el("button", { class: "prof-ver", onclick: () => app.verCapitulo(capSel.value, Number(velSel.value)) }, t.verCapitulo))),
-      el("div", { class: "prof-pie" }, velSel, idiomaSel,
+      el("div", { class: "prof-pie" }, velSel, idiomaSel, selectorGenero,
+        el("button", { type: "button", class: "prof-volver", onclick: () => mostrarReferenciaItems(app, () => mostrarMenuProfesional(app, true), { idioma }) }, t.informe.btnReferenciaItems),
         el("button", { class: "prof-volver", onclick: () => app.salirProfesional() }, t.volverBienvenida))));
   mostrar("bienvenida");
 }

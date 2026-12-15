@@ -1,19 +1,19 @@
 // Arranque y navegación entre pantallas.
-import { historia } from "../contenido/historia.js?v=61";
-import es from "../contenido/subtitulos/es.js?v=61";
-import { config } from "../config.js?v=61";
-import { textosRevision } from "../contenido/textos_revision.js?v=62";
-import * as M from "./motor/medios.js?v=61";
+import { historia } from "../contenido/historia.js?v=91";
+import es from "../contenido/subtitulos/es.js?v=91";
+import { config } from "../config.js?v=91";
+import { textosRevision } from "../contenido/textos_revision.js?v=91";
+import * as M from "./motor/medios.js?v=91";
 import * as A from "./datos/almacen.js";
-import * as P from "./datos/partida.js";
+import * as P from "./datos/partida.js?v=91";
 import { descargar } from "./datos/exportar.js";
-import { aplanar, preguntasDe, correr, indiceContinuar, indiceCapitulo } from "./motor/recorrido.js?v=61";
-import { mostrarBienvenida } from "./pantallas/bienvenida.js?v=61";
-import { mostrarInicio } from "./pantallas/inicio.js?v=61";
-import { abrirPausa, cerrarPausa } from "./pantallas/pausa.js?v=61";
-import { mostrarDespedida } from "./pantallas/despedida.js?v=61";
-import { aviso, mostrar } from "./pantallas/ui.js?v=61";
-import { mostrarMenuProfesional, tramoDePregunta, mostrarFicha } from "./pantallas/profesional.js?v=62";
+import { aplanar, preguntasDe, correr, indiceContinuar, indiceCapitulo } from "./motor/recorrido.js?v=91";
+import { mostrarBienvenida } from "./pantallas/bienvenida.js?v=91";
+import { mostrarInicio } from "./pantallas/inicio.js?v=91";
+import { abrirPausa, cerrarPausa } from "./pantallas/pausa.js?v=91";
+import { mostrarDespedida } from "./pantallas/despedida.js?v=91";
+import { aviso, mostrar } from "./pantallas/ui.js?v=91";
+import { mostrarMenuProfesional, tramoDePregunta, mostrarFicha } from "./pantallas/profesional.js?v=91";
 
 const app = {
   historia,
@@ -22,6 +22,7 @@ const app = {
   textosIdioma: null,
   idioma: null,
   idiomaRevision: null,
+  generoNino: "m",
   partida: null,
   sesion: null,
   velocidad: 1,
@@ -45,6 +46,8 @@ const app = {
 
   aplicarIdiomaDocumento() {
     const id = this.idiomaActual();
+    M.fijarIdiomaAudio(id);
+    M.fijarGeneroAudio(this.generoNino);
     const textos = textosRevision(id);
     document.documentElement.lang = id;
     document.title = textos.app.tituloPagina;
@@ -52,6 +55,11 @@ const app = {
     if (btnPausa) btnPausa.setAttribute("aria-label", textos.pausa.titulo);
     const avisoOri = document.querySelector(".aviso-orientacion");
     if (avisoOri) avisoOri.textContent = textos.app.girarTablet;
+  },
+
+  cambiarGenero(genero) {
+    this.generoNino = genero === "f" ? "f" : "m";
+    M.fijarGeneroAudio(this.generoNino);
   },
 
   async cambiarIdioma(idioma) {
@@ -111,6 +119,7 @@ const app = {
   salirAlInicio() {          // la partida queda en pausa para continuarla después
     this.sesion?.abortar();
     M.cortarVoz();
+    M.cortarEfectosEscena();
     M.reanudarTodo();
     this.enPausa = false;
     this.enCuento = false;
@@ -122,6 +131,7 @@ const app = {
   terminarPartida() {
     this.sesion?.abortar();
     M.cortarVoz();
+    M.cortarEfectosEscena();
     M.reanudarTodo();
     this.enPausa = false;
     this.enCuento = false;
@@ -132,23 +142,37 @@ const app = {
     mostrarDespedida(this);
   },
 
+  mostrarSubtitulos(idioma = this.idiomaActual()) {
+    return Boolean(this.textosIdioma && (config.idiomasConSubtitulos || []).includes(idioma));
+  },
+
   async cargarIdioma(idioma) {
+    M.fijarIdiomaAudio(idioma || "es");
     this.textosIdioma = null;
     if (idioma) {
       try {
-        this.textosIdioma = (await import(`../contenido/subtitulos/${idioma}.js?v=61`)).default;
+        this.textosIdioma = (await import(`../contenido/subtitulos/${idioma}.js?v=91`)).default;
       } catch (e) {
         this.textosIdioma = null;
       }
     }
+    const conSub = this.mostrarSubtitulos(idioma || "es");
     // con subtítulos se reserva su franja arriba, para que no tapen la escena
-    document.body.classList.toggle("con-subtitulos", !!this.textosIdioma);
+    document.body.classList.toggle("con-subtitulos", conSub);
+    if (!conSub) {
+      const franja = document.getElementById("subtitulo");
+      if (franja) {
+        franja.textContent = "";
+        franja.classList.remove("visible");
+      }
+    }
   },
 
-  async empezarNueva({ quienPrueba, edad, idiomaSubtitulos, revision }) {
+  async empezarNueva({ quienPrueba, edad, genero, idiomaSubtitulos, revision }) {
+    this.cambiarGenero(genero || this.generoNino);
     this.partida = P.crearPartida({
       preguntas: preguntasDe(historia),
-      quienPrueba, edad, idiomaSubtitulos, revision,
+      quienPrueba, edad, genero: this.generoNino, idiomaSubtitulos, revision,
       versiones: { app: config.versionApp, guion: historia.version },
       medios: "provisional",
       dispositivo: { ancho: innerWidth, alto: innerHeight, orientacion: innerWidth >= innerHeight ? "horizontal" : "vertical", navegador: navigator.userAgent },
@@ -172,6 +196,7 @@ const app = {
     const p = A.ultima();
     if (!p || p.estado !== "en_pausa") return;
     this.partida = p;
+    this.cambiarGenero(p.genero || "m");
     P.continuar(p);
     this.avisoGuardado = false;
     this.guardar();
@@ -213,6 +238,7 @@ const app = {
     this.velocidadRevision = velocidad;
     this.partida = P.crearPartida({
       preguntas: preguntasDe(historia),
+      genero: this.generoNino,
       idiomaSubtitulos: idiomaSub,
       revision: { profesional: true, pregunta: n, velocidad },
       versiones: { app: config.versionApp, guion: historia.version },
@@ -221,6 +247,7 @@ const app = {
     });
     this.velocidad = velocidad;
     M.fijarVelocidad(velocidad);
+    M.fijarGeneroAudio(this.generoNino);
     this.cargarIdioma(idiomaSub).then(() => this.iniciarCuento(tramo.desde, tramo.hasta));
   },
 
@@ -233,6 +260,8 @@ const app = {
   salirProfesional() { this.profesional = false; this.irBienvenida(); },
 
   irBienvenida() {
+    this.velocidad = 1;
+    M.fijarVelocidad(1);
     if (this.profesional) return mostrarMenuProfesional(this);
     mostrarBienvenida(this);
   },
@@ -242,12 +271,12 @@ const app = {
 const quienDice = {};
 for (const p of app.pasos) for (const v of [...(p.voces || []), ...(p.pregunta || [])]) quienDice[v.clave] = v.quien;
 
-// Subtítulo traducido arriba de la escena (solo portugués o inglés) y texto de la voz provisional.
+// Subtítulo traducido arriba de la escena (solo para idiomas listados en config.idiomasConSubtitulos).
 M.alSubtitulo((clave) => {
   app.voz?.(clave);
   const franja = document.getElementById("subtitulo");
   franja.dataset.quien = (clave && quienDice[clave]) || "narradora";
-  const t = clave && app.textosIdioma ? app.textosIdioma[clave] : null;
+  const t = clave && app.mostrarSubtitulos() ? app.textosIdioma[clave] : null;
   franja.textContent = t || "";
   franja.classList.toggle("visible", !!t);
 });

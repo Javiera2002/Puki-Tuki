@@ -36,7 +36,7 @@ function respuestaVacia(p) {
 }
 
 // preguntas: metadatos de las 13 preguntas (numero 1..13) y la práctica (numero 0)
-export function crearPartida({ preguntas, quienPrueba = "", edad = null, idiomaSubtitulos = null, revision = null,
+export function crearPartida({ preguntas, quienPrueba = "", edad = null, genero = "m", idiomaSubtitulos = null, revision = null,
   versiones = {}, medios = "provisional", dispositivo = {}, ahora = new Date(), azar = Math.random }) {
   const practica = preguntas.find((p) => p.numero === 0);
   const p = {
@@ -44,6 +44,7 @@ export function crearPartida({ preguntas, quienPrueba = "", edad = null, idiomaS
     codigo: crearCodigo(ahora, azar),
     quienPrueba: quienPrueba || "",
     edad: edad ?? null,
+    genero: genero === "f" ? "f" : "m",
     revision,
     idiomaSubtitulos,
     estado: "en_curso",
