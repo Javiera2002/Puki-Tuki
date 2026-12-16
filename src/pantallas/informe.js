@@ -1,11 +1,11 @@
 // Informe del adulto: puntaje total, puntaje por grupo, tabla por pregunta y aparte las pendientes. Sin frases redactadas.
-import { el, mostrar, limpiar } from "./ui.js?v=91";
-import { GRUPOS, resumenPuntaje } from "../datos/puntaje.js?v=91";
+import { el, mostrar, limpiar } from "./ui.js?v=95";
+import { GRUPOS, resumenPuntaje } from "../datos/puntaje.js?v=95";
 import { descargar, puedeCompartir, compartir, textoJSON } from "../datos/exportar.js";
-import * as P from "../datos/partida.js?v=91";
-import { config } from "../../config.js?v=91";
-import { textosRevision } from "../../contenido/textos_revision.js?v=91";
-import { mostrarReferenciaItems } from "./referencia_items.js?v=91";
+import * as P from "../datos/partida.js?v=95";
+import { config } from "../../config.js?v=95";
+import { textosRevision } from "../../contenido/textos_revision.js?v=95";
+import { mostrarReferenciaItems } from "./referencia_items.js?v=95";
 
 function parecidoBadge(r, t) {
   if (r.posicion == null) return el("span", {}, "—");

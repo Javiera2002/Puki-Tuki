@@ -3,13 +3,13 @@
 // de "Resultados"), el profesional responde una ficha de evaluación. "Mis respuestas" las muestra juntas
 // para pasarlas al Forms o enviarlas por correo (mailto: si config.correoRevision tiene dirección).
 // Las respuestas quedan en el navegador (localStorage). Se apaga con config.modoProfesional = false.
-import { el, mostrar, limpiar } from "./ui.js?v=91";
-import { mostrarInforme } from "./informe.js?v=91";
-import { mostrarReferenciaItems } from "./referencia_items.js?v=91";
-import { config } from "../../config.js?v=91";
-import { TEXTOS_REVISION, textosRevision } from "../../contenido/textos_revision.js?v=91";
-import { preguntasDe } from "../motor/recorrido.js?v=91";
-import * as P from "../datos/partida.js?v=91";
+import { el, mostrar, limpiar } from "./ui.js?v=95";
+import { mostrarInforme } from "./informe.js?v=95";
+import { mostrarReferenciaItems } from "./referencia_items.js?v=95";
+import { config } from "../../config.js?v=95";
+import { TEXTOS_REVISION, textosRevision } from "../../contenido/textos_revision.js?v=95";
+import { preguntasDe } from "../motor/recorrido.js?v=95";
+import * as P from "../datos/partida.js?v=95";
 
 const CLAVE = "puki-tuki-revision-respuestas";
 const CLAVE_ENVIO = "puki-tuki-revision-envio";
@@ -310,7 +310,7 @@ export function mostrarMenuProfesional(app, yaCargoIdioma = false) {
       el("div", { class: "bv-asomados", "aria-hidden": "true" },
         el("img", { class: "bv-asomado puki", src: "media/pausa/puki.png", alt: "" }),
         el("img", { class: "bv-asomado tuki", src: "media/pausa/tuki.png", alt: "" })),
-      el("p", { class: "bv-descripcion" }, t.titulo),
+      el("h2", { class: "prof-titulo" }, t.titulo),
       el("section", { class: "prof-bloque" },
         el("h3", {}, t.bloquePregunta),
         el("p", { class: "prof-ayuda" }, t.ayuda),
@@ -321,9 +321,13 @@ export function mostrarMenuProfesional(app, yaCargoIdioma = false) {
         el("h3", {}, t.bloqueCapitulo),
         el("div", { class: "prof-fila" }, capSel,
           el("button", { class: "prof-ver", onclick: () => app.verCapitulo(capSel.value, Number(velSel.value)) }, t.verCapitulo))),
-      el("div", { class: "prof-pie" }, velSel, idiomaSel, selectorGenero,
-        el("button", { type: "button", class: "prof-volver", onclick: () => mostrarReferenciaItems(app, () => mostrarMenuProfesional(app, true), { idioma }) }, t.informe.btnReferenciaItems),
-        el("button", { class: "prof-volver", onclick: () => app.salirProfesional() }, t.volverBienvenida))));
+      el("hr", { class: "prof-divisor" }),
+      el("div", { class: "prof-ajustes" }, velSel, idiomaSel, selectorGenero),
+      el("div", { class: "prof-pie-acciones" },
+        el("button", { type: "button", class: "prof-link-ref", onclick: () => mostrarReferenciaItems(app, () => mostrarMenuProfesional(app, true), { idioma }) }, t.informe.btnReferenciaItems),
+        el("button", { type: "button", class: "prof-volver", onclick: () => app.salirProfesional() },
+          el("img", { class: "prof-volver-icono", src: "media/pausa/icono-casa.png", alt: "" }),
+          t.volverBienvenida))));
   mostrar("bienvenida");
 }
 
@@ -423,9 +427,9 @@ export function mostrarFicha(app, n, { volverAResumen = false } = {}) {
   c.append(el("section", { class: "informe-caja ficha" },
     el("div", { class: "informe-cabecera" },
       el("div", { class: "informe-titulo-wrap" },
-        el("h2", { class: "informe-titulo ficha-titulo-pregunta" },
-          `${nombreParte(n, t)}: `,
-          el("span", { class: "ficha-texto-pregunta" }, `"${textoPregunta(app, n)}"`)),
+        el("div", { class: "ficha-cabecera-bloque" },
+          el("span", { class: "ficha-etiqueta-parte" }, nombreParte(n, t)),
+          el("h2", { class: "ficha-cita-pregunta" }, `"${textoPregunta(app, n)}"`)),
         metaPregunta(app, n, t))),
     crearDesplegableTranscripcion(app, n),
     escalaCabecera,

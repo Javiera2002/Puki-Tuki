@@ -1,7 +1,7 @@
 // Voces y videos. Una sola voz a la vez; cada reproducción se comprueba; un archivo final que no
 // carga se reintenta una vez y luego se informa como falla técnica (research.md 4, 5, 13).
 // Si el idioma activo es "en" o "pt", busca primero en media/audio/<idioma>/ y usa español como respaldo.
-import { config } from "../../config.js?v=91";
+import { config } from "../../config.js?v=95";
 
 let velocidad = 1;
 let silencio = false;
@@ -272,7 +272,7 @@ export function precargarAudio(src) {
   } catch (e) {}
 }
 
-const VERSION_MEDIOS = "91";
+const VERSION_MEDIOS = "94";
 function urlVideo(src) {
   if (!src || src.includes("?")) return src;
   return `${src}?v=${VERSION_MEDIOS}`;

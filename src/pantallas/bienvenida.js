@@ -1,10 +1,10 @@
 // Bienvenida del adulto: continuar o empezar, datos opcionales, sonido, subtítulos, revisión y partidas guardadas.
-import { el, mostrar, limpiar } from "./ui.js?v=91";
-import { reproducirVoz } from "../motor/medios.js?v=91";
+import { el, mostrar, limpiar } from "./ui.js?v=95";
+import { reproducirVoz } from "../motor/medios.js?v=95";
 import * as A from "../datos/almacen.js";
-import { mostrarInforme } from "./informe.js?v=91";
-import { config } from "../../config.js?v=91";
-import { textosRevision } from "../../contenido/textos_revision.js?v=91";
+import { mostrarInforme } from "./informe.js?v=95";
+import { config } from "../../config.js?v=95";
+import { textosRevision } from "../../contenido/textos_revision.js?v=95";
 
 export const estadoTexto = (p, idioma = "es") => {
   const est = textosRevision(idioma).bienvenida.estados;

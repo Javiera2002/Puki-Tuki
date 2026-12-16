@@ -1,7 +1,7 @@
 // Inicio infantil: Puki y Tuki saludando en la sala (sin texto) y botón de play en el centro.
 // El toque habilita el sonido.
-import { el, mostrar, limpiar } from "./ui.js?v=91";
-import { textosRevision } from "../../contenido/textos_revision.js?v=91";
+import { el, mostrar, limpiar } from "./ui.js?v=95";
+import { textosRevision } from "../../contenido/textos_revision.js?v=95";
 
 export function mostrarInicio(app, alTocarPlay) {
   const c = limpiar("inicio");

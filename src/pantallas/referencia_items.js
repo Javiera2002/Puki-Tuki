@@ -1,7 +1,7 @@
 // Hoja de referencia de ítems originales (SDQ y PSC-17-Y) y sus 2 fuentes originales, traducible a ES, EN y PT.
-import { el, mostrar, limpiar } from "./ui.js?v=91";
-import { config } from "../../config.js?v=91";
-import { textosRevision } from "../../contenido/textos_revision.js?v=91";
+import { el, mostrar, limpiar } from "./ui.js?v=95";
+import { config } from "../../config.js?v=95";
+import { textosRevision } from "../../contenido/textos_revision.js?v=95";
 
 export const ITEMS_SDQ_ORIGINALES = [
   {

@@ -1,5 +1,5 @@
 // Guarda las partidas en la memoria del navegador (localStorage). Ver research.md, sección 8.
-import { recuperar } from "./partida.js?v=91";
+import { recuperar } from "./partida.js?v=95";
 
 const PREFIJO = "pukituki.partida.";
 const ULTIMA = "pukituki.ultima";

@@ -1,19 +1,19 @@
 // Arranque y navegación entre pantallas.
-import { historia } from "../contenido/historia.js?v=91";
-import es from "../contenido/subtitulos/es.js?v=91";
-import { config } from "../config.js?v=91";
-import { textosRevision } from "../contenido/textos_revision.js?v=91";
-import * as M from "./motor/medios.js?v=91";
+import { historia } from "../contenido/historia.js?v=95";
+import es from "../contenido/subtitulos/es.js?v=95";
+import { config } from "../config.js?v=95";
+import { textosRevision } from "../contenido/textos_revision.js?v=95";
+import * as M from "./motor/medios.js?v=95";
 import * as A from "./datos/almacen.js";
-import * as P from "./datos/partida.js?v=91";
+import * as P from "./datos/partida.js?v=95";
 import { descargar } from "./datos/exportar.js";
-import { aplanar, preguntasDe, correr, indiceContinuar, indiceCapitulo } from "./motor/recorrido.js?v=91";
-import { mostrarBienvenida } from "./pantallas/bienvenida.js?v=91";
-import { mostrarInicio } from "./pantallas/inicio.js?v=91";
-import { abrirPausa, cerrarPausa } from "./pantallas/pausa.js?v=91";
-import { mostrarDespedida } from "./pantallas/despedida.js?v=91";
-import { aviso, mostrar } from "./pantallas/ui.js?v=91";
-import { mostrarMenuProfesional, tramoDePregunta, mostrarFicha } from "./pantallas/profesional.js?v=91";
+import { aplanar, preguntasDe, correr, indiceContinuar, indiceCapitulo } from "./motor/recorrido.js?v=95";
+import { mostrarBienvenida } from "./pantallas/bienvenida.js?v=95";
+import { mostrarInicio } from "./pantallas/inicio.js?v=95";
+import { abrirPausa, cerrarPausa } from "./pantallas/pausa.js?v=95";
+import { mostrarDespedida } from "./pantallas/despedida.js?v=95";
+import { aviso, mostrar } from "./pantallas/ui.js?v=95";
+import { mostrarMenuProfesional, tramoDePregunta, mostrarFicha } from "./pantallas/profesional.js?v=95";
 
 const app = {
   historia,
@@ -151,7 +151,7 @@ const app = {
     this.textosIdioma = null;
     if (idioma) {
       try {
-        this.textosIdioma = (await import(`../contenido/subtitulos/${idioma}.js?v=91`)).default;
+        this.textosIdioma = (await import(`../contenido/subtitulos/${idioma}.js?v=95`)).default;
       } catch (e) {
         this.textosIdioma = null;
       }
