@@ -174,6 +174,13 @@ export const TEXTOS_REVISION_DE_SV = {
       "cursoAria": "Klasse oder Gruppe",
       "cursosPreviosLabel": "Auf diesem Gerät gespeicherte Klassen und Gruppen",
       "comenzarBtn": "Starten",
+      "modoPartesAria": "Durchführungsmodus",
+      "modoCompleto": "Ganze Geschichte",
+      "modoDosPartes": "In 2 Teilen mit Pause",
+      "precargarVideos": "Videos vorladen",
+      "precargandoVideos": "Videos werden geladen… {pct} %",
+      "videosListos": "Videos auf diesem Gerät bereit ✓",
+      "errorPrecarga": "Nicht alle Videos konnten vorgeladen werden.",
       "pistaPrueba": "Zum Ausprobieren können Sie auch ohne Angaben starten.",
       "pistaPausa": "Sie können die Geschichte jederzeit anhalten (❚❚) und später fortsetzen.",
       "pruebaRapidaNombre": "Schnelltest",
@@ -231,7 +238,11 @@ export const TEXTOS_REVISION_DE_SV = {
       "dejarEnPausa": "Pausieren und zurück zum Start",
       "volverMenuPreguntas": "Zurück zur Fragenübersicht",
       "terminarPartida": "Durchgang beenden",
-      "confirmarTerminar": "Sicher? Noch einmal tippen, um zu beenden und den Bericht zu sehen"
+      "confirmarTerminar": "Sicher? Noch einmal tippen, um zu beenden und den Bericht zu sehen",
+      "descansoTitulo": "Zeit für eine Pause!",
+      "descansoTexto": "Teil 1 ist geschafft (7 von 13 Fragen). Der Fortschritt ist bereits gespeichert.",
+      "descansoGuardar": "Speichern und später fortsetzen",
+      "descansoSeguir": "Jetzt mit der Pause weitermachen"
     },
     "despedida": {
       "verResultados": "Ergebnisse ansehen",
@@ -603,6 +614,13 @@ export const TEXTOS_REVISION_DE_SV = {
       "cursoAria": "Klass eller grupp",
       "cursosPreviosLabel": "Klasser och grupper som finns på den här enheten",
       "comenzarBtn": "Starta",
+      "modoPartesAria": "Genomförandeläge",
+      "modoCompleto": "Hela berättelsen",
+      "modoDosPartes": "I 2 delar med paus",
+      "precargarVideos": "Förladda videor",
+      "precargandoVideos": "Förladdar videor… {pct} %",
+      "videosListos": "Videor klara på den här enheten ✓",
+      "errorPrecarga": "Alla videor kunde inte förladdas.",
       "pistaPrueba": "Du kan starta utan att fylla i uppgifterna om du bara vill testa.",
       "pistaPausa": "Du kan pausa berättelsen när som helst (❚❚) och fortsätta senare.",
       "pruebaRapidaNombre": "Snabbtest",
@@ -660,7 +678,11 @@ export const TEXTOS_REVISION_DE_SV = {
       "dejarEnPausa": "Pausa och gå till startsidan",
       "volverMenuPreguntas": "Tillbaka till frågemenyn",
       "terminarPartida": "Avsluta omgången",
-      "confirmarTerminar": "Är du säker? Tryck igen för att avsluta och se rapporten"
+      "confirmarTerminar": "Är du säker? Tryck igen för att avsluta och se rapporten",
+      "descansoTitulo": "Dags för en paus!",
+      "descansoTexto": "Del 1 är klar (7 av 13 frågor). Framsteget är redan sparat.",
+      "descansoGuardar": "Spara och fortsätt senare",
+      "descansoSeguir": "Fortsätt till rasten nu"
     },
     "despedida": {
       "verResultados": "Se resultaten",

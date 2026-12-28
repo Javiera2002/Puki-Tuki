@@ -18,7 +18,7 @@
 html, body { margin: 0; height: 100%; background: var(--fondo); overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 button { font: inherit; color: inherit; cursor: pointer; }
 
-.pantalla { display: none; position: fixed; inset: 0; }
+.pantalla { display: none; position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; }
 .pantalla.visible { display: flex; }
 
 /* Botones */
@@ -1212,9 +1212,9 @@ body.con-subtitulos .clip {
   .prof-link-ref { font-size: .84rem; }
   .prof-volver { font-size: .88rem; padding: 8px 18px; }
 
-  /* Pantalla de play (#inicio): muestra la escena completa con Puki y Tuki sin recortarlos */
-  .fondo-inicio-full { object-fit: contain; }
-  .play { top: 73%; width: 112px; height: 112px; }
+  /* Pantalla de play (#inicio): muestra Puki y Tuki bien centrados en celular vertical sin bandas vacías */
+  .fondo-inicio-full { object-fit: cover; object-position: center 42%; }
+  .play { top: 60%; width: 116px; height: 116px; }
 
   /* Cuento y preguntas en celular vertical: mantiene Puki izquierda / Tuki derecha + barra ancha */
   .subtitulo { font-size: .95rem; padding: 0 56px 0 12px; }
@@ -3425,3 +3425,143 @@ body.con-subtitulos .clip {
 /* Pie de ayuda del panel adulto */
 .ad-pie-ayuda { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 8px; padding: 12px 16px 16px; border-top: 1px solid var(--ad-lila-borde); font-size: 14px; color: #5b4a78; }
 .ad-pie-ayuda a { color: #5b2fa0; font-weight: 700; overflow-wrap: anywhere; }
+
+/* Selector Cuento completo | En 2 partes con descanso (?v=131) */
+.ad-toggle-partes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 18px;
+  border: 1.8px solid var(--ad-lila-borde);
+  background: #F6F0FD;
+  border-radius: 999px;
+}
+.ad-partes-op {
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+  padding: 10px 14px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ad-texto-suave);
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.ad-partes-op.activo {
+  background: #FFFFFF;
+  color: var(--ad-lila-oscuro);
+  box-shadow: 0 2px 8px rgba(111, 66, 181, 0.16);
+}
+
+/* Botón discreto de precarga de videos en Cache API (centrado debajo de Comenzar) */
+.ad-precarga-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+.ad-precarga-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: 1.6px solid var(--ad-lila-borde);
+  background: #FAF7FF;
+  color: var(--ad-lila-oscuro);
+  font-size: 13px;
+  font-weight: 800;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.ad-precarga-btn:hover:not(:disabled) {
+  background: var(--ad-lila-claro);
+  border-color: var(--ad-lila);
+}
+.ad-precarga-btn.listo {
+  background: var(--ad-verde-claro);
+  border-color: #9ED698;
+  color: #1F5B1A;
+  cursor: default;
+}
+.ad-precarga-bar {
+  display: inline-block;
+  width: 56px;
+  height: 7px;
+  border-radius: 999px;
+  background: #E6DAF8;
+  overflow: hidden;
+}
+.ad-precarga-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--ad-lila);
+  transition: width 0.2s ease;
+}
+
+/* Pantalla de descanso a mitad del cuento (Cap. 3 -> Cap. 4) */
+.pausa-descanso { text-align: center; }
+.descanso-titulo {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  font-weight: 900;
+  color: #532B7A;
+}
+.descanso-texto {
+  margin: 0 0 6px;
+  font-size: clamp(0.95rem, 1.6vw, 1.08rem);
+  font-weight: 700;
+  color: #5A456E;
+  line-height: 1.45;
+}
+
+/* Correcciones iOS Safari: scroll nativo, sin background-attachment:fixed y safe areas al girar */
+@media (hover: none), (max-width: 900px) {
+  #bienvenida, #guardadas, #informe {
+    background-attachment: scroll;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ad-shell-inicio {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  #bienvenida, #guardadas, #informe {
+    padding:
+      max(10px, env(safe-area-inset-top))
+      max(10px, env(safe-area-inset-right))
+      max(28px, env(safe-area-inset-bottom))
+      max(10px, env(safe-area-inset-left));
+  }
+  .ad-toggle-partes {
+    grid-template-columns: 1fr;
+    border-radius: 20px;
+  }
+  .ad-precarga-btn {
+    margin-left: 0;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  #bienvenida, #guardadas, #informe {
+    padding:
+      max(8px, env(safe-area-inset-top))
+      max(14px, env(safe-area-inset-right))
+      max(14px, env(safe-area-inset-bottom))
+      max(14px, env(safe-area-inset-left));
+  }
+  .ad-shell-inicio { margin-top: 0; margin-bottom: 0; }
+  .ad-topbar { padding: 8px 14px; gap: 8px; }
+  .ad-brand-btn img { height: 34px; }
+  .ad-vista { padding: 12px 14px 16px; }
+  .ad-grid-inicio { grid-template-columns: 1fr; gap: 12px; }
+  .ad-hero { display: none; }
+  .ad-card-main, .ad-shell-inicio .ad-card-main { padding: 14px 16px; }
+  .ad-form-grid { gap: 10px; margin-bottom: 12px; }
+  .ad-pill-field, .ad-toggle-genero { min-height: 44px; }
+  .ad-btn-start { min-height: 46px; font-size: 16px; }
+  .play { top: 58%; width: 96px; height: 96px; }
+}

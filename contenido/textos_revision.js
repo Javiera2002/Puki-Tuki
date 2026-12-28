@@ -1,7 +1,7 @@
 // Textos de la aplicación por idioma: español (es), inglés (en) y portugués (pt). Alemán y sueco están en textos_revision_de_sv.js.
 // Las 4 frases de evaluación y la escala vienen de 03_prototipo/formulario_profesionales_es_en_pt.md.
 // Propuesta: borradores de traducción en inglés y portugués sujetos a revisión por hablantes.
-import { TEXTOS_REVISION_DE_SV } from "./textos_revision_de_sv.js?v=130";
+import { TEXTOS_REVISION_DE_SV } from "./textos_revision_de_sv.js?v=132";
 
 export const TEXTOS_REVISION = {
   es: {
@@ -173,6 +173,13 @@ export const TEXTOS_REVISION = {
       cursoAria: "Curso",
       cursosPreviosLabel: "Cursos registrados en este equipo",
       comenzarBtn: "Comenzar",
+      modoPartesAria: "Modalidad de aplicación",
+      modoCompleto: "Cuento completo",
+      modoDosPartes: "En 2 partes con descanso",
+      precargarVideos: "Precargar videos",
+      precargandoVideos: "Precargando videos… {pct} %",
+      videosListos: "Videos listos en este dispositivo ✓",
+      errorPrecarga: "No se pudieron precargar todos los videos.",
       pistaPrueba: "Puedes comenzar sin llenar los datos para hacer una prueba.",
       pistaPausa: "Puedes pausar el cuento en cualquier momento (❚❚) y continuarlo después.",
       pruebaRapidaNombre: "Prueba rápida",
@@ -231,6 +238,10 @@ export const TEXTOS_REVISION = {
       volverMenuPreguntas: "Volver al menú de preguntas",
       terminarPartida: "Terminar partida",
       confirmarTerminar: "¿Seguro? Toca otra vez para terminar y ver reporte",
+      descansoTitulo: "¡Hora de un descanso!",
+      descansoTexto: "Terminaron la primera parte (7 de 13 preguntas). El avance ya está guardado.",
+      descansoGuardar: "Guardar y seguir después",
+      descansoSeguir: "Seguir ahora con el recreo",
     },
     despedida: {
       verResultados: "Ver resultados",
@@ -602,6 +613,13 @@ export const TEXTOS_REVISION = {
       cursoAria: "Class or grade",
       cursosPreviosLabel: "Previously entered classes",
       comenzarBtn: "Start",
+      modoPartesAria: "Session mode",
+      modoCompleto: "Full story",
+      modoDosPartes: "In 2 parts with a break",
+      precargarVideos: "Preload videos",
+      precargandoVideos: "Preloading videos… {pct}%",
+      videosListos: "Videos ready on this device ✓",
+      errorPrecarga: "Some videos could not be preloaded.",
       pistaPrueba: "You can start without filling in the fields for a quick test.",
       pistaPausa: "You can pause the story anytime (❚❚) and resume later.",
       pruebaRapidaNombre: "Quick test",
@@ -660,6 +678,10 @@ export const TEXTOS_REVISION = {
       volverMenuPreguntas: "Back to questions menu",
       terminarPartida: "End session",
       confirmarTerminar: "Are you sure? Tap again to end and view report",
+      descansoTitulo: "Time for a break!",
+      descansoTexto: "Part 1 is complete (7 of 13 questions). Progress is already saved.",
+      descansoGuardar: "Save and continue later",
+      descansoSeguir: "Continue to recess now",
     },
     despedida: {
       verResultados: "View results",
@@ -1031,6 +1053,13 @@ export const TEXTOS_REVISION = {
       cursoAria: "Turma",
       cursosPreviosLabel: "Turmas registradas neste dispositivo",
       comenzarBtn: "Começar",
+      modoPartesAria: "Modo de aplicação",
+      modoCompleto: "História completa",
+      modoDosPartes: "Em 2 partes com pausa",
+      precargarVideos: "Pré-carregar vídeos",
+      precargandoVideos: "Pré-carregando vídeos… {pct}%",
+      videosListos: "Vídeos prontos neste dispositivo ✓",
+      errorPrecarga: "Não foi possível pré-carregar todos os vídeos.",
       pistaPrueba: "Você pode começar sem preencher os dados para fazer um teste.",
       pistaPausa: "Você pode pausar a história a qualquer momento (❚❚) e continuar depois.",
       pruebaRapidaNombre: "Teste rápido",
@@ -1089,6 +1118,10 @@ export const TEXTOS_REVISION = {
       volverMenuPreguntas: "Voltar ao menu de perguntas",
       terminarPartida: "Encerrar sessão",
       confirmarTerminar: "Tem certeza? Toque novamente para encerrar e ver o relatório",
+      descansoTitulo: "Hora de uma pausa!",
+      descansoTexto: "A primeira parte terminou (7 de 13 perguntas). O avanço já foi salvo.",
+      descansoGuardar: "Salvar e continuar depois",
+      descansoSeguir: "Seguir agora para o recreio",
     },
     despedida: {
       verResultados: "Ver resultados",

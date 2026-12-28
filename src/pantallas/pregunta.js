@@ -1,13 +1,13 @@
 // Pregunta: dos clips en bucle (Puki izquierda, Tuki derecha), barra libre y flecha.
 // Espera de 40 s después de cada presentación; una repetición; luego "sin respuesta".
-import { config } from "../../config.js?v=130";
+import { config } from "../../config.js?v=132";
 import { el, esperar, aviso } from "./ui.js";
 import { crearEspera } from "../motor/temporizador.js";
-import { reproducirVoces, cortarVoz, cargarVideo, reproducirEfecto } from "../motor/medios.js?v=130";
-import { tarjetaProvisional } from "./escena.js?v=130";
-import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS, TIMING_PREGUNTAS } from "../../contenido/medios_listos.js?v=130";
-import { textosRevision } from "../../contenido/textos_revision.js?v=130";
-import * as P from "../datos/partida.js?v=130";
+import { reproducirVoces, cortarVoz, cargarVideo, reproducirEfecto, liberarVideo } from "../motor/medios.js?v=132";
+import { tarjetaProvisional } from "./escena.js?v=132";
+import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS, TIMING_PREGUNTAS } from "../../contenido/medios_listos.js?v=132";
+import { textosRevision } from "../../contenido/textos_revision.js?v=132";
+import * as P from "../datos/partida.js?v=132";
 
 function idDeClip(ruta) {
   return ruta.split("/").pop().replace(/\.mp4$/i, "");
@@ -218,6 +218,7 @@ export async function presentarPregunta(app, paso) {
       app.quitarReloj(reloj);
       cortarVoz();
       document.body.classList.remove("en-pregunta");
+      zona.querySelectorAll?.("video").forEach(liberarVideo);
       zona.replaceChildren();
       app.guardar();
       resolver(r);

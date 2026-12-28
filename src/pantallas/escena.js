@@ -1,11 +1,11 @@
 // Cuento: capas de video (o imagen/tarjeta provisional), voz en off, subtítulo arriba y controles.
 import { el, aviso } from "./ui.js";
 import { crearEspera } from "../motor/temporizador.js";
-import { reproducirVoces, cargarVideo, cortarVoz, reproducirEfectoEscena, cortarEfectosEscena } from "../motor/medios.js?v=130";
-import { VIDEOS_LISTOS, VIDEOS_CON_SONIDO, VIDEOS_CONTINUOS, IMAGENES_LISTAS, COMPARACIONES_ESCENAS, SONIDOS_ESCENAS, RETRASO_VOCES } from "../../contenido/medios_listos.js?v=130";
-import * as P from "../datos/partida.js?v=130";
-import { config } from "../../config.js?v=130";
-import { textosRevision } from "../../contenido/textos_revision.js?v=130";
+import { reproducirVoces, cargarVideo, cortarVoz, reproducirEfectoEscena, cortarEfectosEscena, liberarVideo } from "../motor/medios.js?v=132";
+import { VIDEOS_LISTOS, VIDEOS_CON_SONIDO, VIDEOS_CONTINUOS, IMAGENES_LISTAS, COMPARACIONES_ESCENAS, SONIDOS_ESCENAS, RETRASO_VOCES } from "../../contenido/medios_listos.js?v=132";
+import * as P from "../datos/partida.js?v=132";
+import { config } from "../../config.js?v=132";
+import { textosRevision } from "../../contenido/textos_revision.js?v=132";
 
 export function tarjetaProvisional(titulo, descripcion, clase = "", etiqueta = "provisional") {
   return el("div", { class: "tarjeta-provisional " + clase },
@@ -27,7 +27,11 @@ async function mostrarEscena(lienzo, nuevo) {
     const medio = nuevo.matches("video, img") ? nuevo : nuevo.querySelector("video, img");
     await Promise.race([cuadroVisible(medio), new Promise((res) => setTimeout(res, 400))]);
   }
-  const retirar = () => anteriores.forEach((n) => n.remove());
+  const retirar = () => anteriores.forEach((n) => {
+    if (n.tagName === "VIDEO") liberarVideo(n);
+    else n.querySelectorAll?.("video").forEach(liberarVideo);
+    n.remove();
+  });
   if (!ms || !nuevo.animate) return retirar();
   nuevo.style.opacity = "";
   const fundido = nuevo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: "ease-in-out" });

@@ -1,9 +1,9 @@
 // Marco compartido del panel adulto: barra superior con 3 pestañas, íconos duotono, modales y utilidades de niños.
-import { el } from "./ui.js?v=130";
-import { reproducirVoz } from "../motor/medios.js?v=130";
-import * as A from "../datos/almacen.js?v=130";
-import { config } from "../../config.js?v=130";
-import { textosRevision } from "../../contenido/textos_revision.js?v=130";
+import { el } from "./ui.js?v=132";
+import { reproducirVoz } from "../motor/medios.js?v=132";
+import * as A from "../datos/almacen.js?v=132";
+import { config } from "../../config.js?v=132";
+import { textosRevision } from "../../contenido/textos_revision.js?v=132";
 
 // Crea un elemento SVG duotono con ancho y alto explícitos para centrado óptico exacto.
 export function iconoSvg(contenidoHtml, tam = "md", extraClass = "") {

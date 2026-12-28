@@ -1,8 +1,8 @@
 // Panel de pausa en HTML/CSS (traducible) sobre fondo real difuminado, con Puki y Tuki asomados.
-import { el } from "./ui.js?v=130";
-import { alternarSonido, sonidoSilenciado } from "../motor/medios.js?v=130";
-import { abrirCandado } from "./despedida.js?v=130";
-import { textosRevision } from "../../contenido/textos_revision.js?v=130";
+import { el } from "./ui.js?v=132";
+import { alternarSonido, sonidoSilenciado, reproducirEfectoEscena, cortarEfectosEscena } from "../motor/medios.js?v=132";
+import { abrirCandado } from "./despedida.js?v=132";
+import { textosRevision } from "../../contenido/textos_revision.js?v=132";
 
 export function abrirPausa(app) {
   const capa = document.getElementById("pausa");
@@ -109,4 +109,74 @@ export function abrirPausa(app) {
 
 export function cerrarPausa() {
   document.getElementById("pausa").classList.remove("visible");
+}
+
+// Pantalla amable de descanso a mitad del cuento (tras terminar el Cap. 3, antes del recreo).
+// Devuelve "guardar" (con candado adulto) o "seguir" (continúa directo al Cap. 4).
+export function abrirDescansoMitad(app) {
+  return new Promise((resolver) => {
+    const capa = document.getElementById("pausa");
+    const idiomaId = app.idiomaActual ? app.idiomaActual() : (app.partida?.idiomaSubtitulos || app.idioma || "es");
+    const textos = textosRevision(idiomaId);
+    const t = textos.pausa;
+    const tDespedida = textos.despedida;
+    const tituloPausaSrc = idiomaId === "sv"
+      ? "media/pausa/titulo-paus.png"
+      : (idiomaId === "en" || idiomaId === "de" ? "media/pausa/titulo-pause.png" : "media/pausa/titulo-pausa.png");
+
+    reproducirEfectoEscena("media/audio/sfx/melodia_inicio.mp3", { volumen: 0.22 });
+
+    const pintar = () => {
+      capa.classList.remove("capa-candado");
+      const guardar = el("button", {
+        type: "button",
+        class: "pausa-btn pausa-btn-morado",
+        onclick: () => {
+          cortarEfectosEscena();
+          abrirCandado(capa, tDespedida, () => {
+            cerrarPausa();
+            resolver("guardar");
+          }, {
+            instruccion: tDespedida.instruccionCandadoInicio,
+            textoConfirmar: t.descansoGuardar,
+            alCancelar: pintar,
+          });
+        },
+      },
+        el("img", { class: "pausa-icono", src: "media/pausa/icono-casa.png", alt: "" }),
+        el("span", { class: "pausa-btn-texto" }, t.descansoGuardar));
+
+      const seguir = el("button", {
+        type: "button",
+        class: "pausa-btn pausa-btn-verde",
+        onclick: () => {
+          cortarEfectosEscena();
+          cerrarPausa();
+          resolver("seguir");
+        },
+      },
+        el("img", { class: "pausa-icono", src: "media/pausa/icono-play.png", alt: "" }),
+        el("span", { class: "pausa-btn-texto" }, t.descansoSeguir));
+
+      const cabecera = el("div", { class: "pausa-cabecera", "aria-hidden": "true" },
+        el("img", { class: "pausa-personaje puki", src: "media/pausa/puki.png", alt: "" }),
+        el("img", { class: "pausa-titulo-img", src: tituloPausaSrc, alt: "" }),
+        el("img", { class: "pausa-personaje tuki", src: "media/pausa/tuki.png", alt: "" }));
+
+      const cuerpo = el("div", { class: "pausa-cuerpo pausa-descanso" },
+        el("h2", { class: "descanso-titulo" }, t.descansoTitulo),
+        el("p", { class: "descanso-texto" }, t.descansoTexto),
+        guardar,
+        seguir);
+
+      capa.replaceChildren(
+        el("section", { class: "panel-pausa", role: "dialog", "aria-modal": "true", "aria-label": t.descansoTitulo },
+          cabecera,
+          cuerpo));
+      capa.classList.add("visible");
+      guardar.focus();
+    };
+
+    pintar();
+  });
 }

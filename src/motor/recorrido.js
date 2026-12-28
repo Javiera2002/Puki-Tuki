@@ -1,10 +1,11 @@
 // Recorre los pasos de historia.js con un solo funcionamiento para todos los capítulos.
-import { reproducirEscena } from "../pantallas/escena.js?v=130";
-import { presentarPregunta } from "../pantallas/pregunta.js?v=130";
-import { precargarImagen, precargarAudio, precargarVideo } from "./medios.js?v=130";
-import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS, SONIDOS_ESCENAS } from "../../contenido/medios_listos.js?v=130";
-import * as P from "../datos/partida.js?v=130";
-import { config } from "../../config.js?v=130";
+import { reproducirEscena } from "../pantallas/escena.js?v=132";
+import { presentarPregunta } from "../pantallas/pregunta.js?v=132";
+import { abrirDescansoMitad } from "../pantallas/pausa.js?v=132";
+import { precargarImagen, precargarAudio, precargarVideo } from "./medios.js?v=132";
+import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS, SONIDOS_ESCENAS } from "../../contenido/medios_listos.js?v=132";
+import * as P from "../datos/partida.js?v=132";
+import { config } from "../../config.js?v=132";
 
 function precargarPaso(paso) {
   if (!paso) return;
@@ -67,6 +68,20 @@ export async function correr(app, desde, hasta = Infinity) {
   for (let i = desde; i < pasos.length && i < hasta; i++) {
     if (app.sesion.abortada) return "abortada";
     const paso = pasos[i];
+    if (paso.capitulo === "c4" && !app.profesional && app.partida?.dosPartes && !app.partida.descansoMostrado) {
+      app.partida.ultimaEscena = paso.id;
+      app.partida.descansoMostrado = true;
+      P.pausar(app.partida, true);
+      app.guardar();
+      const accion = await abrirDescansoMitad(app);
+      if (app.sesion.abortada) return "abortada";
+      if (accion === "guardar") {
+        app.salirAlInicio();
+        return "abortada";
+      }
+      P.reanudarSinSalir(app.partida);
+      app.guardar();
+    }
     precargarSiguientes(pasos, i, hasta, 3);
     app.mostrarTituloCapitulo(paso.capitulo);
     if (paso.tipo === "escena") {

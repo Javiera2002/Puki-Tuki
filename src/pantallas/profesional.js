@@ -2,14 +2,14 @@
 // Se abre con la pestaña "Evaluación especialistas" o con ?modo=profesional. Después de ver cada pregunta
 // (o al pie de "Resultados"), el profesional responde una ficha de evaluación. "Mis respuestas" las muestra juntas.
 // Las respuestas quedan en el navegador (localStorage). Se apaga con config.modoProfesional = false.
-import { el, mostrar, limpiar } from "./ui.js?v=130";
-import { mostrarInforme } from "./informe.js?v=130";
-import { mostrarReferenciaItems } from "./referencia_items.js?v=130";
-import { config } from "../../config.js?v=130";
-import { TEXTOS_REVISION, textosRevision } from "../../contenido/textos_revision.js?v=130";
-import { preguntasDe } from "../motor/recorrido.js?v=130";
-import * as P from "../datos/partida.js?v=130";
-import { ICONOS, crearBarraSuperior, crearPieAyuda } from "./barra_adulto.js?v=130";
+import { el, mostrar, limpiar } from "./ui.js?v=132";
+import { mostrarInforme } from "./informe.js?v=132";
+import { mostrarReferenciaItems } from "./referencia_items.js?v=132";
+import { config } from "../../config.js?v=132";
+import { TEXTOS_REVISION, textosRevision } from "../../contenido/textos_revision.js?v=132";
+import { preguntasDe } from "../motor/recorrido.js?v=132";
+import * as P from "../datos/partida.js?v=132";
+import { ICONOS, crearBarraSuperior, crearPieAyuda } from "./barra_adulto.js?v=132";
 
 const CLAVE = "puki-tuki-revision-respuestas";
 const CLAVE_ENVIO = "puki-tuki-revision-envio";

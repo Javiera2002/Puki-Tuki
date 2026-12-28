@@ -5,7 +5,7 @@ const NOTA = "Hipótesis de diseño; no comparable con los puntos de corte del S
 
 export function armarJSON(partida) {
   // FR-019: nombre del niño, curso, observaciones y respaldo de adultos quedan fuera del JSON exportado.
-  const { practica, respuestas, eventos, formato, quienPrueba, curso, observaciones, adultos, esPrueba, ...datos } = partida;
+  const { practica, respuestas, eventos, formato, quienPrueba, curso, observaciones, adultos, esPrueba, descansoMostrado, ...datos } = partida;
   const sumas = sumaPorGrupo(respuestas);
   const pr = practica
     ? { estado: practica.estado, posicion: practica.posicion, presentaciones: practica.presentaciones,

@@ -1,7 +1,7 @@
 // Voces y videos. Una sola voz a la vez; cada reproducción se comprueba; un archivo final que no
 // carga se reintenta una vez y luego se informa como falla técnica (research.md 4, 5, 13).
 // Si el idioma activo es "en" o "pt", busca primero en media/audio/<idioma>/ y usa español como respaldo.
-import { config } from "../../config.js?v=130";
+import { config } from "../../config.js?v=132";
 
 const IDIOMAS_SOPORTADOS = new Set(["es", "en", "pt", "de", "sv"]);
 const idiomaValido = (id) => (IDIOMAS_SOPORTADOS.has(id) ? id : "es");
@@ -276,23 +276,93 @@ export function precargarAudio(src) {
   } catch (e) {}
 }
 
-const VERSION_MEDIOS = "128";
+const VERSION_MEDIOS = "132";
+const NOMBRE_CACHE_VIDEOS = `puki-tuki-medios-v${VERSION_MEDIOS}`;
+
+function esIOS() {
+  if (typeof navigator === "undefined") return false;
+  return /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
 function urlVideo(src) {
   if (!src || src.includes("?")) return src;
   return `${src}?v=${VERSION_MEDIOS}`;
 }
 
+async function abrirCacheVideos() {
+  if (typeof caches === "undefined") return null;
+  try { return await caches.open(NOMBRE_CACHE_VIDEOS); } catch (e) { return null; }
+}
+
+async function calentarCacheVideo(src) {
+  const url = urlVideo(src);
+  if (!url || typeof fetch === "undefined") return false;
+  const cache = await abrirCacheVideos();
+  if (!cache) return false;
+  try {
+    const ya = await cache.match(url);
+    if (ya) return true;
+    const resp = await fetch(url);
+    if (!resp.ok) return false;
+    await cache.put(url, resp);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function obtenerUrlDesdeCache(src) {
+  const url = urlVideo(src);
+  const cache = await abrirCacheVideos();
+  if (!cache) return { url, esBlob: false };
+  try {
+    const resp = await cache.match(url);
+    if (!resp) return { url, esBlob: false };
+    const blob = await resp.blob();
+    return { url: URL.createObjectURL(blob), esBlob: true };
+  } catch (e) {
+    return { url, esBlob: false };
+  }
+}
+
+// Libera el decodificador de video (fundamental en iOS Safari para que no se quede pegado).
+export function liberarVideo(v) {
+  if (!v) return;
+  try {
+    v.pause();
+    v.onended = null;
+    v.onerror = null;
+    if (v.dataset?.blobUrl) {
+      URL.revokeObjectURL(v.dataset.blobUrl);
+      delete v.dataset.blobUrl;
+    }
+    v.removeAttribute("src");
+    v.load();
+  } catch (e) {}
+}
+
 export function precargarVideo(src) {
-  if (!src || videosPrecargados.has(src) || typeof document === "undefined") return;
-  // mantener como máximo 4 videos precargados en memoria a la vez
-  if (videosPrecargados.size >= 4) {
+  if (!src || typeof document === "undefined") return;
+  // En iOS Safari mantener múltiples <video> precargados agota los decodificadores de hardware:
+  // en su lugar calentamos la Cache API en disco sin abrir elementos <video>.
+  if (esIOS()) {
+    calentarCacheVideo(src);
+    return;
+  }
+  if (videosPrecargados.has(src)) return;
+  if (videosPrecargados.size >= 2) {
     const primero = videosPrecargados.keys().next().value;
+    const viejo = videosPrecargados.get(primero);
     videosPrecargados.delete(primero);
+    liberarVideo(viejo);
   }
   const v = document.createElement("video");
   v.playsInline = true;
   v.setAttribute("playsinline", "");
+  v.setAttribute("webkit-playsinline", "");
   v.muted = true;
+  v.setAttribute("muted", "");
   v.preload = "auto";
   v.src = urlVideo(src);
   try { v.load(); } catch (e) {}
@@ -300,30 +370,124 @@ export function precargarVideo(src) {
 }
 
 // Video de una escena o un clip. Devuelve el elemento ya andando, o null si falló dos veces.
-export function cargarVideo(src, { bucle = false, conSonido = false } = {}) {
+export async function cargarVideo(src, { bucle = false, conSonido = false } = {}) {
+  const precargado = !esIOS() ? videosPrecargados.get(src) : null;
+  if (precargado) videosPrecargados.delete(src);
+  const desdeCache = precargado ? null : await obtenerUrlDesdeCache(src);
+
   return new Promise((resolver) => {
     let intentos = 0;
-    const precargado = videosPrecargados.get(src);
-    if (precargado) videosPrecargados.delete(src);
+    let resuelto = false;
+    const terminar = (val) => {
+      if (resuelto) return;
+      resuelto = true;
+      clearTimeout(tLimite);
+      resolver(val);
+    };
     const v = precargado || document.createElement("video");
     v.playsInline = true;
     v.setAttribute("playsinline", "");
-    v.muted = !conSonido || silencio;
+    v.setAttribute("webkit-playsinline", "");
+    const silenciado = !conSonido || silencio;
+    v.muted = silenciado;
+    if (silenciado) v.setAttribute("muted", ""); else v.removeAttribute("muted");
     v.loop = bucle;
     v.preload = "auto";
     v.dataset.activo = "1";
-    const probar = () => {
-      if (!precargado || intentos > 0) v.src = urlVideo(src);
-      v.playbackRate = velocidad;
-      const pr = enPausa ? Promise.resolve() : v.play();
-      pr.then(() => resolver(v)).catch(() => {
-        intentos += 1;
-        if (intentos <= 1) probar(); else resolver(null);
-      });
+    let tLimite = null;
+
+    const reintentar = () => {
+      if (resuelto) return;
+      clearTimeout(tLimite);
+      intentos += 1;
+      if (intentos <= 1) probar(); else { liberarVideo(v); terminar(null); }
     };
-    v.onerror = () => { intentos += 1; if (intentos <= 1) probar(); else resolver(null); };
+    const probar = () => {
+      if (resuelto) return;
+      if (!precargado || intentos > 0) {
+        if (desdeCache?.esBlob && intentos === 0) {
+          v.dataset.blobUrl = desdeCache.url;
+          v.src = desdeCache.url;
+        } else {
+          if (v.dataset.blobUrl) { URL.revokeObjectURL(v.dataset.blobUrl); delete v.dataset.blobUrl; }
+          v.src = urlVideo(src);
+        }
+      }
+      v.playbackRate = velocidad;
+      clearTimeout(tLimite);
+      tLimite = setTimeout(reintentar, 7000);
+      const pr = enPausa ? Promise.resolve() : v.play();
+      pr.then(() => terminar(v)).catch(reintentar);
+    };
+    v.onerror = reintentar;
     probar();
   });
+}
+
+// Reúne todas las rutas de videos activos del cuento para precarga manual.
+export function rutasVideosCuento(historia, videosListos, escenasOmitidas = []) {
+  const set = new Set();
+  const omit = new Set(escenasOmitidas || []);
+  for (const cap of historia?.capitulos || []) {
+    for (const paso of cap.pasos || []) {
+      if (paso.tipo === "escena") {
+        if (omit.has(paso.id)) continue;
+        if ((!paso.provisional || videosListos?.has(paso.id)) && paso.video) set.add(paso.video);
+      } else {
+        for (const k of ["clipPuki", "clipTuki"]) {
+          const clip = paso[k];
+          if (!clip?.video) continue;
+          const id = clip.video.split("/").pop().replace(/\.mp4$/i, "");
+          if (!clip.provisional || videosListos?.has(id)) set.add(clip.video);
+        }
+      }
+    }
+  }
+  return [...set];
+}
+
+export async function estadoPrecargaVideos(rutas) {
+  const total = rutas.length;
+  const cache = await abrirCacheVideos();
+  if (!cache || !total) return { disponible: Boolean(cache), listos: 0, total, porcentaje: 0 };
+  let listos = 0;
+  for (const src of rutas) {
+    try {
+      if (await cache.match(urlVideo(src))) listos += 1;
+    } catch (e) {}
+  }
+  return { disponible: true, listos, total, porcentaje: Math.round((listos / total) * 100) };
+}
+
+export async function precargarTodosLosVideos(rutas, { alProgreso } = {}) {
+  const total = rutas.length;
+  const cache = await abrirCacheVideos();
+  if (!cache || !total) return { listos: 0, total, fallas: total };
+  let listos = 0;
+  let fallas = 0;
+  const pendientes = [];
+  for (const src of rutas) {
+    try {
+      if (await cache.match(urlVideo(src))) listos += 1;
+      else pendientes.push(src);
+    } catch (e) {
+      pendientes.push(src);
+    }
+  }
+  alProgreso?.({ listos, total, porcentaje: Math.round((listos / total) * 100) });
+
+  const CONCURRENCIA = esIOS() ? 3 : 4;
+  let idx = 0;
+  const trabajador = async () => {
+    while (idx < pendientes.length) {
+      const src = pendientes[idx++];
+      const ok = await calentarCacheVideo(src);
+      if (ok) listos += 1; else fallas += 1;
+      alProgreso?.({ listos, total, porcentaje: Math.round((listos / total) * 100) });
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCIA, pendientes.length) }, trabajador));
+  return { listos, total, fallas };
 }
 
 // Efecto de sonido breve (ej. confirmar con la flecha). Independiente de la voz; no bloquea si falla.

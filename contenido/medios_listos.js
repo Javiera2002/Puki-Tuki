@@ -292,7 +292,7 @@ export const COMPARACIONES_ESCENAS = {
   "C3-07": { primero: "tuki", corteMs: 2750, puki: { x: 50, y: 50, zoom: 1 }, tuki: { x: 50, y: 50, zoom: 1 } },
   "C3-10": { primero: "puki", cambioMs: 3150, puki: { x: 23, y: 74, zoom: 2.3 }, tuki: { x: 47, y: 51, zoom: 2.3 } },
   "C4-05": { primero: "tuki", cambioMs: 3650, puki: { x: 14, y: 64, zoom: 1.8 }, tuki: { x: 60, y: 62, zoom: 1.6 } },
-  "C4-08": { primero: "tuki", cambioMs: 3200, puki: { x: 31, y: 64, zoom: 1.8 }, tuki: { x: 84, y: 65, zoom: 1.8 } },
+  "C4-08": { primero: "tuki", corteMs: 3200, puki: { x: 50, y: 50, zoom: 1 }, tuki: { x: 50, y: 50, zoom: 1 } },
   "C4-12": { primero: "puki", corteMs: 3042, puki: { x: 50, y: 50, zoom: 1 }, tuki: { x: 50, y: 50, zoom: 1 } },
   "C4-26": { primero: "tuki", cambioMs: 4850, puki: { x: 24, y: 62, zoom: 1.7 }, tuki: { x: 77, y: 62, zoom: 1.7 } },
   "C5-05": { primero: "tuki", cambioMs: 5150, puki: { x: 30, y: 50, zoom: 1.7 }, tuki: { x: 70, y: 50, zoom: 1.7 } },

@@ -1,11 +1,14 @@
 // Panel del adulto: pestaña Inicio y pestaña Niños y resultados.
-import { el, mostrar, limpiar, aviso } from "./ui.js?v=130";
-import * as A from "../datos/almacen.js?v=130";
-import { resumenPuntaje } from "../datos/puntaje.js?v=130";
-import { parsearJSONImportado } from "../datos/exportar.js?v=130";
-import { preguntasDe } from "../motor/recorrido.js?v=130";
-import { mostrarInforme } from "./informe.js?v=130";
-import { textosRevision } from "../../contenido/textos_revision.js?v=130";
+import { el, mostrar, limpiar, aviso } from "./ui.js?v=132";
+import * as A from "../datos/almacen.js?v=132";
+import { resumenPuntaje } from "../datos/puntaje.js?v=132";
+import { parsearJSONImportado } from "../datos/exportar.js?v=132";
+import { preguntasDe } from "../motor/recorrido.js?v=132";
+import { rutasVideosCuento, estadoPrecargaVideos, precargarTodosLosVideos } from "../motor/medios.js?v=132";
+import { VIDEOS_LISTOS } from "../../contenido/medios_listos.js?v=132";
+import { config } from "../../config.js?v=132";
+import { mostrarInforme } from "./informe.js?v=132";
+import { textosRevision } from "../../contenido/textos_revision.js?v=132";
 import {
   ICONOS,
   crearBarraSuperior, crearPieAyuda,
@@ -16,7 +19,7 @@ import {
   formatearEdad,
   nombreVisiblePartida,
   abrirModalConfirmacion,
-} from "./barra_adulto.js?v=130";
+} from "./barra_adulto.js?v=132";
 
 function obtenerCursosGuardados() {
   return [...new Set(
@@ -148,12 +151,37 @@ export function mostrarBienvenida(app) {
     selectorGenero = el("div", { class: "bv-genero ad-toggle-genero", role: "group", "aria-label": t.generoAria }, ...btnsGenero);
   }
 
+  let dosPartes = Boolean(borrador.dosPartes);
+  const opcionesPartes = [
+    { valor: false, texto: t.modoCompleto },
+    { valor: true, texto: t.modoDosPartes },
+  ];
+  const btnsPartes = opcionesPartes.map((op) => el("button", {
+    type: "button",
+    class: "ad-partes-op" + (dosPartes === op.valor ? " activo" : ""),
+    "aria-pressed": String(dosPartes === op.valor),
+    onclick: () => {
+      dosPartes = op.valor;
+      btnsPartes.forEach((b, idx) => {
+        const act = opcionesPartes[idx].valor === dosPartes;
+        b.classList.toggle("activo", act);
+        b.setAttribute("aria-pressed", String(act));
+      });
+    },
+  }, op.texto));
+  const selectorPartes = el("div", {
+    class: "ad-toggle-partes",
+    role: "group",
+    "aria-label": t.modoPartesAria,
+  }, ...btnsPartes);
+
   const guardarBorrador = () => {
     app.borradorBienvenida = {
       quien: quien.value,
       edad: edad.value,
       edadMeses: meses.value,
       curso: curso.value,
+      dosPartes,
     };
   };
 
@@ -219,6 +247,52 @@ export function mostrarBienvenida(app) {
   const campoCursoLabel = el("div", { class: "ad-pill-field ad-curso-field" }, ICONOS.curso(), curso);
   adjuntarSugerenciasCurso(campoCursoLabel, curso, cursosGuardados, t.cursosPreviosLabel, () => guardarBorrador());
 
+  // Botón discreto de precarga de videos en Cache API (ideal para celular / iOS Safari).
+  const rutasPrecarga = rutasVideosCuento(app.historia, VIDEOS_LISTOS, config.escenasOmitidas);
+  const textoPrecarga = el("span", {}, t.precargarVideos);
+  const barraPrecargaFill = el("span", { class: "ad-precarga-fill" });
+  const barraPrecarga = el("span", { class: "ad-precarga-bar", hidden: true }, barraPrecargaFill);
+  const btnPrecarga = el("button", {
+    type: "button",
+    class: "ad-precarga-btn",
+    onclick: async () => {
+      if (btnPrecarga.disabled) return;
+      btnPrecarga.disabled = true;
+      btnPrecarga.classList.remove("listo");
+      barraPrecarga.hidden = false;
+      barraPrecargaFill.style.width = "0%";
+      textoPrecarga.textContent = t.precargandoVideos.replace("{pct}", "0");
+      const res = await precargarTodosLosVideos(rutasPrecarga, {
+        alProgreso: ({ porcentaje }) => {
+          barraPrecargaFill.style.width = `${porcentaje}%`;
+          textoPrecarga.textContent = t.precargandoVideos.replace("{pct}", String(porcentaje));
+        },
+      });
+      if (res.fallas === 0 && res.listos >= res.total && res.total > 0) {
+        btnPrecarga.classList.add("listo");
+        textoPrecarga.textContent = t.videosListos;
+        barraPrecarga.hidden = true;
+      } else {
+        btnPrecarga.disabled = false;
+        textoPrecarga.textContent = t.errorPrecarga;
+        barraPrecarga.hidden = true;
+      }
+    },
+  }, ICONOS.bajar(), textoPrecarga, barraPrecarga);
+
+  if (rutasPrecarga.length && typeof caches !== "undefined") {
+    estadoPrecargaVideos(rutasPrecarga).then((st) => {
+      if (!btnPrecarga.isConnected) return;
+      if (st.disponible && st.total > 0 && st.listos >= st.total) {
+        btnPrecarga.classList.add("listo");
+        btnPrecarga.disabled = true;
+        textoPrecarga.textContent = t.videosListos;
+      }
+    });
+  } else {
+    btnPrecarga.hidden = true;
+  }
+
   const formulario = el("form", {
     class: "ad-card-main",
     novalidate: true,
@@ -237,6 +311,7 @@ export function mostrarBienvenida(app) {
         edadMeses: mesesVal,
         curso: cursoVal,
         esPrueba,
+        dosPartes,
         genero: app.generoNino === "f" ? "f" : "m",
         idiomaSubtitulos: idiomaId === "es" ? null : idiomaId,
       });
@@ -255,9 +330,11 @@ export function mostrarBienvenida(app) {
           mesesBox)),
       campoCursoLabel,
       selectorGenero),
+    selectorPartes,
     el("button", { type: "submit", class: "ad-btn-start" },
       ICONOS.playLg(),
       el("span", {}, t.comenzarBtn)),
+    el("div", { class: "ad-precarga-wrap" }, btnPrecarga),
     el("p", { class: "ad-cta-hint" }, t.pistaPrueba),
     el("p", { class: "ad-cta-subhint" }, t.pistaPausa));
 
