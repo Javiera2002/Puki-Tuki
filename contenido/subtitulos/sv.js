@@ -62,7 +62,7 @@ export default {
  "R08_pregunta": "Brukar andra barn fråga om du vill vara med och leka, som de gör med Tuki? Eller är det som med Puki, att de inte frågar så ofta?",
  "C4-06_1": "Titta, Tuki, jag vet ett bra gömställe. Kom!",
  "C4-08_1": "Tuki har en bra kompis att leka med. Puki leker med andra barn, men har ingen bra kompis.",
- "R09_pregunta": "Är du som Tuki och har en bra kompis? Eller är du som Puki och inte har någon bra kompis?",
+ "R09_pregunta": "Är du som Tuki och har en bra kompis? Eller är du som Puki, som leker med andra barn men inte har någon bra kompis?",
  "C4-09_1": "Ett, två, tre …!",
  "C4-12_1": "Puki tycker att det är jätteroligt att leka. Tuki hade roligare förut. Nu har Tuki inte lika roligt som förut.",
  "R10_pregunta": "När du leker, är du mest som Puki och har jätteroligt? Eller är du mest som Tuki och inte har lika roligt som förut?",

@@ -1,11 +1,11 @@
 // Panel del adulto: pestaña Inicio y pestaña Niños y resultados.
-import { el, mostrar, limpiar, aviso } from "./ui.js?v=126";
-import * as A from "../datos/almacen.js?v=126";
-import { resumenPuntaje } from "../datos/puntaje.js?v=126";
-import { parsearJSONImportado } from "../datos/exportar.js?v=126";
-import { preguntasDe } from "../motor/recorrido.js?v=126";
-import { mostrarInforme } from "./informe.js?v=126";
-import { textosRevision } from "../../contenido/textos_revision.js?v=126";
+import { el, mostrar, limpiar, aviso } from "./ui.js?v=130";
+import * as A from "../datos/almacen.js?v=130";
+import { resumenPuntaje } from "../datos/puntaje.js?v=130";
+import { parsearJSONImportado } from "../datos/exportar.js?v=130";
+import { preguntasDe } from "../motor/recorrido.js?v=130";
+import { mostrarInforme } from "./informe.js?v=130";
+import { textosRevision } from "../../contenido/textos_revision.js?v=130";
 import {
   ICONOS,
   crearBarraSuperior, crearPieAyuda,
@@ -16,7 +16,7 @@ import {
   formatearEdad,
   nombreVisiblePartida,
   abrirModalConfirmacion,
-} from "./barra_adulto.js?v=126";
+} from "./barra_adulto.js?v=130";
 
 function obtenerCursosGuardados() {
   return [...new Set(

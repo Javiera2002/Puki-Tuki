@@ -62,7 +62,7 @@ export default {
  "R08_pregunta": "Do the other kids ask you to play, like they ask Tuki? Or do they only ask you once in a while, like they do with Puki?",
  "C4-06_1": "Look, Tuki, I know a good hiding place. Come on!",
  "C4-08_1": "Tuki has a good friend to play with. Puki plays with other children, but doesn't have a good friend.",
- "R09_pregunta": "Do you have a good friend like Tuki, or don't you have a good friend like Puki?",
+ "R09_pregunta": "Do you have a good friend, like Tuki does? Or are you like Puki, who plays with other kids but doesn't have a good friend?",
  "C4-09_1": "One, two, three…!",
  "C4-12_1": "Puki thinks playing is lots of fun. Tuki used to have more fun. Now Tuki doesn't enjoy it as much as before.",
  "R10_pregunta": "When you play, are you more like Puki, who has lots of fun, or like Tuki, who doesn't enjoy it as much as before?",

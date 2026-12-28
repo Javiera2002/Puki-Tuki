@@ -1,13 +1,13 @@
 // Pregunta: dos clips en bucle (Puki izquierda, Tuki derecha), barra libre y flecha.
 // Espera de 40 s después de cada presentación; una repetición; luego "sin respuesta".
-import { config } from "../../config.js?v=126";
+import { config } from "../../config.js?v=130";
 import { el, esperar, aviso } from "./ui.js";
 import { crearEspera } from "../motor/temporizador.js";
-import { reproducirVoces, cortarVoz, cargarVideo, reproducirEfecto } from "../motor/medios.js?v=126";
-import { tarjetaProvisional } from "./escena.js?v=126";
-import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS, TIMING_PREGUNTAS } from "../../contenido/medios_listos.js?v=126";
-import { textosRevision } from "../../contenido/textos_revision.js?v=126";
-import * as P from "../datos/partida.js?v=126";
+import { reproducirVoces, cortarVoz, cargarVideo, reproducirEfecto } from "../motor/medios.js?v=130";
+import { tarjetaProvisional } from "./escena.js?v=130";
+import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS, TIMING_PREGUNTAS } from "../../contenido/medios_listos.js?v=130";
+import { textosRevision } from "../../contenido/textos_revision.js?v=130";
+import * as P from "../datos/partida.js?v=130";
 
 function idDeClip(ruta) {
   return ruta.split("/").pop().replace(/\.mp4$/i, "");
@@ -58,7 +58,7 @@ async function armarClip(app, clip, quien, tApp) {
   return { caja, falla: null, limpiar: () => intervaloBurbuja && clearInterval(intervaloBurbuja) };
 }
 
-function crearBarra(alMover, esPractica = false) {
+function crearBarra(alMover, esPractica = false, { alEmpezarArrastre, alSoltarArrastre } = {}) {
   const barra = el("div", { class: "barra", role: "slider", "aria-valuemin": "-100", "aria-valuemax": "100", "aria-valuenow": "0" });
   const pista = el("div", { class: "pista" }, el("div", { class: "marca-centro" }));
   const pieza = el("div", { class: "pieza", "aria-hidden": "true" });
@@ -82,9 +82,18 @@ function crearBarra(alMover, esPractica = false) {
     alMover(pos);
   };
   let arrastrando = false;
-  barra.addEventListener("pointerdown", (e) => { arrastrando = true; barra.setPointerCapture(e.pointerId); desdeEvento(e); });
+  barra.addEventListener("pointerdown", (e) => {
+    arrastrando = true;
+    barra.setPointerCapture(e.pointerId);
+    alEmpezarArrastre?.();
+    desdeEvento(e);
+  });
   barra.addEventListener("pointermove", (e) => { if (arrastrando) desdeEvento(e); });
-  const soltar = () => { arrastrando = false; };
+  const soltar = () => {
+    if (!arrastrando) return;
+    arrastrando = false;
+    alSoltarArrastre?.();
+  };
   barra.addEventListener("pointerup", soltar);
   barra.addEventListener("pointercancel", soltar);
   pintar();
@@ -105,12 +114,33 @@ export async function presentarPregunta(app, paso) {
 
   const tApp = textosRevision(app.idiomaActual ? app.idiomaActual() : "es").app;
   const [cp, ct] = await Promise.all([armarClip(app, paso.clipPuki, "puki", tApp), armarClip(app, paso.clipTuki, "tuki", tApp)]);
-  const flecha = el("button", { class: "flecha", "aria-label": tApp.continuar, disabled: true });
+  const manoFlecha = el("img", { class: "mano-flecha", src: "media/decision/mano.png", alt: "", "aria-hidden": "true", hidden: true });
+  const flecha = el("button", { class: "flecha", "aria-label": tApp.continuar, disabled: true }, manoFlecha);
   let tocado = false;
   let resuelto = false;
   let espera = null;
+  let timerManoFlecha = null;
   let tiempoActivo = 0;      // ms desde que terminó la primera voz, sin contar pausas
   let marca = null;
+
+  const limpiarTimerManoFlecha = () => {
+    if (timerManoFlecha) {
+      clearTimeout(timerManoFlecha);
+      timerManoFlecha = null;
+    }
+  };
+  const programarManoFlecha = (demoraMs) => {
+    limpiarTimerManoFlecha();
+    if (!tocado || resuelto) return;
+    if (demoraMs <= 0) {
+      manoFlecha.hidden = false;
+      return;
+    }
+    timerManoFlecha = setTimeout(() => {
+      timerManoFlecha = null;
+      if (tocado && !resuelto) manoFlecha.hidden = false;
+    }, demoraMs);
+  };
 
   const resaltar = (pos) => {
     cp.caja.style.setProperty("--brillo", String(Math.max(0, -pos) / 100));
@@ -124,7 +154,17 @@ export async function presentarPregunta(app, paso) {
     P.usoBarra(partida, n, pos);
     resaltar(pos);
     if (espera) espera.reiniciar();
-  }, esPractica);
+    // Respaldo si mantiene presionado sin soltar
+    programarManoFlecha(esPractica ? 450 : 1400);
+  }, esPractica, {
+    alEmpezarArrastre: () => {
+      limpiarTimerManoFlecha();
+      manoFlecha.hidden = true;
+    },
+    alSoltarArrastre: () => {
+      programarManoFlecha(esPractica ? 0 : 650);
+    },
+  });
 
   zona.replaceChildren(el("div", { class: "clips" }, cp.caja, ct.caja), el("div", { class: "fila-barra" }, barra, flecha));
   document.body.classList.add("en-pregunta");
@@ -169,6 +209,8 @@ export async function presentarPregunta(app, paso) {
     const cerrar = (r) => {
       if (resuelto) return;
       resuelto = true;
+      limpiarTimerManoFlecha();
+      zona.classList.remove("narrando-pregunta");
       limpiarDestacado();
       cp.limpiar?.();
       ct.limpiar?.();
@@ -187,6 +229,7 @@ export async function presentarPregunta(app, paso) {
       reanudar() { if (primeraVozTermino && marca === null && !resuelto) marca = performance.now(); espera?.reanudar(); },
     };
     let primeraVozTermino = false;
+    let leyendoPregunta = false;
     app.agregarReloj(reloj);
 
     if (cp.falla || ct.falla) {
@@ -201,7 +244,11 @@ export async function presentarPregunta(app, paso) {
       P.presentar(partida, n);
       app.guardar();
       programarDestacadoVoz();
+      leyendoPregunta = true;
+      zona.classList.add("narrando-pregunta");
       const r = await reproducirVoces(paso.pregunta, app.textosEs);
+      leyendoPregunta = false;
+      zona.classList.remove("narrando-pregunta");
       limpiarDestacado();
       if (resuelto) return;
       if (r && r.falla) {
@@ -235,7 +282,7 @@ export async function presentarPregunta(app, paso) {
     }
 
     const tocarClip = async (quien, dialogo) => {
-      if (resuelto) return;
+      if (resuelto || leyendoPregunta || !primeraVozTermino) return;
       P.toqueClip(partida, n, quien);
       if (espera) espera.reiniciar();
       if (dialogo.length) await reproducirVoces(dialogo, app.textosEs);

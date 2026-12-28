@@ -62,7 +62,7 @@ export default {
  "R08_pregunta": "As outras crianças te chamam para brincar, como fazem com o Tuki? Ou te chamam poucas vezes, como acontece com o Puki?",
  "C4-06_1": "Olha, Tuki, conheço um bom esconderijo. Vamos!",
  "C4-08_1": "O Tuki tem um bom amigo para brincar. O Puki brinca com outras crianças, mas não tem um bom amigo.",
- "R09_pregunta": "Você tem um bom amigo como o Tuki, ou não tem um bom amigo como o Puki?",
+ "R09_pregunta": "Você tem um bom amigo, como o Tuki tem? Ou é como o Puki, que brinca com outras crianças, mas não tem um bom amigo?",
  "C4-09_1": "Um, dois, três…!",
  "C4-12_1": "O Puki acha brincar muito divertido. O Tuki se divertia mais antes. Agora já não se diverte tanto como antes.",
  "R10_pregunta": "Quando você brinca, se parece mais com o Puki, que se diverte muito, ou com o Tuki, que já não se diverte tanto como antes?",

@@ -52,6 +52,17 @@ test("transcripcionDePregunta incluye la introducción completa", () => {
   assert.equal(lineas[lineas.length - 1].texto, es["I-05_1"]);
 });
 
+test("la pregunta 13 sigue hasta la despedida y las demás terminan en su pregunta", () => {
+  assert.equal(tramoDePregunta(pasos, 13).hasta, pasos.length);
+  for (let n = 1; n <= 12; n++) {
+    const ultimo = pasos[tramoDePregunta(pasos, n).hasta - 1];
+    assert.equal(ultimo.tipo, "pregunta");
+    assert.equal(ultimo.numero, n);
+  }
+  const lineas = transcripcionDePregunta(pasos, 13, es, "es");
+  assert.equal(lineas[lineas.length - 1].texto, es["C5-08_1"]);
+});
+
 test("partidaEjemplo produce una partida válida con puntajes por grupo", () => {
   const p = partidaEjemplo(historia);
   assert.equal(p.estado, "terminada");

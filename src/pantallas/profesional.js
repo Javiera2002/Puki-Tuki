@@ -2,14 +2,14 @@
 // Se abre con la pestaña "Evaluación especialistas" o con ?modo=profesional. Después de ver cada pregunta
 // (o al pie de "Resultados"), el profesional responde una ficha de evaluación. "Mis respuestas" las muestra juntas.
 // Las respuestas quedan en el navegador (localStorage). Se apaga con config.modoProfesional = false.
-import { el, mostrar, limpiar } from "./ui.js?v=126";
-import { mostrarInforme } from "./informe.js?v=126";
-import { mostrarReferenciaItems } from "./referencia_items.js?v=126";
-import { config } from "../../config.js?v=126";
-import { TEXTOS_REVISION, textosRevision } from "../../contenido/textos_revision.js?v=126";
-import { preguntasDe } from "../motor/recorrido.js?v=126";
-import * as P from "../datos/partida.js?v=126";
-import { ICONOS, crearBarraSuperior, crearPieAyuda } from "./barra_adulto.js?v=126";
+import { el, mostrar, limpiar } from "./ui.js?v=130";
+import { mostrarInforme } from "./informe.js?v=130";
+import { mostrarReferenciaItems } from "./referencia_items.js?v=130";
+import { config } from "../../config.js?v=130";
+import { TEXTOS_REVISION, textosRevision } from "../../contenido/textos_revision.js?v=130";
+import { preguntasDe } from "../motor/recorrido.js?v=130";
+import * as P from "../datos/partida.js?v=130";
+import { ICONOS, crearBarraSuperior, crearPieAyuda } from "./barra_adulto.js?v=130";
 
 const CLAVE = "puki-tuki-revision-respuestas";
 const CLAVE_ENVIO = "puki-tuki-revision-envio";
@@ -82,7 +82,7 @@ function textoPregunta(app, n) {
 }
 
 // Pasos que se muestran para la pregunta n: desde después de la pregunta anterior
-// (sin pasar a otro capítulo) hasta la pregunta incluida.
+// (sin pasar a otro capítulo) hasta la pregunta incluida. La última pregunta sigue hasta la despedida.
 export function tramoDePregunta(pasos, n) {
   if (n === "intro") {   // la introducción completa, con la práctica de la manzana y el plátano
     const desde = pasos.findIndex((p) => p.capitulo === "intro");
@@ -94,7 +94,8 @@ export function tramoDePregunta(pasos, n) {
   if (iP < 0) return null;
   let desde = iP;
   while (desde > 0 && pasos[desde - 1].tipo !== "pregunta" && pasos[desde - 1].capitulo === pasos[iP].capitulo) desde--;
-  return { desde, hasta: iP + 1 };
+  const esUltima = !pasos.some((p, i) => i > iP && p.tipo === "pregunta");
+  return { desde, hasta: esUltima ? pasos.length : iP + 1 };
 }
 
 // Transcripción ordenada de las escenas que llevan a la pregunta n y la pregunta final.

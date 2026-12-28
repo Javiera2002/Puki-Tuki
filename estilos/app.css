@@ -687,7 +687,11 @@ body.con-subtitulos .clip {
   70% { left: 74%; transform: translate(-35%, 4px) scale(.96); }
 }
 
+.zona-pregunta.narrando-pregunta .clip { cursor: default; }
+
 .flecha, .flecha.lista {
+  position: relative;
+  overflow: visible;
   flex: 0 0 auto;
   width: clamp(96px, 12.5vw, 168px);
   aspect-ratio: 734 / 431;
@@ -700,6 +704,26 @@ body.con-subtitulos .clip {
 .flecha:disabled { filter: grayscale(.65); opacity: .45; cursor: default; }
 .flecha.lista { opacity: 1; animation: invitar 1.6s ease-in-out infinite; }
 @keyframes invitar { 50% { transform: scale(1.06); } }
+
+/* Mano guía sobre la flecha morada después de mover la barra */
+.mano-flecha {
+  position: absolute;
+  top: 46%;
+  left: 52%;
+  width: 54%;
+  min-width: 42px;
+  max-width: 92px;
+  height: auto;
+  pointer-events: none;
+  z-index: 6;
+  transform: translate(-30%, -8%);
+  filter: drop-shadow(0 5px 10px rgba(45, 20, 70, .28));
+  animation: pulsarManoFlecha 1.15s ease-in-out infinite;
+}
+@keyframes pulsarManoFlecha {
+  0%, 100% { transform: translate(-24%, 2%) scale(1); }
+  45% { transform: translate(-34%, -12%) scale(.92); }
+}
 
 /* Menú de Pausa en HTML/CSS con fondo real difuminado */
 .capa-pausa {

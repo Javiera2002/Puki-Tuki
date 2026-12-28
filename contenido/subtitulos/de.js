@@ -62,7 +62,7 @@ export default {
  "R08_pregunta": "Fragen dich die anderen Kinder oft, ob du mitspielen willst, so wie bei Tuki? Oder fragen sie dich nur selten, so wie bei Puki?",
  "C4-06_1": "Schau mal, Tuki, ich kenne ein gutes Versteck. Komm mit!",
  "C4-08_1": "Tuki hat einen guten Freund zum Spielen. Puki spielt mit anderen Kindern, aber einen guten Freund hat er nicht.",
- "R09_pregunta": "Hast du einen guten Freund oder eine gute Freundin, so wie Tuki? Oder hast du keinen guten Freund und keine gute Freundin, so wie Puki?",
+ "R09_pregunta": "Hast du einen guten Freund oder eine gute Freundin, so wie Tuki? Oder bist du wie Puki, der mit anderen Kindern spielt, aber keinen guten Freund hat?",
  "C4-09_1": "Eins, zwei, drei …!",
  "C4-12_1": "Puki hat beim Spielen ganz viel Spaß. Tuki hatte früher mehr Spaß. Jetzt hat er nicht mehr so viel Spaß wie früher.",
  "R10_pregunta": "Hast du beim Spielen ganz viel Spaß, so wie Puki? Oder hast du nicht mehr so viel Spaß wie früher, so wie Tuki?",

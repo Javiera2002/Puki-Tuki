@@ -212,7 +212,7 @@ Pensamiento de Tuki, con frustración y desánimo: No pude hacerlo. Soy malo par
 
 ### Pregunta 9 · SDQ 11
 
-**Voz en off:** ¿Tienes un buen amigo como Tuki, o no tienes un buen amigo como Puki?
+**Voz en off:** ¿Tienes un buen amigo como Tuki, o juegas con otros niños, pero no tienes un buen amigo, como Puki?
 
 *(El compañero 2 se vuelve hacia la pared y se tapa los ojos.)*
 

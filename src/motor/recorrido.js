@@ -1,10 +1,10 @@
 // Recorre los pasos de historia.js con un solo funcionamiento para todos los capítulos.
-import { reproducirEscena } from "../pantallas/escena.js?v=126";
-import { presentarPregunta } from "../pantallas/pregunta.js?v=126";
-import { precargarImagen, precargarAudio, precargarVideo } from "./medios.js?v=126";
-import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS, SONIDOS_ESCENAS } from "../../contenido/medios_listos.js?v=126";
-import * as P from "../datos/partida.js?v=126";
-import { config } from "../../config.js?v=126";
+import { reproducirEscena } from "../pantallas/escena.js?v=130";
+import { presentarPregunta } from "../pantallas/pregunta.js?v=130";
+import { precargarImagen, precargarAudio, precargarVideo } from "./medios.js?v=130";
+import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS, SONIDOS_ESCENAS } from "../../contenido/medios_listos.js?v=130";
+import * as P from "../datos/partida.js?v=130";
+import { config } from "../../config.js?v=130";
 
 function precargarPaso(paso) {
   if (!paso) return;

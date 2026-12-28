@@ -28,6 +28,8 @@ export const config = {
     es: "media/bienvenida/titulo.png",
     en: "media/bienvenida/titulo-en.png",
     pt: "media/bienvenida/titulo-pt.png",
+    de: "media/bienvenida/titulo-de.png",
+    sv: "media/bienvenida/titulo-sv.png",
   },
   // Idiomas que muestran la franja de subtítulos arriba de la escena (vacío porque es, en y pt ya tienen audios propios).
   idiomasConSubtitulos: [],

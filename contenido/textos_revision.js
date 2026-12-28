@@ -1,7 +1,7 @@
 // Textos de la aplicación por idioma: español (es), inglés (en) y portugués (pt). Alemán y sueco están en textos_revision_de_sv.js.
 // Las 4 frases de evaluación y la escala vienen de 03_prototipo/formulario_profesionales_es_en_pt.md.
 // Propuesta: borradores de traducción en inglés y portugués sujetos a revisión por hablantes.
-import { TEXTOS_REVISION_DE_SV } from "./textos_revision_de_sv.js?v=126";
+import { TEXTOS_REVISION_DE_SV } from "./textos_revision_de_sv.js?v=130";
 
 export const TEXTOS_REVISION = {
   es: {

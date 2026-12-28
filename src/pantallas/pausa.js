@@ -1,8 +1,8 @@
 // Panel de pausa en HTML/CSS (traducible) sobre fondo real difuminado, con Puki y Tuki asomados.
-import { el } from "./ui.js?v=126";
-import { alternarSonido, sonidoSilenciado } from "../motor/medios.js?v=126";
-import { abrirCandado } from "./despedida.js?v=126";
-import { textosRevision } from "../../contenido/textos_revision.js?v=126";
+import { el } from "./ui.js?v=130";
+import { alternarSonido, sonidoSilenciado } from "../motor/medios.js?v=130";
+import { abrirCandado } from "./despedida.js?v=130";
+import { textosRevision } from "../../contenido/textos_revision.js?v=130";
 
 export function abrirPausa(app) {
   const capa = document.getElementById("pausa");
@@ -11,7 +11,9 @@ export function abrirPausa(app) {
   const textos = textosRevision(idiomaId);
   const t = textos.pausa;
   const tDespedida = textos.despedida;
-  const tituloPause = idiomaId === "en" || idiomaId === "de"; // "Pause" se escribe igual en los dos
+  const tituloPausaSrc = idiomaId === "sv"
+    ? "media/pausa/titulo-paus.png"
+    : (idiomaId === "en" || idiomaId === "de" ? "media/pausa/titulo-pause.png" : "media/pausa/titulo-pausa.png");
 
   const continuar = el("button", {
     class: "pausa-btn pausa-btn-verde",
@@ -75,7 +77,7 @@ export function abrirPausa(app) {
     el("img", { class: "pausa-personaje puki", src: "media/pausa/puki.png", alt: "" }),
     el("img", {
       class: "pausa-titulo-img",
-      src: tituloPause ? "media/pausa/titulo-pause.png" : "media/pausa/titulo-pausa.png",
+      src: tituloPausaSrc,
       alt: "",
     }),
     el("img", { class: "pausa-personaje tuki", src: "media/pausa/tuki.png", alt: "" }));

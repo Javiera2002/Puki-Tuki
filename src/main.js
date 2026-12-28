@@ -1,19 +1,19 @@
 // Arranque y navegación entre pantallas.
-import { historia } from "../contenido/historia.js?v=126";
-import es from "../contenido/subtitulos/es.js?v=126";
-import { config } from "../config.js?v=126";
-import { textosRevision } from "../contenido/textos_revision.js?v=126";
-import * as M from "./motor/medios.js?v=126";
-import * as A from "./datos/almacen.js?v=126";
-import * as P from "./datos/partida.js?v=126";
-import { descargar } from "./datos/exportar.js?v=126";
-import { aplanar, preguntasDe, correr, indiceContinuar, indiceCapitulo } from "./motor/recorrido.js?v=126";
-import { mostrarBienvenida, mostrarGuardadas } from "./pantallas/bienvenida.js?v=126";
-import { mostrarInicio } from "./pantallas/inicio.js?v=126";
-import { abrirPausa, cerrarPausa } from "./pantallas/pausa.js?v=126";
-import { mostrarDespedida } from "./pantallas/despedida.js?v=126";
-import { aviso, mostrar } from "./pantallas/ui.js?v=126";
-import { mostrarMenuProfesional, tramoDePregunta, mostrarFicha } from "./pantallas/profesional.js?v=126";
+import { historia } from "../contenido/historia.js?v=130";
+import es from "../contenido/subtitulos/es.js?v=130";
+import { config } from "../config.js?v=130";
+import { textosRevision } from "../contenido/textos_revision.js?v=130";
+import * as M from "./motor/medios.js?v=130";
+import * as A from "./datos/almacen.js?v=130";
+import * as P from "./datos/partida.js?v=130";
+import { descargar } from "./datos/exportar.js?v=130";
+import { aplanar, preguntasDe, correr, indiceContinuar, indiceCapitulo } from "./motor/recorrido.js?v=130";
+import { mostrarBienvenida, mostrarGuardadas } from "./pantallas/bienvenida.js?v=130";
+import { mostrarInicio } from "./pantallas/inicio.js?v=130";
+import { abrirPausa, cerrarPausa } from "./pantallas/pausa.js?v=130";
+import { mostrarDespedida } from "./pantallas/despedida.js?v=130";
+import { aviso, mostrar } from "./pantallas/ui.js?v=130";
+import { mostrarMenuProfesional, tramoDePregunta, mostrarFicha } from "./pantallas/profesional.js?v=130";
 
 const CLAVE_IDIOMA = "puki-tuki-idioma";
 const IDIOMAS_VALIDOS = new Set(["es", "en", "pt", "de", "sv"]);
@@ -200,7 +200,7 @@ const app = {
     this.textosIdioma = null;
     if (idioma) {
       try {
-        this.textosIdioma = (await import(`../contenido/subtitulos/${idioma}.js?v=126`)).default;
+        this.textosIdioma = (await import(`../contenido/subtitulos/${idioma}.js?v=130`)).default;
       } catch (e) {
         this.textosIdioma = null;
       }
