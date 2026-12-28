@@ -1,11 +1,11 @@
 // Cuento: capas de video (o imagen/tarjeta provisional), voz en off, subtítulo arriba y controles.
 import { el, aviso } from "./ui.js";
 import { crearEspera } from "../motor/temporizador.js";
-import { reproducirVoces, cargarVideo, cortarVoz, reproducirEfectoEscena, cortarEfectosEscena } from "../motor/medios.js?v=95";
-import { VIDEOS_LISTOS, VIDEOS_CON_SONIDO, VIDEOS_CONTINUOS, IMAGENES_LISTAS, COMPARACIONES_ESCENAS, SONIDOS_ESCENAS } from "../../contenido/medios_listos.js?v=95";
-import * as P from "../datos/partida.js?v=95";
-import { config } from "../../config.js?v=95";
-import { textosRevision } from "../../contenido/textos_revision.js?v=95";
+import { reproducirVoces, cargarVideo, cortarVoz, reproducirEfectoEscena, cortarEfectosEscena } from "../motor/medios.js?v=126";
+import { VIDEOS_LISTOS, VIDEOS_CON_SONIDO, VIDEOS_CONTINUOS, IMAGENES_LISTAS, COMPARACIONES_ESCENAS, SONIDOS_ESCENAS, RETRASO_VOCES } from "../../contenido/medios_listos.js?v=126";
+import * as P from "../datos/partida.js?v=126";
+import { config } from "../../config.js?v=126";
+import { textosRevision } from "../../contenido/textos_revision.js?v=126";
 
 export function tarjetaProvisional(titulo, descripcion, clase = "", etiqueta = "provisional") {
   return el("div", { class: "tarjeta-provisional " + clase },
@@ -13,6 +13,45 @@ export function tarjetaProvisional(titulo, descripcion, clase = "", etiqueta = "
     el("div", { class: "tarjeta-titulo" }, titulo),
     el("div", { class: "tarjeta-desc" }, descripcion || ""),
     el("div", { class: "tarjeta-voz" }));
+}
+
+// Pone la escena nueva encima de la anterior y retira la anterior recién cuando la nueva ya se ve,
+// para que entre una y otra no quede la pantalla vacía (se percibía como parpadeo).
+// La nueva aparece con un fundido corto (config.fundidoEscenasMs) sobre la anterior, sin atrasar la voz.
+async function mostrarEscena(lienzo, nuevo) {
+  const anteriores = [...lienzo.children];
+  const ms = config.fundidoEscenasMs || 0;
+  if (ms && nuevo.animate) nuevo.style.opacity = "0";
+  lienzo.append(nuevo);
+  if (anteriores.length) {
+    const medio = nuevo.matches("video, img") ? nuevo : nuevo.querySelector("video, img");
+    await Promise.race([cuadroVisible(medio), new Promise((res) => setTimeout(res, 400))]);
+  }
+  const retirar = () => anteriores.forEach((n) => n.remove());
+  if (!ms || !nuevo.animate) return retirar();
+  nuevo.style.opacity = "";
+  const fundido = nuevo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: "ease-in-out" });
+  // con reloj propio: si la página está en segundo plano, la animación se detiene y las escenas se acumularían
+  setTimeout(() => { fundido.cancel(); retirar(); }, ms + 20);
+}
+
+function cuadroVisible(medio) {
+  if (!medio) return Promise.resolve();
+  if (medio.tagName === "IMG") return medio.decode().catch(() => {});
+  if (!medio.requestVideoFrameCallback) return new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+  return new Promise((res) => medio.requestVideoFrameCallback(() => requestAnimationFrame(res)));
+}
+
+// Marco que recorta la escena para acercar la imagen a un personaje.
+function marcoConZoom(medio) {
+  medio.className = "medio-zoom";
+  return el("div", { class: "video-escena marco-zoom" }, medio);
+}
+function acercar(medio, quien, foco) {
+  medio.parentElement.classList.remove("foco-puki", "foco-tuki");
+  medio.parentElement.classList.add(`foco-${quien}`);   // borde del color del personaje
+  const mover = (c) => Math.min(0, Math.max(100 - 100 * foco.zoom, 50 - c * foco.zoom));
+  medio.style.transform = `translate(${mover(foco.x)}%, ${mover(foco.y)}%) scale(${foco.zoom})`;
 }
 
 // Devuelve "ok" o "abortada".
@@ -28,12 +67,13 @@ export async function reproducirEscena(app, paso) {
   const conSonido = VIDEOS_CON_SONIDO.has(paso.id);
   const imgSrc = IMAGENES_LISTAS[paso.id];
   const sigueEn = VIDEOS_CONTINUOS[paso.id] || null;
+  const comp = COMPARACIONES_ESCENAS[paso.id];
+  let medioZoom = null;
 
   if (reusaVideo) {
     video = previo;
     delete video.dataset.sigueEn;
   } else {
-    lienzo.replaceChildren();
     if (tieneVideo) {
       video = await cargarVideo(paso.video, { conSonido });
       if (!video) {
@@ -41,17 +81,20 @@ export async function reproducirEscena(app, paso) {
         app.guardar();
         aviso(tApp.errorVideo.replace("{archivo}", paso.video), { cerrarLabel: tApp.cerrarAviso });
         tarjeta = tarjetaProvisional(`${paso.id} · ${paso.titulo}`, tApp.videoNoDisponible, "escena", tApp.provisional);
-        lienzo.append(tarjeta);
+        await mostrarEscena(lienzo, tarjeta);
       } else {
         video.className = "video-escena";
         if (sigueEn) video.dataset.sigueEn = sigueEn;
-        lienzo.append(video);
+        if (comp) medioZoom = video;
+        await mostrarEscena(lienzo, comp ? marcoConZoom(video) : video);
       }
     } else if (imgSrc) {
-      lienzo.append(el("img", { class: "video-escena", src: imgSrc, alt: paso.titulo }));
+      const img = el("img", { class: "video-escena", src: imgSrc, alt: paso.titulo });
+      if (comp) medioZoom = img;
+      await mostrarEscena(lienzo, comp ? marcoConZoom(img) : img);
     } else {
       tarjeta = tarjetaProvisional(`${paso.id} · ${paso.titulo}`, paso.descripcion, "escena", tApp.provisional);
-      lienzo.append(tarjeta);
+      await mostrarEscena(lienzo, tarjeta);
     }
   }
   if (app.sesion.abortada) return "abortada";
@@ -90,31 +133,26 @@ export async function reproducirEscena(app, paso) {
     }
   }
 
-  // Si es una escena de comparación (ej. C1-07, C2-14, C2-17), enfocar suavemente a cada personaje cuando la voz lo nombra.
-  const comp = COMPARACIONES_ESCENAS[paso.id];
-  const elemVisual = lienzo.querySelector(".video-escena");
-  const esperasComp = [];
-  if (comp && elemVisual) {
+  // Escenas de comparación (ej. C1-07, C2-17): la imagen se acerca a cada personaje cuando la voz lo nombra (propuesta).
+  let esperaComp = null;
+  if (comp && medioZoom) {
     const segundo = comp.primero === "puki" ? "tuki" : "puki";
-    elemVisual.classList.add("escena-comparacion", `foco-${comp.primero}`);
-    const e1 = crearEspera(comp.cambioMs / (app.velocidad * (config.velocidadVoces || 1)), () => {
-      elemVisual.classList.remove(`foco-${comp.primero}`);
-      elemVisual.classList.add(`foco-${segundo}`);
-    });
-    const e2 = crearEspera(comp.finMs / (app.velocidad * (config.velocidadVoces || 1)), () => {
-      elemVisual.classList.remove(`foco-${comp.primero}`, `foco-${segundo}`);
-    });
-    app.registrarEspera(e1);
-    app.registrarEspera(e2);
-    esperasComp.push(e1, e2);
+    acercar(medioZoom, comp.primero, comp[comp.primero]);
+    esperaComp = crearEspera(comp.corteMs ? Math.max(0, comp.corteMs - (medioZoom.currentTime || 0) * 1000) / app.velocidad : comp.cambioMs / (app.velocidad * (config.velocidadVoces || 1)), () => acercar(medioZoom, segundo, comp[segundo]));
+    app.registrarEspera(esperaComp);
+  }
+
+  // Pausa breve antes de la voz, para que calce con el movimiento de la boca.
+  if (RETRASO_VOCES[paso.id]) {
+    await Promise.race([pausaFija(RETRASO_VOCES[paso.id]), app.sesion.promesaAborto]);
+    if (app.sesion.abortada) { limpiarSfx(); return "abortada"; }
   }
 
   // Si el video trae su propio diálogo hablado (ej. C1-02), omitir las voces provisionales del navegador.
   const vocesAReproducir = video && conSonido ? paso.voces.filter((v) => !v.provisional) : paso.voces;
   const voces = await reproducirVoces(vocesAReproducir, app.textosEs);
   app.voz = null;
-  esperasComp.forEach((e) => e.cancelar());
-  if (elemVisual) elemVisual.classList.remove("foco-puki", "foco-tuki");
+  if (esperaComp) esperaComp.cancelar();
   if (voces && voces.falla) {
     P.fallaTecnica(app.partida, null, voces.falla);
     app.guardar();

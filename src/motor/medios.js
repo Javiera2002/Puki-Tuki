@@ -1,7 +1,10 @@
 // Voces y videos. Una sola voz a la vez; cada reproducción se comprueba; un archivo final que no
 // carga se reintenta una vez y luego se informa como falla técnica (research.md 4, 5, 13).
 // Si el idioma activo es "en" o "pt", busca primero en media/audio/<idioma>/ y usa español como respaldo.
-import { config } from "../../config.js?v=95";
+import { config } from "../../config.js?v=126";
+
+const IDIOMAS_SOPORTADOS = new Set(["es", "en", "pt", "de", "sv"]);
+const idiomaValido = (id) => (IDIOMAS_SOPORTADOS.has(id) ? id : "es");
 
 let velocidad = 1;
 let silencio = false;
@@ -25,13 +28,13 @@ const oyentes = { subtitulo: () => {}, bloqueo: async () => {} };
 
 export function fijarVelocidad(v) { velocidad = v; }
 export function velocidadBaseVoz(idioma = idiomaAudio) {
-  const lang = (idioma === "en" || idioma === "pt") ? idioma : "es";
+  const lang = idiomaValido(idioma);
   const porIdioma = config.velocidadVocesPorIdioma;
   if (porIdioma && typeof porIdioma[lang] === "number") return porIdioma[lang];
   return config.velocidadVoces || 1;
 }
 export function fijarIdiomaAudio(idioma) {
-  idiomaAudio = (idioma === "en" || idioma === "pt") ? idioma : "es";
+  idiomaAudio = idiomaValido(idioma);
 }
 export function idiomaAudioActual() { return idiomaAudio; }
 export function fijarGeneroAudio(genero) {
@@ -41,7 +44,7 @@ export function generoAudioActual() { return generoAudio; }
 
 export function rutasAudio(src, idioma = idiomaAudio, genero = generoAudio) {
   if (!src || !src.startsWith("media/audio/") || src.startsWith("media/audio/sfx/")) return src ? [src] : [];
-  const lang = (idioma === "en" || idioma === "pt") ? idioma : "es";
+  const lang = idiomaValido(idioma);
   const esNina = genero === "f";
   const rutas = [];
   if (lang === "es") {
@@ -59,8 +62,9 @@ export function rutasAudio(src, idioma = idiomaAudio, genero = generoAudio) {
     rutas.push(src);
     return [...new Set(rutas)];
   }
-  // Inglés es neutro en género
-  if (!src.startsWith("media/audio/en/")) rutas.push(src.replace(/^media\/audio\//, "media/audio/en/"));
+  // Inglés, alemán y sueco son neutros en género
+  const prefijo = `media/audio/${lang}/`;
+  if (!src.startsWith(prefijo)) rutas.push(src.replace(/^media\/audio\//, prefijo));
   rutas.push(src);
   return [...new Set(rutas)];
 }
@@ -272,7 +276,7 @@ export function precargarAudio(src) {
   } catch (e) {}
 }
 
-const VERSION_MEDIOS = "94";
+const VERSION_MEDIOS = "125";
 function urlVideo(src) {
   if (!src || src.includes("?")) return src;
   return `${src}?v=${VERSION_MEDIOS}`;

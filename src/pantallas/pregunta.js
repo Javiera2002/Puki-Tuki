@@ -1,13 +1,13 @@
 // Pregunta: dos clips en bucle (Puki izquierda, Tuki derecha), barra libre y flecha.
 // Espera de 40 s después de cada presentación; una repetición; luego "sin respuesta".
-import { config } from "../../config.js?v=95";
+import { config } from "../../config.js?v=126";
 import { el, esperar, aviso } from "./ui.js";
 import { crearEspera } from "../motor/temporizador.js";
-import { reproducirVoces, cortarVoz, cargarVideo, reproducirEfecto } from "../motor/medios.js?v=95";
-import { tarjetaProvisional } from "./escena.js?v=95";
-import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS, TIMING_PREGUNTAS } from "../../contenido/medios_listos.js?v=95";
-import { textosRevision } from "../../contenido/textos_revision.js?v=95";
-import * as P from "../datos/partida.js?v=95";
+import { reproducirVoces, cortarVoz, cargarVideo, reproducirEfecto } from "../motor/medios.js?v=126";
+import { tarjetaProvisional } from "./escena.js?v=126";
+import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS, TIMING_PREGUNTAS } from "../../contenido/medios_listos.js?v=126";
+import { textosRevision } from "../../contenido/textos_revision.js?v=126";
+import * as P from "../datos/partida.js?v=126";
 
 function idDeClip(ruta) {
   return ruta.split("/").pop().replace(/\.mp4$/i, "");
@@ -128,6 +128,7 @@ export async function presentarPregunta(app, paso) {
 
   zona.replaceChildren(el("div", { class: "clips" }, cp.caja, ct.caja), el("div", { class: "fila-barra" }, barra, flecha));
   document.body.classList.add("en-pregunta");
+  escenario.replaceChildren();
   escenario.classList.remove("desvanecer");
 
   return new Promise((resolver) => {

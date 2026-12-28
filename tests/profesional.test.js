@@ -134,10 +134,29 @@ test("textos_revision tiene las mismas claves en es, en y pt y no usa comillas a
       assert.deepEqual(Object.keys(t[sec]).sort(), Object.keys(TEXTOS_REVISION.es[sec]).sort(), `claves de ${sec} en ${lang}`);
     }
     assert.equal(Object.keys(t.informe.contenidosLargos).length, 13);
+    assert.deepEqual(
+      Object.keys(t.informe.contenidosInformante).sort(),
+      Object.keys(t.informe.contenidos).sort(),
+      `claves contenidosInformante en ${lang}`,
+    );
     assert.equal(t.frases.length, 4);
     assert.equal(t.frasesDashboard.length, 2);
     assert.equal(t.escala.length, 5);
     const serializado = JSON.stringify(t);
     assert.ok(!serializado.includes("«") && !serializado.includes("»"), `comillas angulares en ${lang}`);
+  }
+});
+
+test("alemán y sueco tienen los mismos textos que español, salvo los ítems oficiales por copiar", () => {
+  const plano = (o, p = "") => (o && typeof o === "object")
+    ? Object.entries(o).flatMap(([k, v]) => plano(v, `${p}.${k}`)) : [[p, o]];
+  const marcas = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join();
+  const es = plano(TEXTOS_REVISION.es).filter(([k]) => !/contenidos(Largos|Informante)/.test(k));
+  for (const lang of ["de", "sv"]) {
+    const t = Object.fromEntries(plano(textosRevision(lang)));
+    for (const [k, v] of es) {
+      assert.ok(t[k], `falta ${k} en ${lang}`);
+      assert.equal(marcas(t[k]), marcas(v), `marcas de ${k} en ${lang}`);
+    }
   }
 });

@@ -238,7 +238,7 @@ texto traducido (portugués o inglés). El audio queda en español.
   si la última partida está en pausa); un botón para probar el sonido; el idioma de los subtítulos (ninguno,
   portugués o inglés); el botón «Revisión (profesionales)» (FR-015); «Partidas guardadas» (se abre manteniendo
   presionado), para ver el informe y descargar el JSON de cualquier partida, también
-  incompleta; y dos campos opcionales: quién prueba y edad del niño. No se pide el nombre del niño.
+  incompleta; y los datos del niño (FR-019). No se pide el nombre del profesional.
 - **FR-003**: El inicio infantil muestra a Puki y Tuki y un play grande, sin texto.
 - **FR-004**: En cada pregunta, dos clips grandes a la vez, Puki a la izquierda y Tuki a la
   derecha, en bucle y sin sonido. Tocar un clip vuelve a reproducir el diálogo del guion de
@@ -312,8 +312,18 @@ texto traducido (portugués o inglés). El audio queda en español.
   termina su voz (`msTrasVoz`) y, si no tiene voz, después de 3 s (`msEscenaSinVoz`); ambos
   tiempos son **propuesta** y se ajustan en `config.js`.
 
+- **FR-019** (por programar): Al empezar una partida el profesional registra el nombre del niño y, si
+  quiere, su edad y curso. Cada niño tiene una ficha con sus partidas, sus resultados y un campo de
+  observaciones escrito por el profesional. El nombre queda guardado en el dispositivo.
+  **Propuesta**: el nombre y las observaciones no van en el JSON, que identifica la partida por su código.
+- **FR-020** (**propuesta**, por programar): La ficha muestra aparte lo que respondió cada informante
+  (niño, familia y profesor), sin promediarlos. El adulto responde la versión del SDQ para padres o
+  profesores, no el cuento. Su cuestionario se agrega adjuntando el papel y anotando sus puntajes, o con un
+  link a la plataforma oficial. Responder el SDQ dentro de la app requiere autorización previa de Youthinmind.
+
 ### Key Entities
 
+- **Niño** (por programar): nombre, edad, curso, observaciones y sus partidas.
 - **Partida**: cada vez que se juega el cuento. Código propio, estado (en curso, en pausa,
   terminada o terminada antes), marca de revisión si corresponde, datos de la bienvenida y
   progreso.
@@ -386,9 +396,9 @@ el comité de ética.
 
 ### Decisión E — Contenido del JSON
 
-Archivo `puki-tuki_<código>_<fecha>.json`, sin el nombre del niño.
+Archivo `puki-tuki_<código>_<fecha>.json`. **Propuesta**: sin el nombre del niño ni las observaciones.
 
-1. **Partida**: código, quién prueba, edad, modo revisión, inicio, fin,
+1. **Partida**: código, edad, modo revisión, inicio, fin,
    estado, idioma de subtítulos, versión del guion y de la app, tamaño y orientación de
    pantalla, si los videos eran provisionales.
 2. **Práctica**: posición, tiempo y repeticiones.

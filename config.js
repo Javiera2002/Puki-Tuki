@@ -14,6 +14,8 @@ export const config = {
     es: 1.2,
     en: 1,
     pt: 1,
+    de: 1,
+    sv: 1,
   },
   // Correo de destino para "Enviar mis respuestas" en la pantalla de revisión (propuesta). Si está vacío, el botón no aparece.
   correoRevision: "prototipo.autorreporte@gmail.com",
@@ -41,6 +43,7 @@ export const config = {
   sonidoConfirmar: "media/audio/pop_confirmar.wav",          // pop suave al confirmar respuesta con la flecha (propuesta)
   // Escenas del guion que la app no muestra. C4-11 repetía a Tuki caminando triste antes de la voz en off de C4-12 (15-12); C5-04 repetía antes de C5-05 (15-12); C5-09 repetía la pantalla final (28-11).
   escenasOmitidas: ["C4-11", "C5-04", "C5-09"],
+  fundidoEscenasMs: 400,     // fundido entre una escena y la siguiente (propuesta)
   transicionMs: 500,         // fundido entre la escena y los clips
   caracteresPorSegundo: 13,  // para estimar la duración de una voz provisional
 };

@@ -54,7 +54,7 @@ la spec; `grupo` coincide con el primer ítem.
 | Campo | Qué es |
 |---|---|
 | `codigo` | `PT-AAAAMMDD-HHMM-XXXX`, generado por la app |
-| `quienPrueba` | Texto opcional |
+| `quienPrueba` | Texto opcional. Sale al programar la ficha del niño (FR-019) |
 | `edad` | Número opcional (4 a 7) |
 | `revision` | `{capitulo, velocidad}` o `null` |
 | `idiomaSubtitulos` | `null`, `pt` o `en` |

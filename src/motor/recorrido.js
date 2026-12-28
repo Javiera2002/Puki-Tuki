@@ -1,10 +1,10 @@
 // Recorre los pasos de historia.js con un solo funcionamiento para todos los capítulos.
-import { reproducirEscena } from "../pantallas/escena.js?v=95";
-import { presentarPregunta } from "../pantallas/pregunta.js?v=95";
-import { precargarImagen, precargarAudio, precargarVideo } from "./medios.js?v=95";
-import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS, SONIDOS_ESCENAS } from "../../contenido/medios_listos.js?v=95";
-import * as P from "../datos/partida.js?v=95";
-import { config } from "../../config.js?v=95";
+import { reproducirEscena } from "../pantallas/escena.js?v=126";
+import { presentarPregunta } from "../pantallas/pregunta.js?v=126";
+import { precargarImagen, precargarAudio, precargarVideo } from "./medios.js?v=126";
+import { VIDEOS_LISTOS, IMAGENES_LISTAS, BURBUJAS_CLIPS, SONIDOS_ESCENAS } from "../../contenido/medios_listos.js?v=126";
+import * as P from "../datos/partida.js?v=126";
+import { config } from "../../config.js?v=126";
 
 function precargarPaso(paso) {
   if (!paso) return;
@@ -63,6 +63,7 @@ export function indiceCapitulo(pasos, capitulo) {
 // Devuelve "terminada" o "abortada".
 export async function correr(app, desde, hasta = Infinity) {
   const pasos = app.pasos;
+  document.getElementById("escenario").replaceChildren();   // que no asome la última escena de un recorrido anterior
   for (let i = desde; i < pasos.length && i < hasta; i++) {
     if (app.sesion.abortada) return "abortada";
     const paso = pasos[i];

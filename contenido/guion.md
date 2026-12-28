@@ -264,7 +264,7 @@ Pensamiento de Tuki, con frustración y desánimo: No pude hacerlo. Soy malo par
 
 *(Las miradas, las risas y la reacción de Tuki permiten entender lo que ocurre. Después de responder, el compañero 1 se acerca a Tuki y se queda a su lado. Suena el timbre.)*
 
-**Compañero 1:** Vamos, Tuki.
+**Compañero 1:** Tranquilo, Tuki. Vamos.
 
 *(Tuki y el compañero 1 vuelven juntos a la sala. El capítulo termina con una vista del patio al finalizar el recreo.)*
 

@@ -1,7 +1,9 @@
-// Hoja de referencia de ítems originales (SDQ y PSC-17-Y) y sus 2 fuentes originales, traducible a ES, EN y PT.
-import { el, mostrar, limpiar } from "./ui.js?v=95";
-import { config } from "../../config.js?v=95";
-import { textosRevision } from "../../contenido/textos_revision.js?v=95";
+// Hoja de referencia de ítems originales (SDQ y PSC-17-Y) y sus 2 fuentes originales, en los cinco idiomas.
+// Los ítems del SDQ son el texto oficial sin cambios (© Robert Goodman, 2005). Fuentes: 03_prototipo/instrumentos_oficiales.
+import { el, mostrar, limpiar } from "./ui.js?v=126";
+import { config } from "../../config.js?v=126";
+import { textosRevision } from "../../contenido/textos_revision.js?v=126";
+import { ICONOS, crearBarraSuperior, crearPieAyuda } from "./barra_adulto.js?v=126";
 
 export const ITEMS_SDQ_ORIGINALES = [
   {
@@ -11,7 +13,9 @@ export const ITEMS_SDQ_ORIGINALES = [
     texto: {
       es: "Suelo tener muchos dolores de cabeza, estómago o náuseas",
       en: "I get a lot of headaches, stomach-aches or sickness",
-      pt: "Muitas vezes tenho dor de cabeça, dor de barriga ou enjoo",
+      pt: "Muitas vezes tenho dor de cabeça, dor de barriga ou enjôo",
+      de: "Ich habe häufig Kopfschmerzen oder Bauchschmerzen; mir wird oft schlecht",
+      sv: "Jag har ofta huvudvärk, ont i magen eller illamående",
     },
   },
   {
@@ -21,7 +25,9 @@ export const ITEMS_SDQ_ORIGINALES = [
     texto: {
       es: "Prefiero estar solo/a que con gente de mi edad",
       en: "I am usually on my own. I generally play alone or keep to myself",
-      pt: "Eu fico muito sozinho(a). Geralmente brinco sozinho(a) ou fico na minha",
+      pt: "Eu estou quase sempre sozinho. Eu geralmente jogo sozinho ou fico na minha",
+      de: "Ich bin meistens für mich alleine; ich beschäftige mich lieber mit mir selbst",
+      sv: "Jag är ofta för mig själv. Jag gör oftast saker ensam",
     },
   },
   {
@@ -31,7 +37,9 @@ export const ITEMS_SDQ_ORIGINALES = [
     texto: {
       es: "A menudo estoy preocupado/a",
       en: "I worry a lot",
-      pt: "Eu me preocupo muito",
+      pt: "Tenho muitas preocupações, muitas vezes pareço preocupado com tudo",
+      de: "Ich mache mir häufig Sorgen",
+      sv: "Jag oroar mig mycket",
     },
   },
   {
@@ -41,7 +49,9 @@ export const ITEMS_SDQ_ORIGINALES = [
     texto: {
       es: "Tengo un/a buen/a amigo/a por lo menos",
       en: "I have one good friend or more",
-      pt: "Tenho pelo menos um bom amigo ou uma boa amiga",
+      pt: "Eu tenho pelo menos um bom amigo ou amiga",
+      de: "Ich habe einen oder mehrere gute Freunde oder Freundinnen",
+      sv: "Jag har en eller flera kompisar",
     },
   },
   {
@@ -51,7 +61,9 @@ export const ITEMS_SDQ_ORIGINALES = [
     texto: {
       es: "Me siento a menudo triste, desanimado o con ganas de llorar",
       en: "I am often unhappy, down-hearted or tearful",
-      pt: "Muitas vezes me sinto triste, desanimado(a) ou com vontade de chorar",
+      pt: "Frequentemente estou chateado, desanimado ou choroso",
+      de: "Ich bin oft unglücklich oder niedergeschlagen; ich muss häufig weinen",
+      sv: "Jag är ofta ledsen, nedstämd eller gråtfärdig",
     },
   },
   {
@@ -61,7 +73,9 @@ export const ITEMS_SDQ_ORIGINALES = [
     texto: {
       es: "Por lo general caigo bien a la otra gente de mi edad",
       en: "Other people my age generally like me",
-      pt: "Em geral, outros jovens da minha idade gostam de mim",
+      pt: "Em geral, os outros jovens gostam de mim",
+      de: "Im Allgemeinen bin ich bei Gleichaltrigen beliebt",
+      sv: "Jämnåriga verkar gilla mig för det mesta",
     },
   },
   {
@@ -71,7 +85,9 @@ export const ITEMS_SDQ_ORIGINALES = [
     texto: {
       es: "Me pongo nervioso/a con las situaciones nuevas, fácilmente pierdo la confianza en mí mismo/a",
       en: "I am nervous in new situations. I easily lose confidence",
-      pt: "Fico nervoso(a) em situações novas e perco facilmente a confiança em mim mesmo(a)",
+      pt: "Fico nervoso quando tenho que fazer alguma coisa diferente, facilmente perco a confiança em mim mesmo",
+      de: "Neue Situationen machen mich nervös; ich verliere leicht das Selbstvertrauen",
+      sv: "Jag blir nervös i nya situationer. Jag blir lätt osäker",
     },
   },
   {
@@ -81,7 +97,9 @@ export const ITEMS_SDQ_ORIGINALES = [
     texto: {
       es: "Otra gente de mi edad se mete conmigo o se burla de mí",
       en: "Other children or young people pick on me or bully me",
-      pt: "Outras crianças ou jovens me perseguem ou caçoam de mim",
+      pt: "Os outros jovens me pertubam, 'pegam no pé'",
+      de: "Ich werde von anderen gehänselt oder schikaniert",
+      sv: "Andra barn eller ungdomar retar eller mobbar mig",
     },
   },
   {
@@ -91,7 +109,9 @@ export const ITEMS_SDQ_ORIGINALES = [
     texto: {
       es: "Me llevo mejor con adultos que con otros de mi edad",
       en: "I get on better with adults than with people my own age",
-      pt: "Me dou melhor com adultos do que com pessoas da minha idade",
+      pt: "Eu me dou melhor com os adultos do que com pessoas da minha idade",
+      de: "Ich komme besser mit Erwachsenen aus als mit Gleichaltrigen",
+      sv: "Jag kommer bättre överens med vuxna än med jämnåriga",
     },
   },
   {
@@ -101,7 +121,9 @@ export const ITEMS_SDQ_ORIGINALES = [
     texto: {
       es: "Tengo muchos miedos, me asusto fácilmente",
       en: "I have many fears, I am easily scared",
-      pt: "Tenho muitos medos, assusto-me facilmente",
+      pt: "Eu sinto muito medo, eu me assusto facilmente",
+      de: "Ich habe viele Ängste; ich fürchte mich leicht",
+      sv: "Jag är rädd för mycket, jag är lättskrämd",
     },
   },
 ];
@@ -114,7 +136,9 @@ export const ITEMS_PSC_ORIGINALES = [
     texto: {
       es: "Te sientes triste, infeliz",
       en: "Feel sad, unhappy",
-      pt: "Sente-se triste, infeliz",
+      pt: "Se sente triste, infeliz",
+      de: "Fühlst dich traurig, unglücklich",
+      sv: "Känner dig ledsen, olycklig",
     },
   },
   {
@@ -123,7 +147,9 @@ export const ITEMS_PSC_ORIGINALES = [
     texto: {
       es: "Te sientes sin esperanzas",
       en: "Feel hopeless",
-      pt: "Sente-se sem esperança",
+      pt: "Se sente sem esperança",
+      de: "Fühlst dich hoffnungslos",
+      sv: "Känner hopplöshet",
     },
   },
   {
@@ -132,16 +158,20 @@ export const ITEMS_PSC_ORIGINALES = [
     texto: {
       es: "Te criticas a ti mismo(a)",
       en: "Down on yourself",
-      pt: "Critica a si mesmo(a)",
+      pt: "Se sente desanimado, para baixo",
+      de: "Machst dich selbst schlecht",
+      sv: "Nedvärderar dig själv",
     },
   },
   {
     codigo: "PSC-17 11",
     pregunta: 10,
     texto: {
-      es: "Parece que te diviertes menos que antes",
+      es: "Parece que te diviertes menos",
       en: "Seem to be having less fun",
-      pt: "Parece que se diverte menos do que antes",
+      pt: "Parece estar se divertindo menos",
+      de: "Scheinst weniger Spaß zu haben",
+      sv: "Verkar ha mindre roligt",
     },
   },
   {
@@ -151,7 +181,9 @@ export const ITEMS_PSC_ORIGINALES = [
     texto: {
       es: "Te preocupas mucho",
       en: "Worry a lot",
-      pt: "Preocupa-se muito",
+      pt: "Se preocupa demais",
+      de: "Machst dir viele Sorgen",
+      sv: "Oroar dig mycket",
     },
   },
 ];
@@ -184,12 +216,12 @@ export function mostrarReferenciaItems(app, alVolver, opciones = {}) {
     el("td", { class: "col-item" }, item.codigo),
     el("td", {}, el("span", { class: `ref-grupo-tag ref-grupo-${item.grupo}` },
       item.grupo === "sdq_emocional" ? t.subEmocional : t.subPares)),
-    el("td", { class: "ref-texto-original" }, item.texto[idioma] || item.texto.es),
+    el("td", { class: "ref-texto-original" }, item.texto[idioma] || item.texto.en),
     el("td", { class: "ref-pregunta-col" }, `${textos.preguntaPrefijo} ${item.pregunta}`)));
 
   const filasPsc = ITEMS_PSC_ORIGINALES.map((item) => el("tr", {},
     el("td", { class: "col-item" }, item.codigo),
-    el("td", { class: "ref-texto-original" }, item.texto[idioma] || item.texto.es),
+    el("td", { class: "ref-texto-original" }, item.texto[idioma] || item.texto.en),
     el("td", { class: "ref-pregunta-col" },
       item.juntoA
         ? `${textos.preguntaPrefijo} ${item.pregunta} (${t.juntoA} ${item.juntoA})`
@@ -208,40 +240,69 @@ export function mostrarReferenciaItems(app, alVolver, opciones = {}) {
           ]
         : []))));
 
-  const tarjeta = el("section", { class: "informe-caja ref-caja" },
-    el("div", { class: "informe-cabecera" },
-      el("img", { class: "informe-logo", src: logoSrc, alt: textos.app.tituloPagina }),
-      el("div", { class: "informe-titulo-wrap" },
-        el("h2", { class: "informe-titulo" }, t.titulo),
-        el("p", { class: "ficha-pregunta" }, t.intro))),
-    el("h3", { class: "informe-subtitulo" }, t.sdqTitulo),
-    el("p", { class: "ref-desc" }, t.sdqDesc),
-    el("p", { class: "ref-escala" }, t.sdqEscala),
-    el("div", { class: "tabla-marco" },
-      el("table", { class: "tabla ref-tabla" },
-        el("tr", {},
-          el("th", {}, t.colItemSdq),
-          el("th", {}, t.colSubescala),
-          el("th", { class: "ref-col-texto" }, t.colTextoOriginal),
-          el("th", {}, t.colPreguntaProto)),
-        ...filasSdq)),
-    el("h3", { class: "informe-subtitulo" }, t.pscTitulo),
-    el("p", { class: "ref-desc" }, t.pscDesc),
-    el("p", { class: "ref-escala" }, t.pscEscala),
-    el("div", { class: "tabla-marco" },
-      el("table", { class: "tabla ref-tabla" },
-        el("tr", {},
-          el("th", {}, t.colItemPsc),
-          el("th", { class: "ref-col-texto" }, t.colTextoOriginal),
-          el("th", {}, t.colPreguntaProto)),
-        ...filasPsc)),
-    el("h3", { class: "informe-subtitulo" }, t.referenciasTitulo),
-    listaRefs,
-    el("p", { class: "nota ref-nota-derechos" }, t.notaDerechos),
-    el("div", { class: "fila informe-acciones no-imprimir" },
-      el("button", { type: "button", class: "btn-informe morado", onclick: () => window.print() }, t.imprimirPdf),
-      el("button", { type: "button", class: "btn-informe crema", onclick: alVolver }, t.volver)));
+  const topbar = crearBarraSuperior(app, {
+    tabActiva: app?.profesional ? "especialistas" : "ninos",
+    alCambiarIdioma: () => mostrarReferenciaItems(app, alVolver, { ...opciones, idioma: app.idiomaActual() }),
+  });
 
+  const tarjeta = el("div", { class: "ad-shell" },
+    topbar,
+    el("div", { class: "ad-vista" },
+      el("div", { class: "ad-sub-topbar no-imprimir" },
+        el("button", { type: "button", class: "ad-btn-back", onclick: alVolver },
+          ICONOS.volver(),
+          el("span", {}, t.volver)),
+        el("button", { type: "button", class: "ad-btn-csv", onclick: () => window.print() },
+          ICONOS.impresora(),
+          el("span", {}, t.imprimirPdf))),
+      el("section", { class: "ad-ref-page ref-caja" },
+        el("header", { class: "ad-ref-hero" },
+          el("div", { class: "ad-ref-hero-texto" },
+            el("h2", { class: "ad-ref-titulo" }, t.titulo),
+            el("p", { class: "ad-ref-intro" }, t.intro)),
+          el("img", { class: "ad-ref-logo", src: logoSrc, alt: textos.app.tituloPagina })),
+        el("article", { class: "ad-ref-bloque" },
+          el("h3", { class: "ad-ref-subtitulo" }, t.sdqTitulo),
+          el("p", { class: "ref-desc" }, t.sdqDesc),
+          el("div", { class: "ref-escala" }, t.sdqEscala),
+          el("div", { class: "ad-items-wrap ad-ref-tabla-wrap" },
+            el("table", { class: "ad-items-table ref-tabla" },
+              el("thead", {},
+                el("tr", {},
+                  el("th", {}, t.colItemSdq),
+                  el("th", {}, t.colSubescala),
+                  el("th", { class: "ref-col-texto" }, t.colTextoOriginal),
+                  el("th", {}, t.colPreguntaProto))),
+              el("tbody", {}, ...filasSdq))),
+          el("p", { class: "ref-desc" }, t.sdqFuente, " ",
+            el("a", { class: "ref-doi-enlace", href: t.sdqEnlaceUrl, target: "_blank", rel: "noopener noreferrer" }, t.sdqEnlaceTexto))),
+        el("article", { class: "ad-ref-bloque" },
+          el("h3", { class: "ad-ref-subtitulo" }, t.pscTitulo),
+          el("p", { class: "ref-desc" }, t.pscDesc),
+          el("div", { class: "ref-escala" }, t.pscEscala),
+          el("div", { class: "ad-items-wrap ad-ref-tabla-wrap" },
+            el("table", { class: "ad-items-table ref-tabla" },
+              el("thead", {},
+                el("tr", {},
+                  el("th", {}, t.colItemPsc),
+                  el("th", { class: "ref-col-texto" }, t.colTextoPsc),
+                  el("th", {}, t.colPreguntaProto))),
+              el("tbody", {}, ...filasPsc))),
+          el("p", { class: "ref-desc" }, t.pscFuente, " ",
+            el("a", { class: "ref-doi-enlace", href: t.pscEnlaceUrl, target: "_blank", rel: "noopener noreferrer" }, t.pscEnlaceTexto))),
+        el("article", { class: "ad-ref-bloque ad-ref-biblio-card" },
+          el("h3", { class: "ad-ref-subtitulo" }, t.referenciasTitulo),
+          listaRefs,
+          el("p", { class: "ref-nota-derechos" }, t.notaDerechos)),
+        el("div", { class: "ad-acc-bar no-imprimir" },
+          el("button", { type: "button", class: "ad-btn-back", onclick: alVolver },
+            ICONOS.volver(),
+            el("span", {}, t.volver)),
+          el("button", { type: "button", class: "ad-btn-csv", onclick: () => window.print() },
+            ICONOS.impresora(),
+            el("span", {}, t.imprimirPdf))))));
+
+  tarjeta.append(crearPieAyuda(app));
   c.append(tarjeta);
   c.scrollTop = 0;
   mostrar("guardadas");

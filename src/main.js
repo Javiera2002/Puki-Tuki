@@ -1,27 +1,46 @@
 // Arranque y navegación entre pantallas.
-import { historia } from "../contenido/historia.js?v=95";
-import es from "../contenido/subtitulos/es.js?v=95";
-import { config } from "../config.js?v=95";
-import { textosRevision } from "../contenido/textos_revision.js?v=95";
-import * as M from "./motor/medios.js?v=95";
-import * as A from "./datos/almacen.js";
-import * as P from "./datos/partida.js?v=95";
-import { descargar } from "./datos/exportar.js";
-import { aplanar, preguntasDe, correr, indiceContinuar, indiceCapitulo } from "./motor/recorrido.js?v=95";
-import { mostrarBienvenida } from "./pantallas/bienvenida.js?v=95";
-import { mostrarInicio } from "./pantallas/inicio.js?v=95";
-import { abrirPausa, cerrarPausa } from "./pantallas/pausa.js?v=95";
-import { mostrarDespedida } from "./pantallas/despedida.js?v=95";
-import { aviso, mostrar } from "./pantallas/ui.js?v=95";
-import { mostrarMenuProfesional, tramoDePregunta, mostrarFicha } from "./pantallas/profesional.js?v=95";
+import { historia } from "../contenido/historia.js?v=126";
+import es from "../contenido/subtitulos/es.js?v=126";
+import { config } from "../config.js?v=126";
+import { textosRevision } from "../contenido/textos_revision.js?v=126";
+import * as M from "./motor/medios.js?v=126";
+import * as A from "./datos/almacen.js?v=126";
+import * as P from "./datos/partida.js?v=126";
+import { descargar } from "./datos/exportar.js?v=126";
+import { aplanar, preguntasDe, correr, indiceContinuar, indiceCapitulo } from "./motor/recorrido.js?v=126";
+import { mostrarBienvenida, mostrarGuardadas } from "./pantallas/bienvenida.js?v=126";
+import { mostrarInicio } from "./pantallas/inicio.js?v=126";
+import { abrirPausa, cerrarPausa } from "./pantallas/pausa.js?v=126";
+import { mostrarDespedida } from "./pantallas/despedida.js?v=126";
+import { aviso, mostrar } from "./pantallas/ui.js?v=126";
+import { mostrarMenuProfesional, tramoDePregunta, mostrarFicha } from "./pantallas/profesional.js?v=126";
+
+const CLAVE_IDIOMA = "puki-tuki-idioma";
+const IDIOMAS_VALIDOS = new Set(["es", "en", "pt", "de", "sv"]);
+
+function leerIdiomaInicial() {
+  const params = new URLSearchParams(location.search);
+  const deUrl = (params.get("idioma") || params.get("lang") || "").trim().toLowerCase();
+  if (IDIOMAS_VALIDOS.has(deUrl)) {
+    try { localStorage.setItem(CLAVE_IDIOMA, deUrl); } catch (e) {}
+    return deUrl === "es" ? null : deUrl;
+  }
+  try {
+    const guardado = (localStorage.getItem(CLAVE_IDIOMA) || "").trim().toLowerCase();
+    if (IDIOMAS_VALIDOS.has(guardado)) return guardado === "es" ? null : guardado;
+  } catch (e) {}
+  return null;
+}
+
+const idiomaInicial = leerIdiomaInicial();
 
 const app = {
   historia,
   pasos: aplanar(historia),
   textosEs: es,
   textosIdioma: null,
-  idioma: null,
-  idiomaRevision: null,
+  idioma: idiomaInicial,
+  idiomaRevision: idiomaInicial,
   generoNino: "m",
   partida: null,
   sesion: null,
@@ -65,8 +84,36 @@ const app = {
   async cambiarIdioma(idioma) {
     this.idioma = idioma || null;
     this.idiomaRevision = this.idioma;
+    try { localStorage.setItem(CLAVE_IDIOMA, this.idioma || "es"); } catch (e) {}
     this.aplicarIdiomaDocumento();
+    this.actualizarBotonEvaluarAhora();
     await this.cargarIdioma(this.idioma);
+  },
+
+  actualizarBotonEvaluarAhora() {
+    const btn = document.getElementById("boton-evaluar-ahora");
+    if (!btn) return;
+    const visible = Boolean(this.enCuento && this.profesional && this.preguntaRevision != null);
+    btn.hidden = !visible;
+    if (visible) {
+      btn.textContent = textosRevision(this.idiomaActual()).irDirectoEvaluarCorto;
+    }
+  },
+
+  saltarAFichaRevision() {
+    if (!this.profesional || this.preguntaRevision == null) return;
+    const preg = this.preguntaRevision;
+    this.sesion?.abortar();
+    M.cortarVoz();
+    M.cortarEfectosEscena();
+    M.reanudarTodo();
+    this.enPausa = false;
+    this.enCuento = false;
+    this.actualizarBotonEvaluarAhora();
+    cerrarPausa();
+    this.velocidad = 1;
+    M.fijarVelocidad(1);
+    mostrarFicha(this, preg);
   },
 
   guardar() {
@@ -123,6 +170,7 @@ const app = {
     M.reanudarTodo();
     this.enPausa = false;
     this.enCuento = false;
+    this.actualizarBotonEvaluarAhora();
     cerrarPausa();
     this.guardar();
     this.irBienvenida();
@@ -135,6 +183,7 @@ const app = {
     M.reanudarTodo();
     this.enPausa = false;
     this.enCuento = false;
+    this.actualizarBotonEvaluarAhora();
     cerrarPausa();
     if (this.profesional) return this.irBienvenida();
     P.terminarAntes(this.partida);
@@ -151,7 +200,7 @@ const app = {
     this.textosIdioma = null;
     if (idioma) {
       try {
-        this.textosIdioma = (await import(`../contenido/subtitulos/${idioma}.js?v=95`)).default;
+        this.textosIdioma = (await import(`../contenido/subtitulos/${idioma}.js?v=126`)).default;
       } catch (e) {
         this.textosIdioma = null;
       }
@@ -168,11 +217,12 @@ const app = {
     }
   },
 
-  async empezarNueva({ quienPrueba, edad, genero, idiomaSubtitulos, revision }) {
+  async empezarNueva({ quienPrueba, edad, edadMeses = null, curso = "", esPrueba = false, genero, idiomaSubtitulos, revision }) {
     this.cambiarGenero(genero || this.generoNino);
     this.partida = P.crearPartida({
       preguntas: preguntasDe(historia),
-      quienPrueba, edad, genero: this.generoNino, idiomaSubtitulos, revision,
+      quienPrueba, edad, edadMeses, curso, esPrueba,
+      genero: this.generoNino, idiomaSubtitulos, revision,
       versiones: { app: config.versionApp, guion: historia.version },
       medios: "provisional",
       dispositivo: { ancho: innerWidth, alto: innerHeight, orientacion: innerWidth >= innerHeight ? "horizontal" : "vertical", navegador: navigator.userAgent },
@@ -192,9 +242,10 @@ const app = {
     mostrarInicio(this, () => this.iniciarCuento(desde, hasta));
   },
 
-  async continuarUltima() {
-    const p = A.ultima();
+  async continuarPartida(codigo) {
+    const p = codigo ? A.leer(codigo) : A.ultima();
     if (!p || p.estado !== "en_pausa") return;
+    this.profesional = false;
     this.partida = p;
     this.cambiarGenero(p.genero || "m");
     P.continuar(p);
@@ -212,14 +263,20 @@ const app = {
     mostrarInicio(this, () => this.iniciarCuento(desde, hasta));
   },
 
+  async continuarUltima() {
+    return this.continuarPartida(null);
+  },
+
   async iniciarCuento(desde, hasta) {
     this.nuevaSesion();
     this.enCuento = true;
     this.enPausa = false;
+    this.actualizarBotonEvaluarAhora();
     mostrar("cuento");
     const r = await correr(this, desde, hasta);
     if (r !== "terminada") return;
     this.enCuento = false;
+    this.actualizarBotonEvaluarAhora();
     if (this.profesional) {
       if (this.preguntaRevision != null) return mostrarFicha(this, this.preguntaRevision);   // la vio hasta el final: evalúa
       return this.irBienvenida();
@@ -254,10 +311,35 @@ const app = {
   // Desde la bienvenida: abre y cierra el menú del modo profesional.
   entrarProfesional() { if (config.modoProfesional) { this.profesional = true; this.irBienvenida(); } },
   verCapitulo(capitulo, velocidad = 1) {
-    this.profesional = false;
-    this.empezarNueva({ quienPrueba: "", edad: null, idiomaSubtitulos: this.idioma || this.idiomaRevision || null, revision: { capitulo, velocidad } });
+    const idiomaSub = this.idioma || this.idiomaRevision || null;
+    this.profesional = true;
+    this.preguntaRevision = null;
+    this.velocidadRevision = velocidad;
+    this.partida = P.crearPartida({
+      preguntas: preguntasDe(historia),
+      genero: this.generoNino,
+      idiomaSubtitulos: idiomaSub,
+      revision: { profesional: true, capitulo, velocidad },
+      versiones: { app: config.versionApp, guion: historia.version },
+      medios: "provisional",
+      dispositivo: { ancho: innerWidth, alto: innerHeight, orientacion: innerWidth >= innerHeight ? "horizontal" : "vertical", navegador: navigator.userAgent },
+    });
+    this.velocidad = velocidad;
+    M.fijarVelocidad(velocidad);
+    M.fijarGeneroAudio(this.generoNino);
+    const desde = indiceCapitulo(this.pasos, capitulo);
+    const sig = this.pasos.findIndex((p, i) => i > desde && p.capitulo !== capitulo);
+    const hasta = sig < 0 ? Infinity : sig;
+    this.cargarIdioma(idiomaSub).then(() => this.iniciarCuento(desde, hasta));
   },
   salirProfesional() { this.profesional = false; this.irBienvenida(); },
+
+  irGuardadas() {
+    this.velocidad = 1;
+    M.fijarVelocidad(1);
+    this.profesional = false;
+    mostrarGuardadas(this);
+  },
 
   irBienvenida() {
     this.velocidad = 1;
@@ -292,8 +374,13 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) app.p
 addEventListener("pagehide", () => { app.pausar(true); app.guardar(); });
 
 document.getElementById("boton-pausa").addEventListener("click", () => app.pausar(false));
+document.getElementById("boton-evaluar-ahora")?.addEventListener("click", () => app.saltarAFichaRevision());
 
 A.recuperarAlAbrir();
 app.aplicarIdiomaDocumento();
-app.irBienvenida();
+if (app.idioma) {
+  app.cargarIdioma(app.idioma).then(() => app.irBienvenida());
+} else {
+  app.irBienvenida();
+}
 window.__app = app;   // para revisar en la consola del navegador

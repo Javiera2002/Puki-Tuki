@@ -75,7 +75,7 @@ export default {
  "R11_pregunta": "Você tem medo de muitas coisas e se assusta fácil como o Puki, ou só um pouquinho como o Tuki?",
  "C4-26_1": "Outras crianças falam coisas feias para o Tuki e zombam dele com frequência. Com o Puki, quase nunca acontece.",
  "R12_pregunta": "As outras crianças fazem piada de você ou te incomodam, como fazem com o Tuki? Ou isso quase nunca acontece com você, como é o caso do Puki?",
- "C4-27_1": "Vamos, Tuki.",
+ "C4-27_1": "Calma, Tuki. Vamos.",
  "c5_titulo": "Capítulo 5. Voltando para casa (sala de aula)",
  "C5-01_1": "Voltando para casa!",
  "C5-02_1": "Já é hora de voltar para casa. Várias crianças já foram embora, mas as famílias do Puki e do Tuki ainda não chegaram.",

@@ -75,7 +75,7 @@ export default {
  "R11_pregunta": "Are you afraid of many things and get scared easily like Puki, or just a little like Tuki?",
  "C4-26_1": "Other children often say mean things to Tuki and make fun of him. It almost never happens to Puki.",
  "R12_pregunta": "Do other kids tease you or pick on you, like they do to Tuki? Or does that almost never happen to you, like Puki?",
- "C4-27_1": "Let's go, Tuki.",
+ "C4-27_1": "It's okay, Tuki. Let's go.",
  "c5_titulo": "Chapter 5. Going home (classroom)",
  "C5-01_1": "Going home!",
  "C5-02_1": "It's time to go home. Several children have already left, but Puki's and Tuki's families haven't arrived yet.",

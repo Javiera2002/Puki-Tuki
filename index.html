@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Puki y Tuki</title>
-  <link rel="stylesheet" href="estilos/app.css?v=95">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos/app.css?v=126">
 </head>
 <body>
   <main id="bienvenida" class="pantalla"></main>
@@ -15,13 +18,15 @@
     <div id="subtitulo" class="subtitulo" aria-live="polite"></div>
     <div id="escenario" class="escenario"></div>
     <div id="zona-pregunta" class="zona-pregunta"></div>
+    <button id="boton-evaluar-ahora" class="boton-evaluar-ahora" type="button" hidden></button>
     <button id="boton-pausa" class="boton-pausa" aria-label="Pausa">❚❚</button>
   </main>
   <main id="despedida" class="pantalla"></main>
   <main id="informe" class="pantalla"></main>
   <div id="pausa" class="capa-pausa"></div>
   <div id="avisos" class="avisos"></div>
+  <div id="hoja-print"></div>
   <div class="aviso-orientacion">Gira la tablet en horizontal 🔄</div>
-  <script type="module" src="src/main.js?v=95"></script>
+  <script type="module" src="src/main.js?v=126"></script>
 </body>
 </html>
