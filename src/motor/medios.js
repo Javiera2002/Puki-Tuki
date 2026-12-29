@@ -1,7 +1,7 @@
 // Voces y videos. Una sola voz a la vez; cada reproducción se comprueba; un archivo final que no
 // carga se reintenta una vez y luego se informa como falla técnica (research.md 4, 5, 13).
 // Si el idioma activo es "en" o "pt", busca primero en media/audio/<idioma>/ y usa español como respaldo.
-import { config } from "../../config.js?v=132";
+import { config } from "../../config.js?v=135";
 
 const IDIOMAS_SOPORTADOS = new Set(["es", "en", "pt", "de", "sv"]);
 const idiomaValido = (id) => (IDIOMAS_SOPORTADOS.has(id) ? id : "es");
@@ -276,7 +276,7 @@ export function precargarAudio(src) {
   } catch (e) {}
 }
 
-const VERSION_MEDIOS = "132";
+const VERSION_MEDIOS = "135";
 const NOMBRE_CACHE_VIDEOS = `puki-tuki-medios-v${VERSION_MEDIOS}`;
 
 function esIOS() {

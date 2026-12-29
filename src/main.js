@@ -1,19 +1,19 @@
 // Arranque y navegación entre pantallas.
-import { historia } from "../contenido/historia.js?v=132";
-import es from "../contenido/subtitulos/es.js?v=132";
-import { config } from "../config.js?v=132";
-import { textosRevision } from "../contenido/textos_revision.js?v=132";
-import * as M from "./motor/medios.js?v=132";
-import * as A from "./datos/almacen.js?v=132";
-import * as P from "./datos/partida.js?v=132";
-import { descargar } from "./datos/exportar.js?v=132";
-import { aplanar, preguntasDe, correr, indiceContinuar, indiceCapitulo } from "./motor/recorrido.js?v=132";
-import { mostrarBienvenida, mostrarGuardadas } from "./pantallas/bienvenida.js?v=132";
-import { mostrarInicio } from "./pantallas/inicio.js?v=132";
-import { abrirPausa, cerrarPausa } from "./pantallas/pausa.js?v=132";
-import { mostrarDespedida } from "./pantallas/despedida.js?v=132";
-import { aviso, mostrar } from "./pantallas/ui.js?v=132";
-import { mostrarMenuProfesional, tramoDePregunta, mostrarFicha } from "./pantallas/profesional.js?v=132";
+import { historia } from "../contenido/historia.js?v=135";
+import es from "../contenido/subtitulos/es.js?v=135";
+import { config } from "../config.js?v=135";
+import { textosRevision } from "../contenido/textos_revision.js?v=135";
+import * as M from "./motor/medios.js?v=135";
+import * as A from "./datos/almacen.js?v=135";
+import * as P from "./datos/partida.js?v=135";
+import { descargar } from "./datos/exportar.js?v=135";
+import { aplanar, preguntasDe, correr, indiceContinuar, indiceCapitulo } from "./motor/recorrido.js?v=135";
+import { mostrarBienvenida, mostrarGuardadas } from "./pantallas/bienvenida.js?v=135";
+import { mostrarInicio } from "./pantallas/inicio.js?v=135";
+import { abrirPausa, cerrarPausa } from "./pantallas/pausa.js?v=135";
+import { mostrarDespedida } from "./pantallas/despedida.js?v=135";
+import { aviso, mostrar } from "./pantallas/ui.js?v=135";
+import { mostrarMenuProfesional, tramoDePregunta, mostrarFicha } from "./pantallas/profesional.js?v=135";
 
 const CLAVE_IDIOMA = "puki-tuki-idioma";
 const IDIOMAS_VALIDOS = new Set(["es", "en", "pt", "de", "sv"]);
@@ -73,7 +73,20 @@ const app = {
     const btnPausa = document.getElementById("boton-pausa");
     if (btnPausa) btnPausa.setAttribute("aria-label", textos.pausa.titulo);
     const avisoOri = document.querySelector(".aviso-orientacion");
-    if (avisoOri) avisoOri.textContent = textos.app.girarTablet;
+    if (avisoOri) {
+      avisoOri.replaceChildren();
+      const card = document.createElement("div");
+      card.className = "aviso-ori-card";
+      card.innerHTML = `<img class="aviso-ori-img" src="media/bienvenida/puki-tuki.png" alt=""><div class="aviso-ori-icono" aria-hidden="true">📱↻</div><p class="aviso-ori-txt"></p>`;
+      card.querySelector(".aviso-ori-txt").textContent = textos.app.girarTablet;
+      const btnSeguir = document.createElement("button");
+      btnSeguir.type = "button";
+      btnSeguir.className = "aviso-ori-btn";
+      btnSeguir.textContent = textos.app.continuar;
+      btnSeguir.addEventListener("click", () => document.body.classList.add("permitir-vertical"));
+      card.append(btnSeguir);
+      avisoOri.append(card);
+    }
   },
 
   cambiarGenero(genero) {
@@ -200,7 +213,7 @@ const app = {
     this.textosIdioma = null;
     if (idioma) {
       try {
-        this.textosIdioma = (await import(`../contenido/subtitulos/${idioma}.js?v=132`)).default;
+        this.textosIdioma = (await import(`../contenido/subtitulos/${idioma}.js?v=135`)).default;
       } catch (e) {
         this.textosIdioma = null;
       }
@@ -288,6 +301,7 @@ const app = {
 
   // Modo profesional: muestra las escenas que llevan a la pregunta n y la pregunta; al terminar vuelve al menú.
   verPregunta(n, velocidad = 1) {   // n: número de pregunta o "intro"
+    try { new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=").play().catch(() => {}); } catch (e) {}
     const tramo = tramoDePregunta(this.pasos, n);
     if (!tramo) return;
     const idiomaSub = this.idioma || this.idiomaRevision || null;
@@ -311,6 +325,7 @@ const app = {
   // Desde la bienvenida: abre y cierra el menú del modo profesional.
   entrarProfesional() { if (config.modoProfesional) { this.profesional = true; this.irBienvenida(); } },
   verCapitulo(capitulo, velocidad = 1) {
+    try { new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=").play().catch(() => {}); } catch (e) {}
     const idiomaSub = this.idioma || this.idiomaRevision || null;
     this.profesional = true;
     this.preguntaRevision = null;

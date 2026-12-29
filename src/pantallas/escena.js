@@ -1,11 +1,11 @@
 // Cuento: capas de video (o imagen/tarjeta provisional), voz en off, subtítulo arriba y controles.
 import { el, aviso } from "./ui.js";
 import { crearEspera } from "../motor/temporizador.js";
-import { reproducirVoces, cargarVideo, cortarVoz, reproducirEfectoEscena, cortarEfectosEscena, liberarVideo } from "../motor/medios.js?v=132";
-import { VIDEOS_LISTOS, VIDEOS_CON_SONIDO, VIDEOS_CONTINUOS, IMAGENES_LISTAS, COMPARACIONES_ESCENAS, SONIDOS_ESCENAS, RETRASO_VOCES } from "../../contenido/medios_listos.js?v=132";
-import * as P from "../datos/partida.js?v=132";
-import { config } from "../../config.js?v=132";
-import { textosRevision } from "../../contenido/textos_revision.js?v=132";
+import { reproducirVoces, cargarVideo, cortarVoz, reproducirEfectoEscena, cortarEfectosEscena, liberarVideo } from "../motor/medios.js?v=135";
+import { VIDEOS_LISTOS, VIDEOS_CON_SONIDO, VIDEOS_CONTINUOS, IMAGENES_LISTAS, COMPARACIONES_ESCENAS, SONIDOS_ESCENAS, RETRASO_VOCES } from "../../contenido/medios_listos.js?v=135";
+import * as P from "../datos/partida.js?v=135";
+import { config } from "../../config.js?v=135";
+import { textosRevision } from "../../contenido/textos_revision.js?v=135";
 
 export function tarjetaProvisional(titulo, descripcion, clase = "", etiqueta = "provisional") {
   return el("div", { class: "tarjeta-provisional " + clase },

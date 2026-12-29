@@ -3565,3 +3565,99 @@ body.con-subtitulos .clip {
   .ad-btn-start { min-height: 46px; font-size: 16px; }
   .play { top: 58%; width: 96px; height: 96px; }
 }
+
+/* Marco limpio 16:9 para pantalla de Play (#inicio) y cierre (#despedida) sin recortes en celular ni PC (?v=134) */
+#inicio, #despedida {
+  padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+.escena-marco-full {
+  position: relative;
+  z-index: 2;
+  width: min(94vw, calc((100dvh - 44px) * 16 / 9));
+  max-width: 1460px;
+  aspect-ratio: 16 / 9;
+  border-radius: 28px;
+  border: 6px solid #fff8ef;
+  box-shadow: 0 14px 36px rgba(70, 42, 26, 0.24);
+  overflow: hidden;
+  background: #fff5e9;
+}
+.escena-marco-full .fondo-inicio {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.escena-marco-full .play {
+  top: 56%;
+  width: clamp(92px, 16%, 175px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+.cierre-adulto {
+  z-index: 5;
+  background: rgba(255, 253, 249, 0.94);
+  border: 2px solid #d8c4f5;
+  color: #552e94;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(64, 38, 108, 0.18);
+  bottom: max(16px, env(safe-area-inset-bottom));
+  right: max(16px, env(safe-area-inset-right));
+}
+
+/* Aviso amable de girar el celular en horizontal solo durante el cuento infantil */
+@media (max-width: 760px) and (orientation: portrait) {
+  body.en-historia-nino:not(.permitir-vertical) .aviso-orientacion {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(46, 31, 71, 0.62);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .aviso-ori-card {
+    width: min(340px, 92vw);
+    background: #fffdf9;
+    border: 3px solid #d8c4f5;
+    border-radius: 30px;
+    padding: 26px 22px 22px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 18px 42px rgba(46, 31, 71, 0.28);
+  }
+  .aviso-ori-img { width: 150px; height: auto; display: block; }
+  .aviso-ori-icono { font-size: 36px; animation: girarTel 2.2s ease-in-out infinite; }
+  @keyframes girarTel {
+    0%, 25% { transform: rotate(0deg); }
+    60%, 85% { transform: rotate(-90deg); }
+    100% { transform: rotate(0deg); }
+  }
+  .aviso-ori-txt {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: #46237e;
+    line-height: 1.35;
+  }
+  .aviso-ori-btn {
+    margin-top: 4px;
+    border: 1.6px solid #d8c4f5;
+    background: #f4eefd;
+    color: #552e94;
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+  .escena-marco-full {
+    border-radius: 18px;
+    border-width: 4px;
+  }
+}

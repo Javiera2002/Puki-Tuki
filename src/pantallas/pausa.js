@@ -1,8 +1,8 @@
 // Panel de pausa en HTML/CSS (traducible) sobre fondo real difuminado, con Puki y Tuki asomados.
-import { el } from "./ui.js?v=132";
-import { alternarSonido, sonidoSilenciado, reproducirEfectoEscena, cortarEfectosEscena } from "../motor/medios.js?v=132";
-import { abrirCandado } from "./despedida.js?v=132";
-import { textosRevision } from "../../contenido/textos_revision.js?v=132";
+import { el } from "./ui.js?v=135";
+import { alternarSonido, sonidoSilenciado, reproducirEfectoEscena, cortarEfectosEscena } from "../motor/medios.js?v=135";
+import { abrirCandado } from "./despedida.js?v=135";
+import { textosRevision } from "../../contenido/textos_revision.js?v=135";
 
 export function abrirPausa(app) {
   const capa = document.getElementById("pausa");

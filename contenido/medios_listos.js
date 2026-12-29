@@ -328,6 +328,6 @@ export const SONIDOS_ESCENAS = {
   "C4-16": { audio: "media/audio/sfx/C4-16_pasos_escondite.mp3", volumen: 0.4, momento: "inicio" },
   "C4-17": { audio: "media/audio/sfx/C4-17_hojas.mp3", volumen: 0.6, momento: "inicio" },
   "C4-23": { audio: "media/audio/sfx/C4-23_pasos_tuki.mp3", volumen: 0.4, momento: "inicio" },
-  "C4-25": { audio: "media/audio/sfx/cuchicheos_lejanos.mp3", volumen: 0.5, momento: "inicio" },
+  "C4-24": { audio: "media/audio/sfx/C4-24_risitas.mp3", volumen: 0.62, momento: "inicio", demoraMs: 350 },
   "C5-08": { audio: "media/audio/sfx/melodia_inicio.mp3", volumen: 0.25, momento: "inicio" },
 };

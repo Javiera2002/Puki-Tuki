@@ -15,6 +15,9 @@ export function el(etiqueta, props = {}, ...hijos) {
 // Muestra una pantalla (id del contenedor en index.html) y oculta las demás.
 export function mostrar(id) {
   document.querySelectorAll(".pantalla").forEach((p) => p.classList.toggle("visible", p.id === id));
+  const enHistoria = id === "inicio" || id === "cuento" || id === "despedida";
+  document.body?.classList?.toggle("en-historia-nino", enHistoria);
+  if (!enHistoria) document.body?.classList?.remove("permitir-vertical");
 }
 
 export function limpiar(id) {
