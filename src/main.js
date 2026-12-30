@@ -1,22 +1,34 @@
 // Arranque y navegación entre pantallas.
-import { historia } from "../contenido/historia.js?v=135";
-import es from "../contenido/subtitulos/es.js?v=135";
-import { config } from "../config.js?v=135";
-import { textosRevision } from "../contenido/textos_revision.js?v=135";
-import * as M from "./motor/medios.js?v=135";
-import * as A from "./datos/almacen.js?v=135";
-import * as P from "./datos/partida.js?v=135";
-import { descargar } from "./datos/exportar.js?v=135";
-import { aplanar, preguntasDe, correr, indiceContinuar, indiceCapitulo } from "./motor/recorrido.js?v=135";
-import { mostrarBienvenida, mostrarGuardadas } from "./pantallas/bienvenida.js?v=135";
-import { mostrarInicio } from "./pantallas/inicio.js?v=135";
-import { abrirPausa, cerrarPausa } from "./pantallas/pausa.js?v=135";
-import { mostrarDespedida } from "./pantallas/despedida.js?v=135";
-import { aviso, mostrar } from "./pantallas/ui.js?v=135";
-import { mostrarMenuProfesional, tramoDePregunta, mostrarFicha } from "./pantallas/profesional.js?v=135";
+import { historia } from "../contenido/historia.js?v=137";
+import es from "../contenido/subtitulos/es.js?v=137";
+import { config } from "../config.js?v=137";
+import { textosRevision } from "../contenido/textos_revision.js?v=137";
+import * as M from "./motor/medios.js?v=137";
+import * as A from "./datos/almacen.js?v=137";
+import * as P from "./datos/partida.js?v=137";
+import { descargar } from "./datos/exportar.js?v=137";
+import { aplanar, preguntasDe, correr, indiceContinuar, indiceCapitulo } from "./motor/recorrido.js?v=137";
+import { mostrarBienvenida, mostrarGuardadas } from "./pantallas/bienvenida.js?v=137";
+import { mostrarInicio } from "./pantallas/inicio.js?v=137";
+import { abrirPausa, cerrarPausa } from "./pantallas/pausa.js?v=137";
+import { mostrarDespedida } from "./pantallas/despedida.js?v=137";
+import { aviso, mostrar } from "./pantallas/ui.js?v=137";
+import { mostrarMenuProfesional, tramoDePregunta, mostrarFicha } from "./pantallas/profesional.js?v=137";
 
 const CLAVE_IDIOMA = "puki-tuki-idioma";
 const IDIOMAS_VALIDOS = new Set(["es", "en", "pt", "de", "sv"]);
+
+function detectarIdiomaNavegador() {
+  if (typeof navigator === "undefined") return null;
+  const lista = Array.isArray(navigator.languages) && navigator.languages.length
+    ? navigator.languages
+    : (navigator.language ? [navigator.language] : []);
+  for (const tag of lista) {
+    const base = String(tag || "").trim().toLowerCase().split(/[-_]/)[0];
+    if (IDIOMAS_VALIDOS.has(base)) return base === "es" ? null : base;
+  }
+  return null;
+}
 
 function leerIdiomaInicial() {
   const params = new URLSearchParams(location.search);
@@ -29,7 +41,7 @@ function leerIdiomaInicial() {
     const guardado = (localStorage.getItem(CLAVE_IDIOMA) || "").trim().toLowerCase();
     if (IDIOMAS_VALIDOS.has(guardado)) return guardado === "es" ? null : guardado;
   } catch (e) {}
-  return null;
+  return detectarIdiomaNavegador();
 }
 
 const idiomaInicial = leerIdiomaInicial();
@@ -75,9 +87,10 @@ const app = {
     const avisoOri = document.querySelector(".aviso-orientacion");
     if (avisoOri) {
       avisoOri.replaceChildren();
-      const card = document.createElement("div");
-      card.className = "aviso-ori-card";
-      card.innerHTML = `<img class="aviso-ori-img" src="media/bienvenida/puki-tuki.png" alt=""><div class="aviso-ori-icono" aria-hidden="true">📱↻</div><p class="aviso-ori-txt"></p>`;
+      const wrap = document.createElement("div");
+      wrap.className = "aviso-ori-wrap";
+      wrap.innerHTML = `<div class="aviso-ori-cabecera" aria-hidden="true"><img class="aviso-ori-puki" src="media/pausa/puki.png" alt=""><img class="aviso-ori-tuki" src="media/pausa/tuki.png" alt=""></div><div class="aviso-ori-card"><svg class="aviso-ori-svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#6f42b5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5" fill="#e9dbfa" stroke="#6f42b5"/><circle cx="12" cy="17.8" r="0.8" fill="#6f42b5" stroke="none"/></svg><p class="aviso-ori-txt"></p></div>`;
+      const card = wrap.querySelector(".aviso-ori-card");
       card.querySelector(".aviso-ori-txt").textContent = textos.app.girarTablet;
       const btnSeguir = document.createElement("button");
       btnSeguir.type = "button";
@@ -85,7 +98,7 @@ const app = {
       btnSeguir.textContent = textos.app.continuar;
       btnSeguir.addEventListener("click", () => document.body.classList.add("permitir-vertical"));
       card.append(btnSeguir);
-      avisoOri.append(card);
+      avisoOri.append(wrap);
     }
   },
 
@@ -213,7 +226,7 @@ const app = {
     this.textosIdioma = null;
     if (idioma) {
       try {
-        this.textosIdioma = (await import(`../contenido/subtitulos/${idioma}.js?v=135`)).default;
+        this.textosIdioma = (await import(`../contenido/subtitulos/${idioma}.js?v=137`)).default;
       } catch (e) {
         this.textosIdioma = null;
       }

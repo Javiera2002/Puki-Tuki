@@ -1,12 +1,12 @@
 // Informe del adulto: resumen visual con barras moradas, comparación ítem a ítem con adultos, observaciones e impresión limpia.
-import { el, mostrar, limpiar, aviso } from "./ui.js?v=135";
-import { GRUPOS, resumenPuntaje } from "../datos/puntaje.js?v=135";
-import { descargar, puedeCompartir, compartir, textoJSON } from "../datos/exportar.js?v=135";
-import * as P from "../datos/partida.js?v=135";
-import * as A from "../datos/almacen.js?v=135";
-import { config } from "../../config.js?v=135";
-import { textosRevision } from "../../contenido/textos_revision.js?v=135";
-import { mostrarReferenciaItems } from "./referencia_items.js?v=135";
+import { el, mostrar, limpiar, aviso } from "./ui.js?v=137";
+import { GRUPOS, resumenPuntaje } from "../datos/puntaje.js?v=137";
+import { descargar, puedeCompartir, compartir, textoJSON } from "../datos/exportar.js?v=137";
+import * as P from "../datos/partida.js?v=137";
+import * as A from "../datos/almacen.js?v=137";
+import { config } from "../../config.js?v=137";
+import { textosRevision } from "../../contenido/textos_revision.js?v=137";
+import { mostrarReferenciaItems } from "./referencia_items.js?v=137";
 import {
   ICONOS,
   crearBarraSuperior, crearPieAyuda,
@@ -15,7 +15,7 @@ import {
   formatearEdad,
   nombreVisiblePartida,
   abrirModalConfirmacion,
-} from "./barra_adulto.js?v=135";
+} from "./barra_adulto.js?v=137";
 
 // Enlaces temporales en memoria para previsualizar archivos adjuntos grandes en la sesión actual.
 const urlsAdjuntosSesion = new Map();

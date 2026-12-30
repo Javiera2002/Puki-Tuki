@@ -3605,7 +3605,33 @@ body.con-subtitulos .clip {
   right: max(16px, env(safe-area-inset-right));
 }
 
-/* Aviso amable de girar el celular en horizontal solo durante el cuento infantil */
+/* Aviso amable de girar la pantalla en horizontal (estilo Pausa con Puki y Tuki asomados, ?v=135) */
+.ad-toolbar-right > button {
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: 13px;
+  font-weight: 700;
+  border-width: 1.4px;
+  opacity: 0.92;
+}
+.ad-toolbar-right > button:hover { opacity: 1; }
+
+@media (max-width: 720px) {
+  .ad-pendiente-bar { gap: 10px; padding: 12px 14px; }
+  .ad-pendiente-bar .ad-btn-continuar {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 13.5px;
+    width: auto;
+    flex-shrink: 0;
+  }
+  .ad-card-m-actions .ad-btn-continuar {
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 13.5px;
+  }
+}
+
 @media (max-width: 760px) and (orientation: portrait) {
   body.en-historia-nino:not(.permitir-vertical) .aviso-orientacion {
     display: flex;
@@ -3615,25 +3641,46 @@ body.con-subtitulos .clip {
     align-items: center;
     justify-content: center;
     padding: 24px;
-    background: rgba(46, 31, 71, 0.62);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(58, 38, 48, 0.48);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .aviso-ori-wrap {
+    position: relative;
+    width: min(330px, 88vw);
+    margin-top: 46px;
+  }
+  .aviso-ori-cabecera {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: calc(100% - 16px);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .aviso-ori-puki, .aviso-ori-tuki {
+    width: 84px;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 4px 6px rgba(60, 35, 20, .18));
   }
   .aviso-ori-card {
-    width: min(340px, 92vw);
-    background: #fffdf9;
-    border: 3px solid #d8c4f5;
-    border-radius: 30px;
-    padding: 26px 22px 22px;
+    position: relative;
+    background: #fff6e8;
+    border: 5px solid #8a56bc;
+    border-radius: 34px;
+    padding: 28px 22px 22px;
     text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 12px;
-    box-shadow: 0 18px 42px rgba(46, 31, 71, 0.28);
+    box-shadow: inset 0 0 0 4px #ecd8fa, 0 18px 42px rgba(46, 31, 71, 0.28);
   }
-  .aviso-ori-img { width: 150px; height: auto; display: block; }
-  .aviso-ori-icono { font-size: 36px; animation: girarTel 2.2s ease-in-out infinite; }
+  .aviso-ori-svg { animation: girarTel 2.4s ease-in-out infinite; }
   @keyframes girarTel {
     0%, 25% { transform: rotate(0deg); }
     60%, 85% { transform: rotate(-90deg); }
@@ -3642,18 +3689,18 @@ body.con-subtitulos .clip {
   .aviso-ori-txt {
     margin: 0;
     font-size: 18px;
-    font-weight: 800;
-    color: #46237e;
-    line-height: 1.35;
+    font-weight: 900;
+    color: #532b7a;
+    line-height: 1.3;
   }
   .aviso-ori-btn {
-    margin-top: 4px;
-    border: 1.6px solid #d8c4f5;
-    background: #f4eefd;
-    color: #552e94;
+    margin-top: 2px;
+    border: 1.6px solid #d4b8f0;
+    background: #ffffff;
+    color: #5b2e86;
     border-radius: 999px;
-    padding: 8px 18px;
-    font-size: 13.5px;
+    padding: 6px 16px;
+    font-size: 13px;
     font-weight: 800;
   }
   .escena-marco-full {

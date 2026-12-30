@@ -105,7 +105,7 @@ export const TEXTOS_REVISION_DE_SV = {
     "app": {
       "tituloPagina": "Puki und Tuki",
       "logoAlt": "Puki und Tuki: ein Tag in der Schule",
-      "girarTablet": "Bitte das Tablet quer halten 🔄",
+      "girarTablet": "Bildschirm ins Querformat drehen",
       "comenzar": "Los geht’s",
       "continuar": "Weiter",
       "cerrarAviso": "Schließen",
@@ -545,7 +545,7 @@ export const TEXTOS_REVISION_DE_SV = {
     "app": {
       "tituloPagina": "Puki och Tuki",
       "logoAlt": "Puki och Tuki: en dag i skolan",
-      "girarTablet": "Vänd surfplattan på bredden 🔄",
+      "girarTablet": "Vrid skärmen till liggande",
       "comenzar": "Börja",
       "continuar": "Fortsätt",
       "cerrarAviso": "Stäng",

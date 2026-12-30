@@ -1,9 +1,9 @@
 // Hoja de referencia de ítems originales (SDQ y PSC-17-Y) y sus 2 fuentes originales, en los cinco idiomas.
 // Los ítems del SDQ son el texto oficial sin cambios (© Robert Goodman, 2005). Fuentes: 03_prototipo/instrumentos_oficiales.
-import { el, mostrar, limpiar } from "./ui.js?v=135";
-import { config } from "../../config.js?v=135";
-import { textosRevision } from "../../contenido/textos_revision.js?v=135";
-import { ICONOS, crearBarraSuperior, crearPieAyuda } from "./barra_adulto.js?v=135";
+import { el, mostrar, limpiar } from "./ui.js?v=137";
+import { config } from "../../config.js?v=137";
+import { textosRevision } from "../../contenido/textos_revision.js?v=137";
+import { ICONOS, crearBarraSuperior, crearPieAyuda } from "./barra_adulto.js?v=137";
 
 export const ITEMS_SDQ_ORIGINALES = [
   {

@@ -1,7 +1,7 @@
 // Inicio infantil: video de Puki y Tuki saludando en la sala, que se repite (sin texto), y botón de play en el centro.
 // El toque habilita el sonido.
-import { el, mostrar, limpiar } from "./ui.js?v=135";
-import { textosRevision } from "../../contenido/textos_revision.js?v=135";
+import { el, mostrar, limpiar } from "./ui.js?v=137";
+import { textosRevision } from "../../contenido/textos_revision.js?v=137";
 
 export function mostrarInicio(app, alTocarPlay) {
   const c = limpiar("inicio");
@@ -19,16 +19,14 @@ export function mostrarInicio(app, alTocarPlay) {
     alTocarPlay();
   }, { once: true });
   const saludo = el("video", {
-    class: "fondo-inicio", src: "media/inicio/saludan.mp4?v=135", poster: "media/inicio/saludan.webp?v=135",
+    class: "fondo-inicio", src: "media/inicio/saludan.mp4?v=137", poster: "media/inicio/saludan.webp?v=137",
     autoplay: "", loop: "", muted: "", playsinline: "", "webkit-playsinline": "", preload: "auto", "aria-hidden": "true",
   });
   saludo.muted = true;
   const marco = el("div", { class: "escena-marco-full" },
     saludo,
     play);
-  c.append(
-    el("img", { class: "fondo-difuso", src: "media/inicio/aula-inicio.png", alt: "", "aria-hidden": "true" }),
-    marco);
+  c.append(marco);
   mostrar("inicio");
   // si el dispositivo no deja partir el video solo, queda la imagen
   saludo.play?.()?.catch(() => {});

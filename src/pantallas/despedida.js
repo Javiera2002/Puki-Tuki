@@ -1,11 +1,11 @@
 // Pantalla de cierre: imagen de despedida, sin texto, y la voz en off que pide pasar la tablet al adulto.
 // "Ver resultados" abre el informe solo si el adulto resuelve la operación del candado.
 import { el, mostrar, limpiar } from "./ui.js";
-import { mostrarInforme } from "./informe.js?v=135";
+import { mostrarInforme } from "./informe.js?v=137";
 import { elegirOperacion, esCorrecta } from "../motor/candado.js";
-import { reproducirVoz, cortarVoz } from "../motor/medios.js?v=135";
-import { config } from "../../config.js?v=135";
-import { textosRevision } from "../../contenido/textos_revision.js?v=135";
+import { reproducirVoz, cortarVoz } from "../motor/medios.js?v=137";
+import { config } from "../../config.js?v=137";
+import { textosRevision } from "../../contenido/textos_revision.js?v=137";
 
 export function mostrarDespedida(app) {
   const c = limpiar("despedida");
@@ -26,7 +26,7 @@ export function mostrarDespedida(app) {
     },
   }, t.verResultados);
   const marco = el("div", { class: "escena-marco-full" }, imagen("fondo-inicio"));
-  c.append(imagen("fondo-difuso"), marco, verResultados, candado);
+  c.append(marco, verResultados, candado);
   mostrar("despedida");
   reproducirVoz(config.vozCierre, app.textosEs[config.vozCierre.clave]);
 }

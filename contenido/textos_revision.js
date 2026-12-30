@@ -1,7 +1,7 @@
 // Textos de la aplicación por idioma: español (es), inglés (en) y portugués (pt). Alemán y sueco están en textos_revision_de_sv.js.
 // Las 4 frases de evaluación y la escala vienen de 03_prototipo/formulario_profesionales_es_en_pt.md.
 // Propuesta: borradores de traducción en inglés y portugués sujetos a revisión por hablantes.
-import { TEXTOS_REVISION_DE_SV } from "./textos_revision_de_sv.js?v=135";
+import { TEXTOS_REVISION_DE_SV } from "./textos_revision_de_sv.js?v=137";
 
 export const TEXTOS_REVISION = {
   es: {
@@ -104,7 +104,7 @@ export const TEXTOS_REVISION = {
     app: {
       tituloPagina: "Puki y Tuki",
       logoAlt: "Puki y Tuki: un día en el colegio",
-      girarTablet: "Gira la tablet en horizontal 🔄",
+      girarTablet: "Gira la pantalla en horizontal",
       comenzar: "Comenzar",
       continuar: "Continuar",
       cerrarAviso: "Cerrar",
@@ -544,7 +544,7 @@ export const TEXTOS_REVISION = {
     app: {
       tituloPagina: "Puki and Tuki",
       logoAlt: "Puki and Tuki: a day at school",
-      girarTablet: "Rotate the tablet horizontally 🔄",
+      girarTablet: "Rotate the screen to landscape",
       comenzar: "Start",
       continuar: "Continue",
       cerrarAviso: "Close",
@@ -984,7 +984,7 @@ export const TEXTOS_REVISION = {
     app: {
       tituloPagina: "Puki e Tuki",
       logoAlt: "Puki e Tuki: um dia na escola",
-      girarTablet: "Gire o tablet na horizontal 🔄",
+      girarTablet: "Gire a tela na horizontal",
       comenzar: "Começar",
       continuar: "Continuar",
       cerrarAviso: "Fechar",
